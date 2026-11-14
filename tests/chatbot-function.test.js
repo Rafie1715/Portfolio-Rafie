@@ -30,6 +30,40 @@ test("suggested actions are selected from a fixed allowlist", () => {
   assert.deepEqual(getSuggestedActionIds("Please send the CV"), ["cv"]);
 });
 
+test("context includes current trainee activity, reviewed highlights, and their limits", () => {
+  const context = buildPortfolioSystemInstruction();
+  const ongoing = context.split("ONGOING EXPERIENCE AS RECORDED IN THE PORTFOLIO:\n")[1].split("\nREVIEWED HOME HIGHLIGHTS")[0];
+  assert.match(ongoing, /IT Trainee at AdIns.*November 2026 - Present/);
+  assert.match(ongoing, /\.NET, Angular, and PostgreSQL/);
+  assert.doesNotMatch(ongoing, /Bank Mandiri|KSM Multimedia/);
+  assert.match(context, /Do not infer salary, contract type, notice period, or an immediate start date/);
+  const highlights = context.split("REVIEWED HOME HIGHLIGHTS (NOT A LIVE PUBLICATION CHECK):\n")[1].split("\nUse these")[0];
+  assert.match(highlights, /RestUP/);
+  assert.match(highlights, /Sentry/);
+  assert.match(highlights, /Planetku/);
+  assert.doesNotMatch(highlights, /Mandiri News/);
+  const sentry = context.split("\nPROJECTS:\n")[1].split("\n").find(line => line.startsWith("- Sentry"));
+  assert.match(sentry, /React.*FastAPI/);
+  assert.match(sentry, /screenshot analysis is a simulation/);
+  assert.match(sentry, /No verified detection accuracy/);
+  assert.match(sentry, /Detail route: \/project\/stlpqkex8k2jxu8zgb5r/);
+  assert.doesNotMatch(context, /undefined|\[object Object\]/);
+});
+
+test("site guidance describes the summary and avoids pretending to access live services", () => {
+  const context = buildPortfolioSystemInstruction("id");
+  assert.match(context, /Reply in Indonesian/);
+  assert.match(context, /1-Page Summary.*Android, Front-End & Web, and AI & Data/);
+  assert.match(context, /copying the selected summary.*one-page PDF/);
+  assert.match(context, /not an official university credential/);
+  assert.match(context, /Never claim to browse, inspect links, access private admin data/);
+  assert.match(context, /do not invent current Spotify activity or movie history/);
+  for (const question of ["Sentry", "Phishing detection", "RupiahVision", "Deepseek"]) {
+    assert.deepEqual(getSuggestedActionIds(question), ["projects"]);
+  }
+  assert.deepEqual(getSuggestedActionIds("AdIns IT Trainee"), ["about"]);
+});
+
 test("context distinguishes verified skill usage from learning and course credentials", () => {
   const context = buildPortfolioSystemInstruction("en");
   const skills = context.split("\nSKILLS:\n")[1].split("\nCURRENTLY LEARNING")[0];

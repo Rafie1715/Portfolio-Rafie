@@ -493,7 +493,7 @@ function CategoryOrbitScene({
   const lastPointer = useRef({ x: 0, y: 0 });
   const tiltGroupRef = useRef(null);
   const currentTilt = useRef({ x: TILT_X, y: 0 });
-  const { invalidate } = useThree();
+  const { camera, size, invalidate } = useThree();
 
   const [nodePositions, setNodePositions] = useState({});
 
@@ -508,6 +508,23 @@ function CategoryOrbitScene({
   const orbitRadius = useMemo(() => {
     return skills.length > 7 ? 2.55 : 2.3;
   }, [skills.length]);
+
+  // Dynamically fit the entire 3D category orbit inside narrow mobile/tablet viewports
+  useEffect(() => {
+    const aspect = size.width > 0 && size.height > 0 ? size.width / size.height : 1;
+    const baseDist = Math.hypot(1.4, 5.0);
+    const radiusFactor = orbitRadius / 2.35;
+    const targetDist = Math.max(
+      baseDist * radiusFactor,
+      (0.75 + 6.85 / Math.max(aspect, 0.5)) * radiusFactor
+    );
+    const ratio = targetDist / baseDist;
+
+    camera.position.set(0, 1.4 * ratio, 5.0 * ratio);
+    camera.lookAt(0, aspect < 1.15 ? -0.16 : 0, 0);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, size.width, size.height, orbitRadius, invalidate]);
 
   useEffect(() => {
     orbitAngle.current = 0;
@@ -679,14 +696,14 @@ export default function CategoryOrbit3D({
   return (
     <div
       ref={containerRef}
-      className="relative flex h-[380px] w-full select-none flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-slate-900/90 shadow-inner dark:border-slate-800 sm:h-[440px] lg:h-[480px]"
+      className="relative flex h-[320px] w-full select-none flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-slate-900/90 shadow-inner dark:border-slate-800 sm:h-[440px] lg:h-[480px]"
       role="region"
       aria-label={labels.view_orbit || '3D Category Orbit'}
     >
       {/* 3D Canvas */}
       {isVisible && (
         <Canvas
-          camera={{ position: [0, 1.4, 5.0], fov: 44, near: 0.1, far: 25 }}
+          camera={{ position: [0, 1.4, 5.0], fov: 44, near: 0.1, far: 35 }}
           dpr={[1, 1.5]}
           gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
           className="cursor-grab active:cursor-grabbing"

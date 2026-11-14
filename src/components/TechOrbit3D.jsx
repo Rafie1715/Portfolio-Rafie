@@ -174,7 +174,6 @@ function OrbitNode({
   }, [texture, auraTexture]);
 
   const isActive = activeId === tech.id;
-  const isTargeted = isHovered || isActive;
 
   useFrame(({ camera, clock }, delta) => {
     if (!meshRef.current) return;
@@ -362,8 +361,10 @@ function OrbitTracks() {
     const count = 48;
     for (let i = 0; i < count; i += 1) {
       const angle = (i / count) * Math.PI * 2;
-      const r = ORBIT_RADIUS + (Math.random() - 0.5) * 0.18;
-      pts.push(new THREE.Vector3(Math.cos(angle) * r, (Math.random() - 0.5) * 0.08, Math.sin(angle) * r));
+      const rOffset = Math.sin(i * 12.9898) * 0.09;
+      const yOffset = Math.cos(i * 78.233) * 0.04;
+      const r = ORBIT_RADIUS + rOffset;
+      pts.push(new THREE.Vector3(Math.cos(angle) * r, yOffset, Math.sin(angle) * r));
     }
     return pts;
   }, []);
@@ -419,7 +420,20 @@ function OrbitScene({
   const lastPointer = useRef({ x: 0, y: 0 });
   const tiltGroupRef = useRef(null);
   const currentTilt = useRef({ x: TILT_X, y: 0 });
-  const { invalidate } = useThree();
+  const { camera, size, invalidate } = useThree();
+
+  // Dynamically fit the entire 3D orbit inside narrow mobile/tablet viewports
+  useEffect(() => {
+    const aspect = size.width > 0 && size.height > 0 ? size.width / size.height : 1;
+    const baseDist = Math.hypot(1.4, 5.0);
+    const targetDist = Math.max(baseDist, 0.75 + 6.85 / Math.max(aspect, 0.5));
+    const ratio = targetDist / baseDist;
+
+    camera.position.set(0, 1.4 * ratio, 5.0 * ratio);
+    camera.lookAt(0, aspect < 1.15 ? -0.16 : 0, 0);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, size.width, size.height, invalidate]);
 
   useEffect(() => {
     // Reset view when signal triggers
@@ -542,13 +556,16 @@ export default function TechOrbit3D({
   const [isPaused, setIsPaused] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
   const [hoveredId, setHoveredId] = useState(null);
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  );
 
   // Check prefers-reduced-motion
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
     const updateMotion = (e) => setReducedMotion(e.matches);
     mq.addEventListener('change', updateMotion);
     return () => mq.removeEventListener('change', updateMotion);
@@ -559,7 +576,6 @@ export default function TechOrbit3D({
     const checkTheme = () => {
       setIsDark(document.documentElement.classList.contains('dark'));
     };
-    checkTheme();
     const observer = new MutationObserver(checkTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
@@ -596,14 +612,14 @@ export default function TechOrbit3D({
   return (
     <div
       ref={containerRef}
-      className="relative flex h-[350px] w-full select-none flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-slate-900/90 shadow-inner dark:border-slate-800 sm:h-[400px]"
+      className="relative flex h-[310px] w-full select-none flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-slate-900/90 shadow-inner dark:border-slate-800 sm:h-[400px]"
       role="region"
       aria-label={labels.orbit_view || '3D Tech Orbit'}
     >
       {/* 3D Canvas */}
       {isVisible && (
         <Canvas
-          camera={{ position: [0, 1.4, 5.0], fov: 44, near: 0.1, far: 25 }}
+          camera={{ position: [0, 1.4, 5.0], fov: 44, near: 0.1, far: 35 }}
           dpr={[1, 1.5]}
           gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
           className="cursor-grab active:cursor-grabbing"
