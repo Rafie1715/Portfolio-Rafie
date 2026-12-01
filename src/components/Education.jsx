@@ -19,8 +19,8 @@ const Education = () => {
         >
           <div className="mb-8">
             <div className="mb-3 flex items-center gap-3">
-              <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
                 {isId ? 'FONDASI AKADEMIK' : 'ACADEMIC FOUNDATION'}
               </p>
             </div>

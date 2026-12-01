@@ -119,18 +119,30 @@ const HomePage = () => {
     hidden: { opacity: 1 },
     visible: { opacity: 1 },
   } : {
-    hidden: { opacity: 0, y: 22 },
+    hidden: { opacity: 0, y: 20 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.55, ease: 'easeOut' },
+      transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
     },
   };
 
   const projectGridVariants = {
     hidden: {},
     visible: {
-      transition: { staggerChildren: shouldReduceMotion ? 0 : 0.12 },
+      transition: { staggerChildren: shouldReduceMotion ? 0 : 0.09 },
+    },
+  };
+
+  const projectCardVariants = shouldReduceMotion ? {
+    hidden: { opacity: 1 },
+    visible: { opacity: 1 },
+  } : {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
     },
   };
 
@@ -141,7 +153,7 @@ const HomePage = () => {
 
   return (
     <PageTransition>
-      <main className="bg-white dark:bg-dark min-h-screen">
+      <main className="bg-light dark:bg-dark min-h-screen">
         <SEO
           title={t(`${lensKey}.seo_title`)}
           description={t(`${lensKey}.seo_desc`)}
@@ -171,8 +183,8 @@ const HomePage = () => {
           >
             <div className="max-w-2xl text-left">
               <div className="mb-3 flex items-center gap-3">
-                <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
                   01 / {t('projects.featured_eyebrow')}
                 </p>
               </div>
@@ -181,19 +193,19 @@ const HomePage = () => {
             </div>
             <Link
               to="/projects"
-              className="hidden md:inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-blue-700 dark:hover:text-blue-300 transition-colors shrink-0"
+              className="group hidden md:inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-blue-700 dark:hover:text-blue-300 transition-colors shrink-0"
             >
               <span>{t('home.view_all')}</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
             </Link>
           </motion.div>
 
           <ProjectCatalogStatus loading={loading} error={error} retry={retry} />
           <motion.div
             variants={projectGridVariants}
-            initial={false}
-            animate="visible"
-            viewport={{ once: true, amount: 0.15 }}
+            initial={shouldReduceMotion ? false : 'hidden'}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.12 }}
             className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8 mb-6 sm:mb-10"
           >
             {featuredProjects.map((project) => {
@@ -210,8 +222,7 @@ const HomePage = () => {
               return (
                 <motion.div
                   key={project.id}
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
+                  variants={projectCardVariants}
                   className="h-full rounded-lg"
                 >
                   <SpotlightCard className="group p-0 overflow-hidden h-full flex flex-col">
@@ -284,8 +295,8 @@ const HomePage = () => {
             <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
                 <div className="mb-3 flex items-center gap-3">
-                  <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-                  <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                  <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
                     02 / {t('navbar.blog')}
                   </p>
                 </div>
@@ -294,18 +305,26 @@ const HomePage = () => {
               </div>
               <Link
                 to="/blog"
-                className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                className="group inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
               >
                 <span>{t('home.view_all_blogs')}</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <motion.div
+              variants={projectGridVariants}
+              initial={shouldReduceMotion ? false : 'hidden'}
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.15 }}
+              className="grid grid-cols-1 md:grid-cols-2 gap-8"
+            >
               {featuredBlogs.map((blog) => (
-                <BlogCard key={blog.id} blog={blog} compact />
+                <motion.div key={blog.id} variants={projectCardVariants}>
+                  <BlogCard blog={blog} compact />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           </div>
         </section>
 
@@ -313,31 +332,29 @@ const HomePage = () => {
 
         {/* Closing Editorial CTA — placed at the very end of the narrative */}
         <section className="container mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pb-24">
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 px-6 py-10 text-white shadow-xl dark:border-slate-800 sm:px-10 sm:py-14">
+          <motion.div
+            variants={revealVariants}
+            initial={shouldReduceMotion ? false : 'hidden'}
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white px-6 py-10 shadow-sm dark:border-white/10 dark:bg-darkLight sm:px-10 sm:py-14"
+          >
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-600 via-cyan-400 to-emerald-400"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-15"
-              style={{
-                backgroundImage: 'radial-gradient(circle at 1px 1px, rgb(56 189 248 / 0.4) 1px, transparent 0)',
-                backgroundSize: '24px 24px',
-              }}
+              className="absolute inset-x-0 top-0 h-[3px] bg-stone-950 dark:bg-white"
             />
             <div className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
               <div className="max-w-2xl">
                 <div className="mb-3 flex items-center gap-3">
-                  <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400" />
-                  <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">
-                    {currentLang.startsWith('id') ? 'PENUTUP & KOLABORASI' : 'NEXT STEP & COLLABORATION'}
+                  <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-slate-400">
+                    {currentLang.startsWith('id') ? '03 / KOLABORASI & KONTAK' : '03 / NEXT STEP & COLLABORATION'}
                   </p>
                 </div>
-                <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                <h2 className="text-3xl font-bold tracking-tight text-stone-950 dark:text-white sm:text-4xl">
                   {t('common.connect')}
                 </h2>
-                <p className="mt-3 text-base leading-7 text-slate-300">
+                <p className="mt-3 text-base leading-7 text-stone-600 dark:text-slate-300">
                   {t('common.connect_desc')}
                 </p>
               </div>
@@ -345,23 +362,23 @@ const HomePage = () => {
               <div className="flex flex-wrap items-center gap-3.5 shrink-0">
                 <Link
                   to="/contact"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-stone-950 px-6 py-3 text-sm font-bold text-white transition-all active:scale-[0.98] hover:bg-primary dark:bg-white dark:text-stone-950 dark:hover:bg-primary dark:hover:text-white focus:outline-none focus:ring-2 focus:ring-primary/40"
                 >
                   <span>{t('hero.contact_me')}</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
                 </Link>
                 <button
                   type="button"
                   onClick={() => setShowPitchModal(true)}
                   aria-haspopup="dialog"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/90 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-cyan-400/50 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"
+                  className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-stone-300 bg-transparent px-5 py-3 text-sm font-semibold text-stone-800 transition-all active:scale-[0.98] hover:border-stone-950 hover:bg-stone-100/70 dark:border-white/15 dark:text-slate-200 dark:hover:border-white/40 dark:hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 >
-                  <FileText className="h-4 w-4 text-cyan-300" aria-hidden="true" />
+                  <FileText className="h-4 w-4 text-primary dark:text-blue-400" aria-hidden="true" />
                   <span>{t('home.recruiter_pitch.trigger_button')}</span>
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
         </section>
 
       </main>

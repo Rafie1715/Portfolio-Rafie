@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { FaGithub, FaLinkedin, FaInstagram } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
-import { BriefcaseBusiness, Download } from 'lucide-react';
+import { BriefcaseBusiness, FileText } from 'lucide-react';
 import { trackCTAClick, trackExternalLink } from '../utils/analytics';
 
 import HeroLightBackground from './HeroLightBackground';
@@ -109,16 +109,8 @@ const Hero = () => {
       ref={heroRef}
       id="home"
       data-motion-active={isHeroVisible && isDocumentVisible && !shouldReduceMotion}
-      className="relative flex flex-col items-center justify-center bg-white dark:bg-dark text-dark dark:text-white px-4 sm:px-6 lg:px-8 pt-32 pb-8 sm:pt-40 sm:pb-10 overflow-hidden transition-colors duration-300"
+      className="relative flex flex-col items-center justify-center bg-light dark:bg-dark text-dark dark:text-white px-4 sm:px-6 lg:px-8 pt-32 pb-8 sm:pt-40 sm:pb-10 overflow-hidden transition-colors duration-300"
     >
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          aria-hidden="true"
-          className="absolute -inset-4 opacity-40 bg-[linear-gradient(to_right,#64748b0a_1px,transparent_1px),linear-gradient(to_bottom,#64748b0a_1px,transparent_1px)] bg-[size:48px_48px]"
-        />
-        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-blue-50 to-transparent dark:from-blue-950/20"></div>
-      </div>
-
       <HeroLightBackground active={isHeroVisible && isDocumentVisible} mode={bgMode} />
 
       <motion.div
@@ -159,37 +151,37 @@ const Hero = () => {
           />
         </motion.div>
 
-        <motion.p variants={itemVariants} className="mt-5 inline-flex items-center justify-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 sm:text-sm">
-          <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-emerald-500" />
-          {t('hero.quick_facts.availability')}
+        <motion.p
+          variants={itemVariants}
+          className="mt-5 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-stone-500 dark:text-slate-400"
+        >
+          <span>{t('hero.quick_facts.location')}</span>
+          <span aria-hidden="true" className="text-stone-300 dark:text-slate-700">/</span>
+          <span>IT Trainee @ AdIns</span>
         </motion.p>
 
-        <motion.div variants={groupVariants} className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full px-4 sm:px-0">
+        <motion.div variants={groupVariants} className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-3.5 w-full px-4 sm:px-0">
           <motion.div variants={itemVariants} className="w-full sm:w-auto">
-            <Link to="/projects" onClick={() => trackCTAClick('view_projects')} className="group relative w-full sm:w-auto px-7 py-3 sm:px-8 sm:py-3.5 bg-gradient-to-r from-blue-600 to-blue-500 text-white rounded-full font-bold text-sm sm:text-base shadow-lg shadow-blue-500/30 overflow-hidden transition-all active:scale-95 hover:scale-[1.03] hover:shadow-blue-500/50 text-center min-h-[44px] flex items-center justify-center gap-2">
-              <BriefcaseBusiness size={18} aria-hidden="true" className="relative z-10" />
-              <span className="relative z-10">{t('hero.view_projects')}</span>
-              {!shouldReduceMotion && (
-                <motion.span
-                  aria-hidden="true"
-                  initial={{ x: '-220%' }}
-                  animate={{ x: '720%' }}
-                  transition={{ duration: 0.85, delay: 1.15, ease: 'easeOut' }}
-                  className="absolute inset-y-[-25%] left-0 w-1/4 rotate-12 bg-gradient-to-r from-transparent via-white/35 to-transparent pointer-events-none"
-                />
-              )}
-              <span className="absolute inset-0 h-full w-full scale-0 rounded-full transition-all duration-300 group-hover:scale-100 group-hover:bg-white/20"></span>
+            <Link
+              to="/projects"
+              onClick={() => trackCTAClick('view_projects')}
+              className="group w-full sm:w-auto px-7 py-3 sm:px-8 sm:py-3.5 bg-stone-950 text-white dark:bg-white dark:text-stone-950 rounded-xl font-bold text-sm sm:text-base transition-all duration-200 active:scale-[0.98] hover:bg-primary dark:hover:bg-primary dark:hover:text-white text-center min-h-[44px] flex items-center justify-center gap-2"
+            >
+              <BriefcaseBusiness size={17} aria-hidden="true" />
+              <span>{t('hero.view_projects')}</span>
             </Link>
           </motion.div>
 
           <motion.div variants={itemVariants} className="w-full sm:w-auto">
-            <a href="/assets/CV Rafie Rojagat Bachri.pdf" download="CV_Rafie_Rojagat_Bachri.pdf" className="w-full sm:w-auto px-7 py-3 sm:px-8 sm:py-3.5 border border-blue-200 dark:border-blue-700 text-blue-600 dark:text-blue-300 rounded-full font-bold text-sm sm:text-base hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-all duration-300 backdrop-blur-sm bg-white/70 dark:bg-slate-900/40 text-center min-h-[44px] flex items-center justify-center gap-2 hover:-translate-y-0.5 shadow-sm">
-              <Download size={18} aria-hidden="true" />
-              {t('hero.download_cv')}
-            </a>
+            <Link
+              to="/contact?topic=cv"
+              onClick={() => trackCTAClick('request_cv')}
+              className="w-full sm:w-auto px-7 py-3 sm:px-8 sm:py-3.5 border border-stone-300 dark:border-white/15 text-stone-900 dark:text-slate-100 rounded-xl font-bold text-sm sm:text-base hover:border-stone-950 dark:hover:border-white/40 hover:bg-stone-100/80 dark:hover:bg-white/5 transition-all duration-200 active:scale-[0.98] bg-white/80 dark:bg-darkLight/70 backdrop-blur-sm text-center min-h-[44px] flex items-center justify-center gap-2"
+            >
+              <FileText size={17} aria-hidden="true" />
+              <span>{t('hero.request_cv')}</span>
+            </Link>
           </motion.div>
-
-
         </motion.div>
 
 
@@ -213,30 +205,35 @@ const Hero = () => {
               aria-label={t('hero.bg_toggle_label')}
               className="inline-flex items-center rounded-full border border-slate-200/90 bg-slate-100/90 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80"
             >
-              <button
-                type="button"
-                onClick={() => setBgMode('wave')}
-                aria-pressed={bgMode === 'wave'}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                  bgMode === 'wave'
-                    ? 'bg-white text-primary shadow-sm dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {t('hero.bg_wave')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBgMode('contour')}
-                aria-pressed={bgMode === 'contour'}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                  bgMode === 'contour'
-                    ? 'bg-white text-primary shadow-sm dark:bg-slate-800 dark:text-white'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {t('hero.bg_contour')}
-              </button>
+              {[
+                { id: 'wave', label: t('hero.bg_wave') },
+                { id: 'contour', label: t('hero.bg_contour') },
+              ].map((option) => {
+                const isSelected = bgMode === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setBgMode(option.id)}
+                    aria-pressed={isSelected}
+                    className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      isSelected
+                        ? 'text-primary dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId={shouldReduceMotion ? undefined : 'hero-bg-pill'}
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-slate-800"
+                      />
+                    )}
+                    <span className="relative z-10">{option.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </motion.div>
         )}

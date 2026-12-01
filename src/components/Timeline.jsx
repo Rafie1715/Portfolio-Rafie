@@ -3,6 +3,8 @@ import {
   AnimatePresence,
   motion,
   useReducedMotion,
+  useScroll,
+  useSpring,
 } from "framer-motion";
 import {
   BriefcaseBusiness,
@@ -371,6 +373,16 @@ const Timeline = () => {
   const reduceMotion = useReducedMotion();
   const language = i18n.resolvedLanguage?.startsWith("id") ? "id" : "en";
   const [gallery, setGallery] = useState(null);
+  const timelineRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 75%", "end 65%"],
+  });
+  const lineScaleY = useSpring(scrollYProgress, {
+    stiffness: 130,
+    damping: 26,
+    restDelta: 0.001,
+  });
 
   const localize = (value) => {
     if (!value) return "";
@@ -415,11 +427,16 @@ const Timeline = () => {
   };
 
   return (
-    <div data-experience-timeline className="relative mx-auto max-w-6xl px-4 sm:px-6">
+    <div ref={timelineRef} data-experience-timeline className="relative mx-auto max-w-6xl px-4 sm:px-6">
       <div
         aria-hidden="true"
-        className="absolute bottom-8 left-[39px] top-8 w-0.5 bg-gray-200 dark:bg-slate-700 sm:left-[51px]"
-      />
+        className="absolute bottom-8 left-[39px] top-8 w-0.5 overflow-hidden rounded-full bg-gray-200 dark:bg-slate-700/80 sm:left-[51px]"
+      >
+        <motion.div
+          style={{ scaleY: reduceMotion ? 1 : lineScaleY }}
+          className="h-full w-full origin-top rounded-full bg-primary"
+        />
+      </div>
 
       <div className="space-y-8">
         {experiences.map((experience, index) => {

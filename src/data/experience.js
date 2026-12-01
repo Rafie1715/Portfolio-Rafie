@@ -7,7 +7,7 @@ export const experiences = [
     org: "AdIns (PT Adicipta Inovasi Teknologi)",
     type: { en: "IT Trainee Program", id: "Program IT Trainee" },
     date: { en: "November 2026 - Present", id: "November 2026 - Sekarang" },
-    techStack: [".NET", "C#", "Angular", "PostgreSQL", "SQL"],
+    techStack: [".NET", "C#", "Angular", "TypeScript", "PostgreSQL", "SQL", "Visual Studio", "Camunda"],
     description: {
       en: [
         "Undergoing intensive enterprise software engineering training focused on full-stack development with .NET, Angular, and PostgreSQL.",

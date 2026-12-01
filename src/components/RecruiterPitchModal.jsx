@@ -1,6 +1,6 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Copy, Download, Printer, X } from 'lucide-react';
+import { Check, Copy, Mail, Printer, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { normalizeLanguage } from '../utils/language';
@@ -59,7 +59,7 @@ function SummarySheet({ onClose, initialLens, projects, loading, error, retry })
               {id ? 'Salin teks' : 'Copy text'}
             </button>
             <button type="button" onClick={() => window.print()} disabled={unavailable} className={controlClass}><Printer size={15} aria-hidden="true" />{id ? 'Cetak / PDF' : 'Print / PDF'}</button>
-            <a href="/assets/CV%20Rafie%20Rojagat%20Bachri.pdf" download="CV_Rafie_Rojagat_Bachri.pdf" className={controlClass}><Download size={15} aria-hidden="true" />{id ? 'Unduh CV' : 'Download CV'}</a>
+            <Link to="/contact?topic=cv" onClick={onClose} className={controlClass}><Mail size={15} aria-hidden="true" />{id ? 'Minta CV Lengkap' : 'Request Full CV'}</Link>
             <button autoFocus type="button" onClick={onClose} aria-label={id ? 'Tutup ringkasan' : 'Close summary'} className={controlClass}><X size={18} aria-hidden="true" /></button>
           </div>
           <p role="status" className="text-xs empty:hidden">{copyState === 'copied' ? (id ? 'Ringkasan tersalin.' : 'Summary copied.') : copyState === 'error' ? (id ? 'Tidak dapat menyalin. Gunakan Cetak / PDF atau pilih teks secara manual.' : 'Could not copy. Use Print / PDF or select the text manually.') : ''}</p>

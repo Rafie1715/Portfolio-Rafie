@@ -19,7 +19,6 @@ import {
 
 const MAX_MESSAGE_LENGTH = 600;
 const REQUEST_TIMEOUT_MS = 15_000;
-const CV_PATH = "/assets/CV%20Rafie%20Rojagat%20Bachri.pdf";
 
 const createMessageId = () => {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -38,7 +37,7 @@ const actionCatalog = {
   about: { to: "/about" },
   workspace: { to: "/workspace" },
   contact: { to: "/contact" },
-  cv: { href: CV_PATH, download: true },
+  cv: { to: "/contact?topic=cv" },
 };
 
 const getErrorTranslationKey = (code) => {

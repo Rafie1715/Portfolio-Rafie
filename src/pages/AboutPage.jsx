@@ -68,16 +68,16 @@ const AboutPage = () => {
           type="profile"
         />
 
-        <header className="border-b border-gray-200 bg-gray-50/80 dark:border-slate-800 dark:bg-slate-900/40">
+        <header className="border-b border-stone-200/80 bg-light dark:border-slate-800 dark:bg-dark">
           <div className="container mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-11">
             <div className="mb-3 flex items-center gap-3">
-              <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
                 {t("about.eyebrow")}
               </p>
             </div>
             <h1 className="text-3xl font-black text-dark dark:text-white md:text-4xl">
-              {t("pages.about.title_prefix")} <span className="text-primary">{t("pages.about.title_highlight")}</span>
+              {t("pages.about.title_prefix")} {t("pages.about.title_highlight")}
             </h1>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-300 md:text-base">
               {t("pages.about.subtitle")}
@@ -91,8 +91,8 @@ const AboutPage = () => {
         <section id="experience" className="scroll-mt-24 bg-white py-16 dark:bg-dark sm:py-20">
           <div className="container mx-auto mb-10 max-w-6xl px-4 sm:px-6">
             <div className="mb-3 flex items-center gap-3">
-              <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
                 {t("experience.eyebrow")}
               </p>
             </div>

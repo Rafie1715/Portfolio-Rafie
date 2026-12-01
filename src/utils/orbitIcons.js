@@ -39,7 +39,10 @@ import {
   SiIntellijidea,
   SiDotnet,
   SiAngular,
+  SiTypescript,
+  SiCamunda,
 } from 'react-icons/si';
+import { DiVisualstudio } from 'react-icons/di';
 
 import {
   FaBolt,
@@ -133,6 +136,7 @@ export const skillIcons = {
   'CSS3': extractIconInfo(SiCss3),
   'Bootstrap': extractIconInfo(SiBootstrap),
   'Angular': extractIconInfo(SiAngular),
+  'TypeScript': extractIconInfo(SiTypescript),
   'Next.js': extractIconInfo(SiNextdotjs),
 
   // AI & Machine Learning
@@ -170,6 +174,8 @@ export const skillIcons = {
   'Google Colab': extractIconInfo(SiGooglecolab),
   'Linux': extractIconInfo(SiLinux),
   'Figma': extractIconInfo(SiFigma),
+  'Visual Studio': extractIconInfo(DiVisualstudio),
+  'Camunda': extractIconInfo(SiCamunda),
 
   // Software, OOP & Interactive Systems
   'Java': extractIconInfo(FaJava),

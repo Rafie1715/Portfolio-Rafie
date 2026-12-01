@@ -223,12 +223,22 @@ const makeStrapGeometry = () => {
   return geometry;
 };
 
-const BadgeModel = ({ active, reducedMotion, resetSignal, onDragChange, touchInteraction }) => {
+const DROP_START_Y = 6.0;
+
+const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDragChange, touchInteraction }) => {
   const pivot = useRef(null);
+  const anchorRef = useRef(null);
   const points = useRef(createLanyard());
   const drag = useRef(null);
   const angularVelocity = useRef(new THREE.Vector3());
   const previousEndpoint = useRef(new THREE.Vector2(0, LANYARD_ANCHOR.y - LANYARD_LENGTH));
+  const dropSpring = useRef({
+    y: reducedMotion ? 0 : DROP_START_Y,
+    v: 0,
+    started: reducedMotion,
+    hasLandedPin: reducedMotion,
+    settled: reducedMotion,
+  });
   const [hovered, setHovered] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [profileImage, setProfileImage] = useState(null);
@@ -352,12 +362,39 @@ const BadgeModel = ({ active, reducedMotion, resetSignal, onDragChange, touchInt
   }, [active, touchInteraction, finishDrag]);
 
   useEffect(() => {
+    if (!hasEnteredView || dropSpring.current.started || reducedMotion) return;
+    dropSpring.current = {
+      y: DROP_START_Y,
+      v: -1.2,
+      started: true,
+      hasLandedPin: false,
+      settled: false,
+    };
+    const end = points.current.at(-1);
+    end.previousX = end.x - 0.055;
+    angularVelocity.current.set(1.2, 1.35, -0.75);
+    invalidate();
+  }, [hasEnteredView, reducedMotion, invalidate]);
+
+  useEffect(() => {
+    if (resetSignal === 0) return undefined;
     const frame = window.requestAnimationFrame(() => {
       finishDrag();
       points.current = createLanyard();
       angularVelocity.current.set(0, 0, 0);
       previousEndpoint.current.set(0, LANYARD_ANCHOR.y - LANYARD_LENGTH);
-      if (pivot.current) pivot.current.rotation.set(0, 0, 0);
+      dropSpring.current = {
+        y: 0,
+        v: 0,
+        started: true,
+        hasLandedPin: true,
+        settled: true,
+      };
+      if (anchorRef.current) anchorRef.current.position.y = LANYARD_ANCHOR.y;
+      if (pivot.current) {
+        pivot.current.position.set(0, LANYARD_ANCHOR.y - LANYARD_LENGTH, 0);
+        pivot.current.rotation.set(0, 0, 0);
+      }
       invalidate();
     });
     return () => window.cancelAnimationFrame(frame);
@@ -367,7 +404,18 @@ const BadgeModel = ({ active, reducedMotion, resetSignal, onDragChange, touchInt
     if (reducedMotion && !dragging) {
       points.current = createLanyard();
       angularVelocity.current.set(0, 0, 0);
-      if (pivot.current) pivot.current.rotation.set(0, 0, 0);
+      dropSpring.current = {
+        y: 0,
+        v: 0,
+        started: true,
+        hasLandedPin: true,
+        settled: true,
+      };
+      if (anchorRef.current) anchorRef.current.position.y = LANYARD_ANCHOR.y;
+      if (pivot.current) {
+        pivot.current.position.set(0, LANYARD_ANCHOR.y - LANYARD_LENGTH, 0);
+        pivot.current.rotation.set(0, 0, 0);
+      }
       invalidate();
     }
   }, [reducedMotion, dragging, invalidate]);
@@ -375,17 +423,43 @@ const BadgeModel = ({ active, reducedMotion, resetSignal, onDragChange, touchInt
   useFrame((state, delta) => {
     if (!pivot.current) return;
     const dt = Math.min(delta, 0.05);
-    if (active && (!reducedMotion || dragging)) stepLanyard(points.current, dt, drag.current?.target || null);
+    const spring = dropSpring.current;
+
+    if (active && !reducedMotion && spring.started && !spring.settled) {
+      const stiffness = spring.y < 0 ? 480 : 105;
+      const damping = spring.y < 0 ? 9.5 : 8.5;
+      spring.v += -spring.y * stiffness * dt;
+      spring.v *= Math.exp(-damping * dt);
+      spring.y += spring.v * dt;
+
+      if (!spring.hasLandedPin && spring.y <= 0) {
+        spring.hasLandedPin = true;
+        angularVelocity.current.x += 2.6;
+        angularVelocity.current.y += 0.9;
+        angularVelocity.current.z -= 0.85;
+      }
+
+      if (spring.hasLandedPin && Math.abs(spring.y) < 0.002 && Math.abs(spring.v) < 0.01) {
+        spring.y = 0;
+        spring.v = 0;
+        spring.settled = true;
+      }
+    }
+
+    if (active && (!reducedMotion || dragging) && (spring.hasLandedPin || dragging)) {
+      stepLanyard(points.current, dt, drag.current?.target || null);
+    }
     const end = points.current.at(-1);
     const before = points.current.at(-2);
-    if (active && !reducedMotion) {
+    if (active && !reducedMotion && spring.started) {
       const vx = (end.x - previousEndpoint.current.x) / Math.max(dt, 1 / 120);
       const vy = (end.y - previousEndpoint.current.y) / Math.max(dt, 1 / 120);
+      const dropTiltV = spring.settled ? 0 : spring.v * 0.45;
       const lean = Math.atan2(end.x - before.x, before.y - end.y);
       // Fluid pendulum sway: natural lean with lanyard, organic twist & tilt
       stepRotationSpring(pivot.current.rotation, angularVelocity.current, 'z', THREE.MathUtils.clamp(lean * 0.78 - vx * 0.03, -0.75, 0.75), 18, 3.8, dt, 0.8);
       stepRotationSpring(pivot.current.rotation, angularVelocity.current, 'y', THREE.MathUtils.clamp(vx * 0.12 + end.x * 0.14, -0.45, 0.45), 16, 3.6, dt, 0.55);
-      stepRotationSpring(pivot.current.rotation, angularVelocity.current, 'x', THREE.MathUtils.clamp(vy * -0.045, -0.3, 0.3), 18, 4.0, dt, 0.35);
+      stepRotationSpring(pivot.current.rotation, angularVelocity.current, 'x', THREE.MathUtils.clamp((vy + dropTiltV) * -0.045, -0.32, 0.32), 18, 4.0, dt, 0.38);
     }
 
     // Soft elastic bounce boundary instead of rigid halt
@@ -398,10 +472,24 @@ const BadgeModel = ({ active, reducedMotion, resetSignal, onDragChange, touchInt
       end.previousX = end.x + (end.x - end.previousX) * 0.35;
     }
 
-    pivot.current.position.set(end.x, end.y, 0);
+    const dropY = spring.settled ? 0 : spring.y;
+    const hasLandedPin = spring.hasLandedPin;
+
+    if (anchorRef.current) {
+      anchorRef.current.position.y = hasLandedPin ? LANYARD_ANCHOR.y : LANYARD_ANCHOR.y + dropY;
+    }
+    pivot.current.position.set(end.x, end.y + dropY, 0);
     previousEndpoint.current.set(end.x, end.y);
 
-    points.current.forEach((p, i) => curve.points[i].set(p.x, p.y, 0));
+    const lastIndex = points.current.length - 1;
+    points.current.forEach((p, i) => {
+      const t = i / lastIndex;
+      const yShift = hasLandedPin ? dropY * t : dropY;
+      const slackX = hasLandedPin && dropY > 0.02
+        ? Math.sin(t * Math.PI) * Math.min(dropY, 0.7) * 0.16
+        : 0;
+      curve.points[i].set(p.x + slackX, p.y + yShift, 0);
+    });
     straps.forEach((strap, stripe) => {
       const attribute = strap.getAttribute('position');
       const halfWidth = stripe ? 0.011 : 0.085;
@@ -424,6 +512,17 @@ const BadgeModel = ({ active, reducedMotion, resetSignal, onDragChange, touchInt
     if (event.nativeEvent && event.nativeEvent.button !== undefined && event.nativeEvent.button !== 0) return;
     if (event.pointerType === 'touch' && !touchInteraction) return;
     event.stopPropagation();
+
+    if (!dropSpring.current.settled) {
+      dropSpring.current = {
+        y: 0,
+        v: 0,
+        started: true,
+        hasLandedPin: true,
+        settled: true,
+      };
+      if (anchorRef.current) anchorRef.current.position.y = LANYARD_ANCHOR.y;
+    }
 
     // R3F puts pointerId on event.nativeEvent
     const pointerId = event.nativeEvent?.pointerId ?? event.pointerId ?? 1;
@@ -465,13 +564,13 @@ const BadgeModel = ({ active, reducedMotion, resetSignal, onDragChange, touchInt
           <meshBasicMaterial color={index ? '#d9f568' : '#294bff'} side={THREE.DoubleSide} />
         </mesh>
       ))}
-      <mesh position={[0, LANYARD_ANCHOR.y, 0]}>
+      <mesh ref={anchorRef} position={[0, reducedMotion ? LANYARD_ANCHOR.y : LANYARD_ANCHOR.y + DROP_START_Y, 0]}>
         <sphereGeometry args={[0.1, 16, 16]} />
         <meshStandardMaterial color="#94a3b8" metalness={0.75} roughness={0.25} />
       </mesh>
       <group
         ref={pivot}
-        position={[0, LANYARD_ANCHOR.y - LANYARD_LENGTH, 0]}
+        position={[0, LANYARD_ANCHOR.y - LANYARD_LENGTH + (reducedMotion ? 0 : DROP_START_Y), 0]}
         onPointerDown={startDrag}
       >
         <mesh position={[0, -0.04, 0]}>
@@ -535,7 +634,12 @@ export default function ThreeIDCard() {
     return () => document.removeEventListener('visibilitychange', update);
   }, []);
   const containerRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(
+    () => typeof window === 'undefined' || !('IntersectionObserver' in window)
+  );
+  const [hasEnteredView, setHasEnteredView] = useState(
+    () => typeof window === 'undefined' || !('IntersectionObserver' in window)
+  );
   const reducedMotion = useReducedMotion();
 
   // Keep the native pointer listeners alive when drag state re-renders this parent.
@@ -544,16 +648,29 @@ export default function ThreeIDCard() {
   }, []);
 
   useEffect(() => {
-    if (!containerRef.current) return undefined;
-    const observer = new IntersectionObserver(
+    if (!containerRef.current || !('IntersectionObserver' in window)) return undefined;
+    const visibilityObserver = new IntersectionObserver(
       ([entry]) => {
         setIsVisible(entry.isIntersecting);
         if (!entry.isIntersecting) setTouchInteraction(false);
       },
       { threshold: 0.05 },
     );
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
+    const entranceObserver = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasEnteredView(true);
+          entranceObserver.disconnect();
+        }
+      },
+      { threshold: 0.22 },
+    );
+    visibilityObserver.observe(containerRef.current);
+    entranceObserver.observe(containerRef.current);
+    return () => {
+      visibilityObserver.disconnect();
+      entranceObserver.disconnect();
+    };
   }, []);
 
   const active = isVisible && documentVisible;
@@ -577,7 +694,7 @@ export default function ThreeIDCard() {
           <ambientLight intensity={1.9} />
           <directionalLight position={[4, 6, 8]} intensity={2.4} color="#ffffff" />
           <directionalLight position={[-4, 1, 5]} intensity={1.1} color="#c7d2fe" />
-          <BadgeModel active={active} reducedMotion={reducedMotion} resetSignal={resetSignal} onDragChange={handleDragChange} touchInteraction={touchInteraction} />
+          <BadgeModel active={active} hasEnteredView={hasEnteredView} reducedMotion={reducedMotion} resetSignal={resetSignal} onDragChange={handleDragChange} touchInteraction={touchInteraction} />
           <AnimationDriver active={active && (!reducedMotion || dragging)} />
         </Canvas>
       </div>

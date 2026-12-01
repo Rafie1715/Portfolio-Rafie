@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
@@ -23,7 +24,11 @@ const KNOWN_FIELDS = new Set(['name', 'email', 'topic', 'message']);
 
 const Contact = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const shouldReduceMotion = useReducedMotion();
+  const queryTopic = searchParams.get('topic')?.toLowerCase() === 'cv' ? 'CV Request' : '';
+  const [selectedTopic, setSelectedTopic] = useState(null);
+  const topicValue = selectedTopic ?? queryTopic;
   const [submission, setSubmission] = useState({ status: 'idle', message: '' });
   const [fieldErrors, setFieldErrors] = useState({});
   const [messageLength, setMessageLength] = useState(0);
@@ -106,6 +111,7 @@ const Contact = () => {
         trackFormSubmission('contact_form', true);
         setSubmission({ status: 'success', message: t('contact.form.success') });
         form.reset();
+        setSelectedTopic('');
         setMessageLength(0);
         return;
       }
@@ -315,14 +321,18 @@ const Contact = () => {
               <select
                 id="topic"
                 name="topic"
-                defaultValue=""
+                value={topicValue}
                 required
                 aria-invalid={Boolean(fieldErrors.topic)}
                 aria-describedby={fieldErrors.topic ? 'topic-error' : undefined}
-                onChange={() => handleFieldChange('topic')}
+                onChange={(event) => {
+                  setSelectedTopic(event.target.value);
+                  handleFieldChange('topic');
+                }}
                 className={inputClass}
               >
                 <option value="" disabled>{t('contact.form.topic_placeholder')}</option>
+                <option value="CV Request">{t('contact.form.topics.cv_request')}</option>
                 <option value="Hiring">{t('contact.form.topics.hiring')}</option>
                 <option value="Internship">{t('contact.form.topics.internship')}</option>
                 <option value="Collaboration">{t('contact.form.topics.collaboration')}</option>

@@ -428,8 +428,8 @@ const Projects = () => {
           <section aria-labelledby="featured-projects-title" className="mb-16 md:mb-20">
             <div className="mb-7 max-w-2xl">
               <div className="mb-2.5 flex items-center gap-3">
-                <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary">{t('projects.featured_eyebrow')}</p>
+                <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">{t('projects.featured_eyebrow')}</p>
               </div>
               <h2 id="featured-projects-title" className="mb-3 text-2xl font-bold text-dark dark:text-white md:text-3xl">
                 {t('projects.featured_title')}
@@ -458,8 +458,8 @@ const Projects = () => {
           <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-xl">
               <div className="mb-2.5 flex items-center gap-3">
-                <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
                   {isBrowsing ? t('projects.search_results') : t('projects.archive_eyebrow')}
                 </p>
               </div>
@@ -533,39 +533,45 @@ const Projects = () => {
             })}
           </div>
 
-          <AnimatePresence mode="wait" initial={false}>
-            {displayedProjects.length > 0 ? (
-              <motion.div
-                key={`project-grid-${filter}-${searchTerm}-${showAllArchive}`}
-                data-project-results
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: 'easeOut' }}
-                className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
-              >
+          {displayedProjects.length > 0 ? (
+            <motion.div
+              layout={!shouldReduceMotion}
+              data-project-results
+              className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
+            >
+              <AnimatePresence mode="popLayout" initial={false}>
                 {displayedProjects.map((project) => (
-                  <ProjectCard
+                  <motion.div
                     key={project.id}
-                    project={project}
-                    language={currentLang}
-                    t={t}
-                  />
+                    layout={!shouldReduceMotion}
+                    initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.96, y: -6 }}
+                    transition={{ duration: shouldReduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full"
+                  >
+                    <ProjectCard
+                      project={project}
+                      language={currentLang}
+                      t={t}
+                    />
+                  </motion.div>
                 ))}
-              </motion.div>
-            ) : (
-              <motion.div
-                key="project-empty"
-                initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="border-y border-gray-200 py-16 text-center dark:border-slate-700"
-              >
-                <Search className="mx-auto mb-3 text-gray-300 dark:text-slate-600" size={34} aria-hidden="true" />
-                <p className="font-medium text-gray-600 dark:text-gray-300">{t('projects.no_projects')}</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </AnimatePresence>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="project-empty"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="border-y border-gray-200 py-16 text-center dark:border-slate-700"
+            >
+              <Search className="mx-auto mb-3 text-gray-300 dark:text-slate-600" size={34} aria-hidden="true" />
+              <p className="font-medium text-gray-600 dark:text-gray-300">{t('projects.no_projects')}</p>
+            </motion.div>
+          )}
 
           {!isBrowsing && archiveProjects.length > ARCHIVE_PREVIEW_COUNT && (
             <div className="mt-8 text-center">

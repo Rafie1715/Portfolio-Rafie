@@ -7,7 +7,7 @@ import {
   Command,
   ArrowRight,
   Sparkles,
-  FileDown,
+  FileText,
   Mail,
   Sun,
   Moon,
@@ -32,7 +32,6 @@ import { projects } from '../data/projects';
 import { projectPath } from '../utils/projectRoutes';
 
 const CONTACT_EMAIL = 'rojagatrafie@gmail.com';
-const CV_PATH = '/assets/CV%20Rafie%20Rojagat%20Bachri.pdf';
 
 export default function CommandPalette() {
   const [isOpen, setIsOpen] = useState(false);
@@ -166,17 +165,10 @@ export default function CommandPalette() {
       {
         id: 'action-cv',
         category: isIndonesian ? 'Aksi Cepat' : 'Quick Actions',
-        title: isIndonesian ? 'Unduh Resume / CV' : 'Download Resume / CV',
-        subtitle: 'CV_Rafie_Rojagat_Bachri.pdf',
-        icon: FileDown,
-        perform: () => {
-          const a = document.createElement('a');
-          a.href = CV_PATH;
-          a.download = 'CV_Rafie_Rojagat_Bachri.pdf';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-        },
+        title: isIndonesian ? 'Minta Resume / CV' : 'Request Resume / CV',
+        subtitle: isIndonesian ? 'Kirim permintaan CV lengkap melalui halaman Kontak' : 'Request the full CV privately via Contact',
+        icon: FileText,
+        perform: () => navigate('/contact?topic=cv'),
       },
       {
         id: 'action-copy-email',

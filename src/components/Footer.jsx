@@ -4,7 +4,7 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Coffee, Heart } from 'lucide-react';
+import { Coffee, FileText, Heart } from 'lucide-react';
 
 const VisitorCounter = lazy(() => import('./VisitorCounter'));
 
@@ -82,14 +82,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative mt-20 border-t border-gray-200 dark:border-slate-800 bg-white/50 dark:bg-dark/50 backdrop-blur-xl transition-colors duration-300">        
-      <motion.div 
-        initial={{ opacity: 0.5, scaleX: 0.8 }}
-        whileInView={{ opacity: 1, scaleX: 1 }}
-        transition={{ duration: 1.5 }}
-        className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-primary/50 to-transparent"
-      ></motion.div>
-
+    <footer className="relative mt-20 border-t border-stone-200/90 dark:border-white/10 bg-light dark:bg-dark transition-colors duration-300">
       <div className="container mx-auto px-4 py-12">
         <motion.div 
           className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12"
@@ -149,15 +142,12 @@ const Footer = () => {
                         </motion.a>
                     ))}
                 </div>
-                <motion.a 
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    href="/assets/CV Rafie Rojagat Bachri.pdf" 
-                    download="CV_Rafie_Rojagat_Bachri.pdf"
-                    className="text-xs font-bold px-4 py-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 hover:bg-primary hover:text-white transition-all flex items-center gap-2 shadow-sm hover:shadow-md"
+                <Link
+                    to="/contact?topic=cv"
+                    className="text-xs font-bold px-4 py-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 hover:bg-primary hover:text-white transition-all flex items-center gap-2 shadow-sm hover:shadow-md hover:scale-105 active:scale-95"
                 >
-                    <Icon className="fas fa-download"></Icon> {t('footer.download_cv')}
-                </motion.a>
+                    <FileText size={14} aria-hidden="true" /> {t('footer.request_cv')}
+                </Link>
             </motion.div>
         </motion.div>
 
@@ -170,9 +160,9 @@ const Footer = () => {
             <p>© {currentYear} Rafie Rojagat. {t('footer.rights')}</p>
             <p className="flex items-center gap-1.5">
                 <span>{t('footer.made_with')}</span>
-                <Heart size={13} className="text-rose-500 fill-rose-500 animate-pulse" aria-hidden="true" />
+                <Heart size={13} className="text-stone-500 dark:text-slate-400" aria-hidden="true" />
                 <span>{t('footer.and')}</span>
-                <Coffee size={13} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <Coffee size={13} className="text-stone-500 dark:text-slate-400" aria-hidden="true" />
                 <span>{t('footer.in')} Jakarta</span>
             </p>
         </motion.div>

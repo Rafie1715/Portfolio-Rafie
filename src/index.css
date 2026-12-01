@@ -40,18 +40,26 @@
 /* Project notes are revealed on demand, keeping the familiar card layout. */
 .project-card, .certificate-card { transition: border-color 180ms ease, box-shadow 220ms ease; }
 .project-card:focus-within, .certificate-card:focus-within {
-  border-color: rgb(6 182 212 / 0.55);
-  box-shadow: 0 12px 30px -16px rgb(37 99 235 / 0.2), 0 4px 12px -6px rgb(6 182 212 / 0.14);
+  border-color: rgb(24 35 60 / 0.32);
+  box-shadow: 0 10px 28px -18px rgb(11 14 20 / 0.24);
+}
+.dark .project-card:focus-within, .dark .certificate-card:focus-within {
+  border-color: rgb(255 255 255 / 0.26);
+  box-shadow: 0 12px 30px -18px rgb(0 0 0 / 0.65);
 }
 .contact-field:focus-within > label,
-.contact-field:focus-within > div > label { color: #2563eb; }
+.contact-field:focus-within > div > label { color: #2244e8; }
 .dark .contact-field:focus-within > label,
 .dark .contact-field:focus-within > div > label { color: #93c5fd; }
 .contact-field label { transition: color 180ms ease; }
 @media (hover: hover) and (pointer: fine) {
   .project-card:hover, .certificate-card:hover {
-    border-color: rgb(6 182 212 / 0.55);
-    box-shadow: 0 14px 32px -16px rgb(37 99 235 / 0.22), 0 4px 14px -6px rgb(6 182 212 / 0.15);
+    border-color: rgb(24 35 60 / 0.28);
+    box-shadow: 0 12px 28px -18px rgb(11 14 20 / 0.22);
+  }
+  .dark .project-card:hover, .dark .certificate-card:hover {
+    border-color: rgb(255 255 255 / 0.24);
+    box-shadow: 0 14px 32px -18px rgb(0 0 0 / 0.65);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -78,18 +86,14 @@
 @keyframes image-dialog-backdrop { from { opacity: 0; } to { opacity: 1; } }
 
 .project-build-note-paper {
-  background-color: #f4f8ff;
-  background-image:
-    repeating-linear-gradient(transparent, transparent 23px, #2563eb0a 23px, #2563eb0a 24px),
-    radial-gradient(circle at 100% 0%, rgb(6 182 212 / 0.08), transparent 55%);
-  border-left: 3px solid transparent;
-  border-image: linear-gradient(to bottom, #2563eb, #06b6d4, #10b981) 1;
+  background-color: #f6f4ec;
+  background-image: repeating-linear-gradient(transparent, transparent 23px, rgb(24 35 60 / 0.045) 23px, rgb(24 35 60 / 0.045) 24px);
+  border-left: 3px solid #2244e8;
 }
 .dark .project-build-note-paper {
-  background-color: #131f33;
-  background-image:
-    repeating-linear-gradient(transparent, transparent 23px, #38bdf80d 23px, #38bdf80d 24px),
-    radial-gradient(circle at 100% 0%, rgb(6 182 212 / 0.12), transparent 55%);
+  background-color: #131822;
+  background-image: repeating-linear-gradient(transparent, transparent 23px, rgb(255 255 255 / 0.04) 23px, rgb(255 255 255 / 0.04) 24px);
+  border-left: 3px solid #4d6bff;
 }
 
 /* Reduce Motion Support */
@@ -159,11 +163,11 @@
 
 @layer base {
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight; 
+    @apply font-display tracking-[-0.025em];
   }
-  
+
   body {
-    @apply font-body text-slate-800 bg-light overflow-x-hidden;
+    @apply font-body text-stone-800 bg-light overflow-x-hidden antialiased;
     @apply dark:bg-dark dark:text-slate-200;
   }
 }

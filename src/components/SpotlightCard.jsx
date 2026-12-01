@@ -1,58 +1,10 @@
-import { useRef, useState } from "react";
-import { motion } from "framer-motion";
-
 const SpotlightCard = ({ children, className = "" }) => {
-  const divRef = useRef(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-
-  const handleMouseMove = (e) => {
-    if (!divRef.current) return;
-
-    const div = divRef.current;
-    const rect = div.getBoundingClientRect();
-
-    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-  };
-
-  const handleFocus = () => {
-    setIsHovered(true);
-  };
-
-  const handleBlur = () => {
-    setIsHovered(false);
-  };
-
   return (
-    <motion.div
-      ref={divRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleFocus}
-      onMouseLeave={handleBlur}
-      initial={false}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      whileHover={{ scale: 1.02, transition: { duration: 0.3 } }}
-      className={`relative overflow-hidden rounded-2xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-darkLight ${className}`}
+    <div
+      className={`relative overflow-hidden rounded-xl border border-stone-200/90 bg-white transition-all duration-200 hover:-translate-y-1 hover:border-stone-900/30 hover:shadow-[0_14px_30px_-20px_rgba(11,14,20,0.28)] dark:border-white/10 dark:bg-darkLight dark:hover:border-white/25 dark:hover:shadow-[0_16px_34px_-18px_rgba(0,0,0,0.65)] ${className}`}
     >
-      <motion.div
-        className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
-        animate={{
-          opacity: isHovered ? 1 : 0,
-        }}
-        style={{
-          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(37, 99, 235, 0.2), transparent 40%)`,
-        }}
-      />
-      <motion.div
-        className="pointer-events-none absolute -inset-px rounded-2xl opacity-0"
-        animate={{
-          opacity: isHovered ? 0.3 : 0,
-          boxShadow: isHovered ? "0 0 20px rgba(37, 99, 235, 0.3), inset 0 0 20px rgba(37, 99, 235, 0.1)" : "0 0 0px rgba(37, 99, 235, 0)"
-        }}
-        transition={{ duration: 0.3 }}
-      />
       {children}
-    </motion.div>
+    </div>
   );
 };
 

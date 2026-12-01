@@ -1,6 +1,7 @@
 import Icon from './Icon';
 import { Link, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
 const TechOrbit3D = lazy(() => import('./TechOrbit3D'));
@@ -140,6 +141,7 @@ const technologiesByLens = {
 
 const LivingTechStack = ({ mode = 'overview' }) => {
   const { t } = useTranslation();
+  const shouldReduceMotion = useReducedMotion();
   const location = useLocation();
   const sectionRef = useRef(null);
   const [isInView, setIsInView] = useState(
@@ -247,8 +249,8 @@ const LivingTechStack = ({ mode = 'overview' }) => {
       <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
         <div>
           <div className="mb-2 flex items-center gap-2.5">
-            <span aria-hidden="true" className="h-0.5 w-7 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
+            <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
               {t('home.recruiter_lens.living_stack.eyebrow')}
             </p>
           </div>
@@ -263,30 +265,35 @@ const LivingTechStack = ({ mode = 'overview' }) => {
         {/* View Mode Switcher: 3D Orbit vs Classic Grid (Clean Typography) */}
         {canUse3D && (
           <div className="flex flex-none items-center gap-1 self-start rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-700/80 dark:bg-slate-900 md:self-auto">
-            <button
-              type="button"
-              aria-pressed={viewMode === '3d'}
-              onClick={() => setViewMode('3d')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                viewMode === '3d'
-                  ? 'bg-white text-primary shadow-sm dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-            >
-              {t('home.recruiter_lens.living_stack.orbit_view')}
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === 'grid'}
-              onClick={() => setViewMode('grid')}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                viewMode === 'grid'
-                  ? 'bg-white text-primary shadow-sm dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-            >
-              {t('home.recruiter_lens.living_stack.grid_view')}
-            </button>
+            {[
+              { id: '3d', label: t('home.recruiter_lens.living_stack.orbit_view') },
+              { id: 'grid', label: t('home.recruiter_lens.living_stack.grid_view') },
+            ].map((option) => {
+              const isSelected = viewMode === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setViewMode(option.id)}
+                  className={`relative rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    isSelected
+                      ? 'text-primary dark:text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={shouldReduceMotion ? undefined : 'living-stack-view-pill'}
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-md bg-white shadow-sm dark:bg-slate-800"
+                    />
+                  )}
+                  <span className="relative z-10">{option.label}</span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

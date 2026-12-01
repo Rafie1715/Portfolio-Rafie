@@ -110,7 +110,7 @@ SITE GUIDE:
 - Workspace: optional equipment and development setup details, not the primary skills page.
 - Blog: project-related writing and engineering notes. AFK: personal interests such as music and movies; do not invent current Spotify activity or movie history.
 - Contact: contact form, one direct email link with a copy button, and LinkedIn. Direct contact appears before the form on mobile.
-- The CV download is available from Home. Do not say that Contact has a CV download button.
+- A public CV PDF is intentionally not hosted on this site to protect personal contact details. Direct CV or resume requests to the Contact page (topic: CV Request) or suggest the 1-Page Summary.
 
 VERIFIED PROFILE:
 Name: ${portfolioProfile.name}
@@ -158,7 +158,7 @@ const actionRules = [
   },
   {
     id: "about",
-    pattern: /experience|pengalaman|background|latar belakang|education|pendidikan|certif|sertif|bangkit|rakamin|ksm|hmif|adins|adicipta|trainee|skill|keahlian|kemampuan|stack|technology|teknologi|kotlin|react|next\.?js|angular|\.net|dotnet|compose|xml|prompt|generative|generatif|\bgit(?:hub)?\b|vs\s?code|postman|mongodb|postgres(?:ql)?|colab|pandas|numpy|matplotlib|data analytics|analisis data|data cleaning|data visualization|\beda\b|linux|java|intellij|c\+\+|c#|unity|\bsql\b|html5?|css3?/i,
+    pattern: /experience|pengalaman|background|latar belakang|education|pendidikan|certif|sertif|bangkit|rakamin|ksm|hmif|adins|adicipta|trainee|skill|keahlian|kemampuan|stack|technology|teknologi|kotlin|react|next\.?js|angular|typescript|\.net|dotnet|visual\s?studio|camunda|compose|xml|prompt|generative|generatif|\bgit(?:hub)?\b|vs\s?code|postman|mongodb|postgres(?:ql)?|colab|pandas|numpy|matplotlib|data analytics|analisis data|data cleaning|data visualization|\beda\b|linux|java|intellij|c\+\+|c#|unity|\bsql\b|html5?|css3?/i,
   },
   {
     id: "workspace",

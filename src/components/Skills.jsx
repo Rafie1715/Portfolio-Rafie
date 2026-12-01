@@ -36,7 +36,7 @@ const categories = [
   { key: 'mobile', Icon: Smartphone, accent: '#3b82f6', columns: 'md:col-span-6 lg:col-span-7',
     skills: ['Kotlin', 'XML layouts', 'Jetpack Compose', 'Android Studio', 'Retrofit', 'MVVM', 'Coroutines', 'Paging 3', 'Material Design'] },
   { key: 'frontend', Icon: MonitorSmartphone, accent: '#06b6d4', columns: 'md:col-span-6 lg:col-span-5',
-    skills: ['React.js', 'JavaScript', 'Tailwind CSS', 'HTML5', 'CSS3', 'Bootstrap'], learning: ['Angular', 'Next.js'] },
+    skills: ['React.js', 'JavaScript', 'Tailwind CSS', 'HTML5', 'CSS3', 'Bootstrap'], learning: ['Angular', 'TypeScript', 'Next.js'] },
   { key: 'ai', Icon: BrainCircuit, accent: '#10b981', columns: 'md:col-span-6',
     skills: ['Python', 'Machine Learning', 'Scikit-Learn', 'Prompt Engineering', 'Generative AI'] },
   { key: 'analytics', Icon: ChartLine, accent: '#0891b2', columns: 'md:col-span-6',
@@ -44,7 +44,7 @@ const categories = [
   { key: 'backend', Icon: Database, accent: '#f59e0b', columns: 'md:col-span-6', initial: 'Firebase',
     skills: ['Node.js', 'Express.js', 'REST API', 'SQL', 'MySQL', 'Firebase'], learning: ['.NET', 'PostgreSQL', 'MongoDB'] },
   { key: 'tools', Icon: Wrench, accent: '#a78bfa', columns: 'md:col-span-6', initial: 'Figma',
-    skills: ['Git', 'GitHub', 'Postman', 'VS Code', 'IntelliJ IDEA', 'Google Colab', 'Linux', 'Figma'] },
+    skills: ['Git', 'GitHub', 'Postman', 'VS Code', 'IntelliJ IDEA', 'Google Colab', 'Linux', 'Figma'], learning: ['Visual Studio', 'Camunda'] },
   { key: 'software', Icon: Code2, accent: '#6366f1', columns: 'md:col-span-12', initial: 'Java',
     skills: ['Java', 'C++', 'C#', 'Unity'] },
 ];
@@ -70,16 +70,19 @@ function SkillCard({ category, index, catalog, reduceMotion }) {
       <article
         data-skill-category={category.key}
         style={{ '--skill-accent': category.accent }}
-        className={`skill-category flex min-w-0 flex-col rounded-2xl border bg-white p-5 dark:bg-slate-900/70 sm:p-6 ${
-          primary ? 'border-blue-300 dark:border-blue-500/50' : 'border-slate-200 dark:border-slate-700'
+        className={`skill-category flex min-w-0 flex-col rounded-xl border bg-white p-5 dark:bg-darkLight sm:p-6 ${
+          primary ? 'border-stone-900/25 dark:border-white/25' : 'border-stone-200/90 dark:border-white/10'
         }`}
       >
-        <div className="mb-5 flex items-center justify-between gap-3">
-          <span className="skill-category-icon flex size-11 items-center justify-center rounded-xl">
-            <category.Icon className="size-5" aria-hidden="true" />
-          </span>
+        <div className="mb-4 flex items-center justify-between gap-3 border-b border-stone-100 pb-3 dark:border-white/10">
+          <div className="flex items-center gap-2.5">
+            <span className="font-mono text-xs font-semibold text-stone-400 dark:text-slate-500">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <category.Icon className="size-4 text-stone-500 dark:text-slate-400" aria-hidden="true" />
+          </div>
           {primary && (
-            <span className="text-xs font-bold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-primary dark:text-blue-300">
               {t('skills.primary_focus')}
             </span>
           )}
@@ -460,8 +463,8 @@ export default function Skills() {
             className="max-w-2xl"
           >
             <div className="mb-3 flex items-center gap-3">
-              <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary">{t('skills.eyebrow')}</p>
+              <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">{t('skills.eyebrow')}</p>
             </div>
             <h2 id="skills-title" className="text-3xl font-bold text-dark dark:text-white sm:text-4xl">
               {t('skills.title')}
@@ -478,30 +481,35 @@ export default function Skills() {
               aria-label="Skill layout view switch"
               className="inline-flex shrink-0 items-center rounded-full border border-slate-200 bg-white/90 p-1 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90"
             >
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                aria-pressed={viewMode === 'grid'}
-                className={`rounded-full px-4 py-2 text-xs font-bold tracking-wide transition-all ${
-                  viewMode === 'grid'
-                    ? 'bg-blue-600 text-white shadow-sm dark:bg-blue-500'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {t('skills.view_grid')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('orbit')}
-                aria-pressed={viewMode === 'orbit'}
-                className={`rounded-full px-4 py-2 text-xs font-bold tracking-wide transition-all ${
-                  viewMode === 'orbit'
-                    ? 'bg-blue-600 text-white shadow-sm dark:bg-blue-500'
-                    : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                }`}
-              >
-                {t('skills.view_orbit')}
-              </button>
+              {[
+                { id: 'grid', label: t('skills.view_grid') },
+                { id: 'orbit', label: t('skills.view_orbit') },
+              ].map((option) => {
+                const isSelected = viewMode === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setViewMode(option.id)}
+                    aria-pressed={isSelected}
+                    className={`relative rounded-full px-4 py-2 text-xs font-bold tracking-wide transition-colors ${
+                      isSelected
+                        ? 'text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId={reduceMotion ? undefined : 'skills-view-pill'}
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-blue-600 shadow-sm dark:bg-blue-500"
+                      />
+                    )}
+                    <span className="relative z-10">{option.label}</span>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

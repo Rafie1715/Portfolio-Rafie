@@ -17,7 +17,6 @@ import {
   Smartphone,
   Tablet,
   TestTube2,
-  Wrench,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -192,7 +191,7 @@ const WorkspacePage = () => {
 
   return (
     <PageTransition>
-      <main className="relative min-h-screen overflow-hidden bg-white pb-16 pt-20 text-dark transition-colors duration-300 dark:bg-dark dark:text-white md:pb-20 md:pt-24">
+      <main className="relative min-h-screen overflow-hidden bg-light pb-16 pt-20 text-dark transition-colors duration-300 dark:bg-dark dark:text-white md:pb-20 md:pt-24">
         <SEO
           title={t('workspace.seo_title')}
           description={t('workspace.seo_desc')}
@@ -201,19 +200,16 @@ const WorkspacePage = () => {
           type="website"
         />
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[32rem] opacity-60 dark:opacity-25">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        </div>
-
         <header className="relative z-10 mx-auto max-w-6xl px-4 pb-10 pt-10 sm:px-6 md:pb-14 md:pt-14 lg:px-8">
           <motion.div {...revealProps} className="max-w-3xl">
-            <p className="mb-4 flex items-center gap-2 text-sm font-bold uppercase text-primary">
-              <Wrench className="h-4 w-4" aria-hidden="true" />
-              {t('workspace.eyebrow')}
-            </p>
+            <div className="mb-4 flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
+                {t('workspace.eyebrow')}
+              </p>
+            </div>
             <h1 className="text-4xl font-black leading-tight text-dark dark:text-white sm:text-5xl md:text-6xl">
-              {t('workspace.title_prefix')}{' '}
-              <span className="text-primary">{t('workspace.title_highlight')}</span>
+              {t('workspace.title_prefix')} {t('workspace.title_highlight')}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-300 md:text-lg">
               {t('workspace.subtitle')}

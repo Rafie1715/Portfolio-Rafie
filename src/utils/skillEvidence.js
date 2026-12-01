@@ -19,7 +19,10 @@ export const skillUsage = {
   Unity: 'unity',
   '.NET': 'dotnet',
   Angular: 'angular',
+  TypeScript: 'typescript',
   PostgreSQL: 'postgresql',
+  'Visual Studio': 'visual_studio',
+  Camunda: 'camunda',
   'Next.js': 'nextjs',
   MongoDB: 'mongodb',
 };

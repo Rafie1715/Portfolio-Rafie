@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   BriefcaseBusiness,
-  Download,
+  FileText,
   FolderKanban,
   MapPin,
   Send,
 } from 'lucide-react';
-import cvFile from '/assets/CV Rafie Rojagat Bachri.pdf';
 
 const About = () => {
   const { t } = useTranslation();
@@ -83,14 +82,13 @@ const About = () => {
                 <FolderKanban size={17} aria-hidden="true" />
                 {t('about.view_projects')}
               </Link>
-              <a
-                href={cvFile}
-                download="CV_Rafie_Rojagat_Bachri.pdf"
+              <Link
+                to="/contact?topic=cv"
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-primary/40 px-5 py-3 text-sm font-bold text-primary hover:bg-primary/5 transition-colors"
               >
-                <Download size={17} aria-hidden="true" />
-                {t('about.download_cv')}
-              </a>
+                <FileText size={17} aria-hidden="true" />
+                {t('about.request_cv')}
+              </Link>
               <Link
                 to="/contact"
                 className="inline-flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-bold text-dark dark:text-white hover:text-primary transition-colors"

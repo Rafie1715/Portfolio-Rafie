@@ -50,6 +50,8 @@ const entries = [
   ['Figma', 'figma', purple, []],
   ['Postman', 'postman', orange, []],
   ['VS Code', 'vscode', blue, ['Visual Studio Code']],
+  ['Visual Studio', 'visualstudio', 'text-purple-600 dark:text-purple-400', ['Visual Studio IDE']],
+  ['Camunda', 'camunda', orange, ['Camunda BPM', 'Camunda 8']],
   ['Git', 'git', orange, []],
   ['GitHub', 'github', neutral, []],
   ['Docker', 'docker', blue, []],

@@ -58,8 +58,8 @@ const Certifications = () => {
         >
           <div className="max-w-2xl">
             <div className="mb-3 flex items-center gap-3">
-              <span aria-hidden="true" className="h-0.5 w-8 rounded-full bg-gradient-to-r from-primary via-cyan-500 to-emerald-400" />
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-primary">{t("certifications.eyebrow")}</p>
+              <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">{t("certifications.eyebrow")}</p>
             </div>
             <h2 className="text-3xl font-bold text-dark dark:text-white sm:text-4xl">
               {t("certifications.title")}

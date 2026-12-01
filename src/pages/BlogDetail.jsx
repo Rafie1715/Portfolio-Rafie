@@ -109,12 +109,7 @@ const BlogDetail = () => {
         modified={blog.updatedAt || blog.publishedAt}
       />
 
-      <main className="relative min-h-screen overflow-hidden bg-white pb-20 pt-24 text-dark transition-colors duration-300 dark:bg-dark dark:text-white md:pt-28">
-        <div
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#8080800d_1px,transparent_1px),linear-gradient(to_bottom,#8080800d_1px,transparent_1px)] bg-[size:24px_24px]"
-          aria-hidden="true"
-        />
-
+      <main className="relative min-h-screen overflow-hidden bg-light pb-20 pt-24 text-dark transition-colors duration-300 dark:bg-dark dark:text-white md:pt-28">
         <article className="relative z-10">
           <motion.header {...revealProps} className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <Link

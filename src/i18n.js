@@ -287,7 +287,7 @@ const resources = {
                     show_3d: "View 3D Badge",
                     hide_3d: "Hide 3D Badge"
                 },
-                download_cv: "Download CV",
+                request_cv: "Request CV",
                 hello: "Hello, I'm",
                 desc1: "I'm a recent <1>Informatics graduate</1> from UPN “Veteran” Jakarta with a strong interest in <3>Front-End and Mobile Development</3>.",
                 desc2: "Skilled in building responsive apps using <1>JavaScript</1>, <3>React</3>, and <5>Kotlin</5>. Highly motivated to enhance technical skills through internship opportunities to create impactful digital solutions.",
@@ -322,7 +322,7 @@ const resources = {
                 ],
                 view_work: "About Me",
                 view_projects: "View Projects",
-                download_cv: "Download CV",
+                request_cv: "Request CV",
                 contact_me: "Let's Connect",
                 bg_wave: "3D Wave",
                 bg_contour: "Contours",
@@ -342,7 +342,7 @@ const resources = {
                 description: "Building digital experiences with code and creativity. Let's create something amazing together.",
                 quick_links: "Quick Links",
                 connect: "Connect",
-                download_cv: "Download CV",
+                request_cv: "Request CV",
                 rights: "All rights reserved.",
                 made_with: "Made with",
                 and: "and",
@@ -405,7 +405,10 @@ const resources = {
                     unity: "Used in university AR/VR and simulation coursework to build 3D environments with ProBuilder and C#.",
                     dotnet: "Currently being learned and practiced for enterprise backend services and object-oriented application development during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
                     angular: "Currently being learned and practiced for component-driven enterprise front-end development during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
+                    typescript: "Currently being learned and practiced alongside the Angular framework for type-safe enterprise front-end development during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
                     postgresql: "Currently being learned and practiced for relational database schema design, SQL queries, and data workflows during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
+                    visual_studio: "Currently being learned and used as the primary IDE for building and debugging C# and .NET enterprise applications during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
+                    camunda: "Currently being learned for BPMN workflow modeling and business process orchestration during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
                     nextjs: "Currently being learned independently to explore React server-rendering and full-stack web routing.",
                     mongodb: "Currently being learned independently to explore document-based NoSQL data modeling.",
                 },
@@ -793,7 +796,7 @@ const resources = {
                     about: "View experience",
                     workspace: "View stack",
                     contact: "Contact Rafie",
-                    cv: "Download CV"
+                    cv: "Request CV"
                 },
                 errors: {
                     generic: "I couldn't reach the assistant just now. Please try again.",
@@ -830,6 +833,7 @@ const resources = {
                     topic_label: "Topic",
                     topic_placeholder: "Choose the reason for reaching out",
                     topics: {
+                        cv_request: "CV / Resume request",
                         hiring: "Hiring / full-time role",
                         internship: "Internship opportunity",
                         collaboration: "Project collaboration",
@@ -1135,7 +1139,7 @@ const resources = {
                     show_3d: "Lihat Badge 3D",
                     hide_3d: "Tutup Badge 3D"
                 },
-                download_cv: "Unduh CV",
+                request_cv: "Minta CV",
                 hello: "Halo, saya",
                 desc1: "Saya lulusan baru <1>Informatika</1> UPN “Veteran” Jakarta dengan ketertarikan kuat pada <3>Pengembangan Front-End dan Mobile</3>.",
                 desc2: "Terampil membangun aplikasi responsif menggunakan <1>JavaScript</1>, <3>React</3>, dan <5>Kotlin</5>. Sangat termotivasi untuk meningkatkan keterampilan teknis melalui kesempatan magang guna menciptakan solusi digital yang berdampak.",
@@ -1170,7 +1174,7 @@ const resources = {
                 ],
                 view_work: "Tentang Saya",
                 view_projects: "Lihat Proyek",
-                download_cv: "Unduh CV",
+                request_cv: "Minta CV",
                 contact_me: "Mari Terhubung",
                 bg_wave: "Gelombang 3D",
                 bg_contour: "Garis Kontur",
@@ -1190,7 +1194,7 @@ const resources = {
                 description: "Membangun pengalaman digital dengan kode dan kreativitas. Mari ciptakan sesuatu yang luar biasa bersama.",
                 quick_links: "Tautan Cepat",
                 connect: "Terhubung",
-                download_cv: "Unduh CV",
+                request_cv: "Minta CV",
                 rights: "Hak cipta dilindungi.",
                 made_with: "Dibuat dengan",
                 and: "dan",
@@ -1253,7 +1257,10 @@ const resources = {
                     unity: "Digunakan pada mata kuliah AR/VR dan simulasi saat kuliah untuk membangun environment 3D dengan ProBuilder dan C#.",
                     dotnet: "Sedang dipelajari dan dipraktikkan secara intensif untuk pengembangan layanan backend enterprise berorientasi objek dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
                     angular: "Sedang dipelajari dan dipraktikkan secara intensif untuk pengembangan front-end web enterprise berbasis komponen dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
+                    typescript: "Sedang dipelajari dan dipraktikkan bersama framework Angular untuk pengembangan front-end enterprise yang type-safe dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
                     postgresql: "Sedang dipelajari dan dipraktikkan secara intensif untuk perancangan skema database relasional, query SQL, dan alur data dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
+                    visual_studio: "Sedang dipelajari dan digunakan sebagai IDE utama untuk membangun serta men-debug aplikasi enterprise C# dan .NET dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
+                    camunda: "Sedang dipelajari untuk pemodelan alur kerja BPMN dan orkestrasi proses bisnis dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
                     nextjs: "Sedang dipelajari secara mandiri untuk mendalami server-rendering React dan arsitektur web full-stack.",
                     mongodb: "Sedang dipelajari secara mandiri untuk memahami pemodelan data NoSQL berbasis dokumen.",
                 },
@@ -1641,7 +1648,7 @@ const resources = {
                     about: "Lihat pengalaman",
                     workspace: "Lihat stack",
                     contact: "Hubungi Rafie",
-                    cv: "Unduh CV"
+                    cv: "Minta CV"
                 },
                 errors: {
                     generic: "Asisten belum dapat dihubungi saat ini. Silakan coba lagi.",
@@ -1678,6 +1685,7 @@ const resources = {
                     topic_label: "Topik",
                     topic_placeholder: "Pilih alasan menghubungi",
                     topics: {
+                        cv_request: "Permintaan CV / Resume",
                         hiring: "Rekrutmen / posisi penuh waktu",
                         internship: "Peluang magang",
                         collaboration: "Kolaborasi proyek",

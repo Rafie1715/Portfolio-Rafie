@@ -83,21 +83,17 @@ const BlogPage = () => {
         image={`https://rafierb.me${featuredBlog.image}`}
       />
 
-      <main className="relative min-h-screen overflow-hidden bg-white pt-20 text-dark transition-colors duration-300 dark:bg-dark dark:text-white md:pt-24">
-        <div
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#8080800d_1px,transparent_1px),linear-gradient(to_bottom,#8080800d_1px,transparent_1px)] bg-[size:24px_24px]"
-          aria-hidden="true"
-        />
-
-        <header className="relative z-10 border-b border-gray-200 py-14 dark:border-slate-700 md:py-20">
+      <main className="relative min-h-screen overflow-hidden bg-light pt-20 text-dark transition-colors duration-300 dark:bg-dark dark:text-white md:pt-24">
+        <header className="relative z-10 border-b border-stone-200/80 py-14 dark:border-slate-800 md:py-20">
           <motion.div {...revealProps} className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <p className="inline-flex items-center gap-2 text-sm font-bold uppercase text-primary">
-              <BookOpenText className="h-4 w-4" aria-hidden="true" />
-              {t('pages.blog.eyebrow')}
-            </p>
-            <h1 className="mt-4 max-w-4xl text-4xl font-black leading-tight sm:text-5xl md:text-6xl">
-              {t('pages.blog.title_prefix')}{' '}
-              <span className="text-primary">{t('pages.blog.title_highlight')}</span>
+            <div className="mb-3 flex items-center gap-3">
+              <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
+                {t('pages.blog.eyebrow')}
+              </p>
+            </div>
+            <h1 className="mt-3 max-w-4xl text-4xl font-black leading-tight sm:text-5xl md:text-6xl">
+              {t('pages.blog.title_prefix')} {t('pages.blog.title_highlight')}
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-gray-600 dark:text-gray-300 md:text-lg">
               {t('pages.blog.subtitle')}

@@ -18,11 +18,11 @@ const ProjectsPage = () => {
           type="website"
         />
 
-        <header className="relative z-10 border-b border-gray-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/30">
+        <header className="relative z-10 border-b border-stone-200/80 dark:border-slate-800 bg-light dark:bg-dark">
           <div className="container mx-auto max-w-6xl px-4 py-8 md:py-11 flex flex-col md:flex-row md:items-center gap-5 md:gap-7">
             <div className="min-w-0 flex-1">
               <h1 className="text-3xl md:text-4xl font-black text-dark dark:text-white mb-2">
-                {t('pages.projects.title_prefix')} <span className="text-primary">{t('pages.projects.title_highlight')}</span>
+                {t('pages.projects.title_prefix')} {t('pages.projects.title_highlight')}
               </h1>
               <p className="text-sm md:text-base text-gray-600 dark:text-gray-300 max-w-2xl leading-relaxed">
                 {t('pages.projects.subtitle')}
