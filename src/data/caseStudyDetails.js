@@ -1,4 +1,3 @@
-// Diagrams describe documented component responsibilities, not a deployment topology.
 export const caseStudyDetails = {
   OD60ttuTSwZW62TRJFm6: {
     architecture: [

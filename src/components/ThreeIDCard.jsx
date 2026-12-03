@@ -39,8 +39,6 @@ const createBadgeTexture = (profileImage) => {
 
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';
-  // A printed personal pass: cobalt ink, warm paper, and two bold spot colors.
-  // This artwork is rasterized only when the portrait loads, never per frame.
   const ink = '#18233c';
   const paper = '#fff8eb';
   const cobalt = '#294bff';
@@ -67,7 +65,6 @@ const createBadgeTexture = (profileImage) => {
   const photoY = 218;
   const photoWidth = 575;
   const photoHeight = 590;
-  // Offset ink edge gives the photo the feel of a printed insert.
   context.fillStyle = ink;
   context.fillRect(photoX + 12, photoY + 12, photoWidth, photoHeight);
   context.save();
@@ -84,7 +81,6 @@ const createBadgeTexture = (profileImage) => {
 
   context.fillStyle = lime;
   context.fillRect(675, 218, 173, 602);
-  // A small custom asterisk, drawn as geometry rather than an icon/font asset.
   context.save();
   context.translate(761, 310);
   context.strokeStyle = ink;
@@ -105,7 +101,6 @@ const createBadgeTexture = (profileImage) => {
   context.fillText('IDEAS INTO APPS', 0, 0);
   context.restore();
 
-  // A coral sticker sits on the portrait edge, clear of the face and side label.
   context.save();
   context.translate(550, 735);
   context.rotate(-0.12);
@@ -274,7 +269,6 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
     gl.domElement.style.setProperty('touch-action', touchInteraction ? 'none' : 'pan-y');
   }, [gl, touchInteraction]);
 
-
   const finishDrag = useCallback((event) => {
     const canvas = gl.domElement;
     if (!drag.current) return;
@@ -287,10 +281,8 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
         canvas.releasePointerCapture(pointerId);
       }
     } catch {
-      // safe fallback
     }
 
-    // Impart release fling momentum
     if (event?.type === 'pointerup' && velocity && !reducedMotion && performance.now() - lastTime < 120) {
       const end = points.current.at(-1);
       const impulseX = THREE.MathUtils.clamp(velocity.x * 0.015, -0.4, 0.4);
@@ -456,13 +448,11 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
       const vy = (end.y - previousEndpoint.current.y) / Math.max(dt, 1 / 120);
       const dropTiltV = spring.settled ? 0 : spring.v * 0.45;
       const lean = Math.atan2(end.x - before.x, before.y - end.y);
-      // Fluid pendulum sway: natural lean with lanyard, organic twist & tilt
       stepRotationSpring(pivot.current.rotation, angularVelocity.current, 'z', THREE.MathUtils.clamp(lean * 0.78 - vx * 0.03, -0.75, 0.75), 18, 3.8, dt, 0.8);
       stepRotationSpring(pivot.current.rotation, angularVelocity.current, 'y', THREE.MathUtils.clamp(vx * 0.12 + end.x * 0.14, -0.45, 0.45), 16, 3.6, dt, 0.55);
       stepRotationSpring(pivot.current.rotation, angularVelocity.current, 'x', THREE.MathUtils.clamp((vy + dropTiltV) * -0.045, -0.32, 0.32), 18, 4.0, dt, 0.38);
     }
 
-    // Soft elastic bounce boundary instead of rigid halt
     const maxSwingX = Math.max(1.85, viewport.width / 2 - 0.4);
     if (end.x > maxSwingX) {
       end.x = maxSwingX;
@@ -502,7 +492,6 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
         attribute.setXYZ(i * 2 + 1, scratch.point.x + nx * (offset + halfWidth), scratch.point.y + ny * (offset + halfWidth), stripe ? 0.009 : 0);
       }
       attribute.needsUpdate = true;
-      // Raycasting must use the strap's current shape after a drag.
       strap.computeBoundingSphere();
     });
   });
@@ -524,10 +513,8 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
       if (anchorRef.current) anchorRef.current.position.y = LANYARD_ANCHOR.y;
     }
 
-    // R3F puts pointerId on event.nativeEvent
     const pointerId = event.nativeEvent?.pointerId ?? event.pointerId ?? 1;
 
-    // Raycast hit on z=0 plane
     const rayHit = (event.ray && event.ray.intersectPlane(scratch.plane, scratch.hit)) ||
       (scratch.raycaster.ray && scratch.raycaster.ray.intersectPlane(scratch.plane, scratch.hit));
     const end = points.current.at(-1);
@@ -548,7 +535,6 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
         gl.domElement.setPointerCapture(pointerId);
       }
     } catch {
-      // safe fallback
     }
 
     setDragging(true);
@@ -587,7 +573,6 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
           onPointerOver={() => setHovered(true)}
           onPointerOut={() => { if (!drag.current) setHovered(false); }}
         >
-          {/* Expanded invisible hitbox so clicking anywhere on or near the card starts drag */}
           <mesh position={[0, 0, 0]} visible={false}>
             <boxGeometry args={[3.2, 4.4, 0.8]} />
           </mesh>
@@ -642,7 +627,6 @@ export default function ThreeIDCard() {
   );
   const reducedMotion = useReducedMotion();
 
-  // Keep the native pointer listeners alive when drag state re-renders this parent.
   const handleDragChange = useCallback((isDragging) => {
     setDragging(isDragging);
   }, []);

@@ -24,7 +24,6 @@ export const handleEvent = async (event) => {
   }
 
   try {
-    // Get new access token using refresh token
     const authResponse = await fetchUpstream('https://accounts.spotify.com/api/token', {
       method: 'POST',
       headers: {
@@ -39,7 +38,6 @@ export const handleEvent = async (event) => {
     });
 
     if (!authResponse.ok) {
-
 
       return {
         statusCode: 503,
@@ -56,7 +54,6 @@ export const handleEvent = async (event) => {
 
     const { access_token } = await authResponse.json();
 
-    // Get currently playing track
     const currentlyPlayingResponse = await fetchUpstream(
       'https://api.spotify.com/v1/me/player/currently-playing',
       {
@@ -66,9 +63,7 @@ export const handleEvent = async (event) => {
       }
     );
 
-    // Handle 204 No Content (nothing playing)
     if (currentlyPlayingResponse.status === 204) {
-      // Try to get last played track
       const recentlyPlayedResponse = await fetchUpstream(
         'https://api.spotify.com/v1/me/player/recently-played?limit=1',
         {

@@ -25,7 +25,7 @@ const LazyImage = ({
         });
       },
       {
-        rootMargin: '50px', // Start loading 50px before image enters viewport
+        rootMargin: '50px',
       }
     );
 
@@ -42,14 +42,12 @@ const LazyImage = ({
 
   return (
     <div ref={imgRef} className={`relative overflow-hidden ${wrapperClassName}`}>
-      {/* Placeholder/Skeleton */}
       {!isLoaded && (
         <div 
           className={`absolute inset-0 bg-gray-200 dark:bg-slate-700 animate-pulse ${placeholderClassName}`}
         />
       )}
       
-      {/* Actual Image */}
       {isInView && (
         <motion.img
           src={src}

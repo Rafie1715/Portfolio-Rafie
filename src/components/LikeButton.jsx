@@ -19,7 +19,7 @@ const LikeButton = ({ projectId }) => {
   const { db } = useFirebaseInit('db');
 
   useEffect(() => {
-    if (!db) return; // Wait for Firebase to load
+    if (!db) return;
 
     const likesRef = ref(db, `project_likes/${projectId}`);
     const unsubscribe = onValue(likesRef, (snapshot) => {
@@ -43,7 +43,7 @@ const LikeButton = ({ projectId }) => {
       await recordEngagement({ action: 'like', projectId, delta: isLiked ? -1 : 1 });
       const stored = readLikes().filter(id => id !== projectId);
       if (!isLiked) stored.push(projectId);
-      try { localStorage.setItem('liked_projects', JSON.stringify(stored)); } catch { /* Storage may be disabled. */ }
+      try { localStorage.setItem('liked_projects', JSON.stringify(stored)); } catch {  }
       setIsLiked(!isLiked);
       if (!isLiked) { setShowHeart(true); setTimeout(() => setShowHeart(false), 1000); }
     } catch { setError('Unable to save. Please retry.'); }

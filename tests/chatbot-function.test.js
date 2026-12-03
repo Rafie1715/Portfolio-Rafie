@@ -71,8 +71,8 @@ test("context distinguishes verified skill usage from learning and course creden
   assert.match(skills, /Prompt Engineering, Generative AI/);
   assert.match(skills, /Git, GitHub, VS Code, Postman/);
   assert.doesNotMatch(skills, /Next\.js/);
-  assert.doesNotMatch(skills, /MongoDB|PostgreSQL|\.NET|Angular|TypeScript|Visual Studio|Camunda/);
-  assert.match(context, /CURRENTLY LEARNING \(NOT PROJECT EXPERIENCE\):\nNext\.js, MongoDB, PostgreSQL, \.NET, Angular, TypeScript, Visual Studio, Camunda/);
+  assert.doesNotMatch(skills, /MongoDB|PostgreSQL|\.NET|Angular|TypeScript|Visual Studio|Camunda|Jetpack Compose|Flutter|\bDart\b/);
+  assert.match(context, /CURRENTLY LEARNING \(NOT PROJECT EXPERIENCE\):\nNext\.js, MongoDB, PostgreSQL, \.NET, Angular, TypeScript, Visual Studio, Camunda, Jetpack Compose, Flutter, Dart/);
   assert.match(context, /IT Trainee at AdIns \(PT Adicipta Inovasi Teknologi\)/);
   assert.match(skills, /dataAnalytics: Pandas, NumPy, Matplotlib, Data Cleaning, Exploratory Data Analysis \(EDA\), Data Visualization/);
   assert.match(context, /Google Colab is used to develop AI models/);

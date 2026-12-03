@@ -1,7 +1,5 @@
 import { HttpError, errorResponse } from './security.js';
 
-// Adapt existing handlers to Netlify's modern API so config.path and edge rate limits apply.
-// Bound the stream even if the caller omits or falsifies Content-Length.
 export async function readBoundedBody(request, maxBytes) {
     if (Number(request.headers.get('content-length')) > maxBytes) throw new HttpError(413, 'Request body too large.');
     if (request.body) {

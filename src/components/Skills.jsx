@@ -34,7 +34,8 @@ const supportsWebGL = () => {
 
 const categories = [
   { key: 'mobile', Icon: Smartphone, accent: '#3b82f6', columns: 'md:col-span-6 lg:col-span-7',
-    skills: ['Kotlin', 'XML layouts', 'Jetpack Compose', 'Android Studio', 'Retrofit', 'MVVM', 'Coroutines', 'Paging 3', 'Material Design'] },
+    skills: ['Kotlin', 'XML layouts', 'Android Studio', 'Retrofit', 'MVVM', 'Coroutines', 'Paging 3', 'Material Design'],
+    learning: ['Jetpack Compose', 'Flutter', 'Dart'] },
   { key: 'frontend', Icon: MonitorSmartphone, accent: '#06b6d4', columns: 'md:col-span-6 lg:col-span-5',
     skills: ['React.js', 'JavaScript', 'Tailwind CSS', 'HTML5', 'CSS3', 'Bootstrap'], learning: ['Angular', 'TypeScript', 'Next.js'] },
   { key: 'ai', Icon: BrainCircuit, accent: '#10b981', columns: 'md:col-span-6',
@@ -215,7 +216,6 @@ function SkillCard({ category, index, catalog, reduceMotion }) {
   );
 }
 
-// Side inspector panel in 3D Category Orbit view
 function SkillEvidenceInspector({
   selectedSkill,
   category,
@@ -236,7 +236,6 @@ function SkillEvidenceInspector({
       aria-live="polite"
     >
       <div>
-        {/* Category Header */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span
@@ -268,7 +267,6 @@ function SkillEvidenceInspector({
           </button>
         </div>
 
-        {/* Selected Skill Title */}
         <div className="mt-5 border-b border-slate-100 pb-4 dark:border-slate-800">
           <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {t('skills.selected_skill')}
@@ -278,7 +276,6 @@ function SkillEvidenceInspector({
           </h3>
         </div>
 
-        {/* Evidence Content */}
         <div className="mt-4 space-y-4">
           {usage && (
             <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -286,7 +283,6 @@ function SkillEvidenceInspector({
             </p>
           )}
 
-          {/* Related Projects */}
           {related.length > 0 && (
             <div>
               <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -314,7 +310,6 @@ function SkillEvidenceInspector({
             </div>
           )}
 
-          {/* Verified Source / Credential links */}
           {sources.length > 0 && (
             <div>
               <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -349,7 +344,6 @@ function SkillEvidenceInspector({
         </div>
       </div>
 
-      {/* Sibling skills in this category */}
       <div className="mt-6 border-t border-slate-100 pt-4 dark:border-slate-800">
         <p className="mb-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
           {t(`skills.categories.${category.key}.title`)} ({category.skills.length + (category.learning ? category.learning.length : 0)})
@@ -405,7 +399,7 @@ export default function Skills() {
   const language = i18n.resolvedLanguage?.startsWith('id') ? 'id' : 'en';
 
   const [hasWebGL] = useState(() => typeof document !== 'undefined' && supportsWebGL());
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'orbit'
+  const [viewMode, setViewMode] = useState('grid');
   const [activeCategoryKey, setActiveCategoryKey] = useState('mobile');
   const [selectedSkill, setSelectedSkill] = useState('Kotlin');
 
@@ -413,7 +407,6 @@ export default function Skills() {
     return categories.find((cat) => cat.key === activeCategoryKey) || categories[0];
   }, [activeCategoryKey]);
 
-  // Orbit skills only for the selected category (typically 5 - 9 items)
   const categorySkills = useMemo(() => {
     const base = activeCategory.skills.map((name) => ({
       name,
@@ -454,7 +447,6 @@ export default function Skills() {
   return (
     <section id="skills" aria-labelledby="skills-title" className="scroll-mt-24 bg-gray-50 py-16 dark:bg-slate-950 sm:py-20">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Section Header + View Switcher */}
         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <motion.div
             initial={reduceMotion ? false : { opacity: 0, y: 16 }}
@@ -474,7 +466,6 @@ export default function Skills() {
             </p>
           </motion.div>
 
-          {/* Hybrid View Mode Switcher (Clean, no emoji) */}
           {hasWebGL && (
             <div
               role="group"
@@ -514,10 +505,8 @@ export default function Skills() {
           )}
         </div>
 
-        {/* View Mode 1: 3D Category Orbit */}
         {viewMode === 'orbit' && hasWebGL ? (
           <div className="space-y-6">
-            {/* Category Switcher Tabs */}
             <div
               className="flex flex-wrap items-center gap-2"
               role="tablist"
@@ -553,7 +542,6 @@ export default function Skills() {
               })}
             </div>
 
-            {/* 3D Category Orbit Canvas & Evidence Inspector */}
             <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
               <div className="lg:col-span-7 xl:col-span-8">
                 <Suspense fallback={<CategoryOrbitSkeleton />}>
@@ -588,7 +576,6 @@ export default function Skills() {
             </div>
           </div>
         ) : (
-          /* View Mode 2: Standard Recruiter Card Grid */
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-12 sm:gap-5">
             {categories.map((category, index) => (
               <SkillCard

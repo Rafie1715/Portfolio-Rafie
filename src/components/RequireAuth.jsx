@@ -12,9 +12,8 @@ const RequireAuth = ({ children }) => {
   const [accessError, setAccessError] = useState('');
   const { auth, loading: initializing } = useFirebaseInit('auth');
 
-
   useEffect(() => {
-    if (!auth) return; // Wait for Firebase to load
+    if (!auth) return;
 
     let active = true;
     let request = 0;
@@ -22,7 +21,7 @@ const RequireAuth = ({ children }) => {
       const currentRequest = ++request;
       setLoading(true);
       let authorized = false;
-      try { authorized = await isAdminUser(user); } catch { /* Fail closed. */ }
+      try { authorized = await isAdminUser(user); } catch {  }
       if (!active || currentRequest !== request) return;
       setCurrentUser(user);
       setAllowed(authorized);

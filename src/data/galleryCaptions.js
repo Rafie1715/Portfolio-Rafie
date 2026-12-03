@@ -1,4 +1,3 @@
-// Captions describe the existing screenshots, inspected during the content review.
 const caption = (en, id) => ({ en, id });
 export const galleryCaptions = {
   planetku: [

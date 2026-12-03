@@ -113,7 +113,7 @@ const Footer = () => {
                 <div className="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2">
                     {footerLinks.map((link) => (
                         <Link 
-                            key={link.path} // Ganti key jadi path karena name bisa berubah bahasa
+                            key={link.path}
                             to={link.path} 
                             className="text-sm text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors relative group"
                         >

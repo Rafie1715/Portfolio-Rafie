@@ -6,7 +6,6 @@ const purple = 'text-violet-600 dark:text-violet-400';
 const orange = 'text-orange-600 dark:text-orange-400';
 const neutral = 'text-slate-700 dark:text-slate-300';
 
-// A local allowlist: public rendering never downloads an icon URL from CMS data.
 const entries = [
   ['HTML5', 'html5', orange, ['HTML']],
   ['CSS3', 'css3', blue, ['CSS']],
@@ -62,7 +61,6 @@ for (const [name, key, color, aliases] of entries) {
   const entry = { icon: `devicon-${key}-plain`, color };
   for (const alias of [name, ...aliases]) registry.set(normalize(alias), entry);
 }
-// Concepts/libraries without a dedicated logo get a recognizable semantic icon.
 for (const [name, icon] of [['Machine Learning', 'fas fa-brain'], ['Retrofit', 'fas fa-plug'], ['Coroutines', 'fas fa-bolt'], ['Paging 3', 'fas fa-layer-group'], ['ProBuilder', 'fas fa-cubes']]) {
   registry.set(normalize(name), { icon, color: blue });
 }

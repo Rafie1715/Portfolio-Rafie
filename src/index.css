@@ -8,8 +8,6 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Keep skill cards quiet at rest; interaction gives each category its accent. */
 .skill-category {
   transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
@@ -36,8 +34,6 @@
 @media (prefers-reduced-motion: reduce) {
   .skill-category { transition: none; }
 }
-
-/* Project notes are revealed on demand, keeping the familiar card layout. */
 .project-card, .certificate-card { transition: border-color 180ms ease, box-shadow 220ms ease; }
 .project-card:focus-within, .certificate-card:focus-within {
   border-color: rgb(24 35 60 / 0.32);
@@ -95,8 +91,6 @@
   background-image: repeating-linear-gradient(transparent, transparent 23px, rgb(255 255 255 / 0.04) 23px, rgb(255 255 255 / 0.04) 24px);
   border-left: 3px solid #4d6bff;
 }
-
-/* Reduce Motion Support */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -111,8 +105,6 @@
 ::selection {
   @apply bg-primary text-white;
 }
-
-/* Keep form text readable without mobile Safari's focus zoom. */
 @media (max-height: 520px) {
   .chatbot-suggestions { display: none; }
 }
@@ -123,8 +115,6 @@
   .admin-page :is(button, a[class*="rounded"]) { min-height: 44px; }
   .admin-page :is(input, textarea, select) { max-width: 100%; }
   .admin-page :is(h1, h2, p) { overflow-wrap: anywhere; }
-
-  /* Reflow the same table rows as labelled cards; all actions stay visible. */
   .admin-mobile-table { display: block; width: 100%; min-width: 0; }
   .admin-mobile-table thead { display: block; }
   .admin-mobile-table thead tr { display: block; }
@@ -179,7 +169,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 50; 
+  z-index: 50;
   opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
@@ -364,17 +354,12 @@
 
 html { scroll-padding-top: 6rem; }
 :focus-visible { outline: 2px solid #2563eb; outline-offset: 4px; }
-
-/* Accessible accent text on dark surfaces. */
 @layer components {
   .dark .text-primary { @apply text-blue-400; }
 }
-
-/* Hero typography and contour waves: crisp edges, quiet behind the copy. */
 .hero-name { line-height: 1.35; overflow: visible; }
 .hero-name-word {
   display: inline-block;
-  /* Paint the gradient below the baseline too: Outfit's j/g extend past it. */
   padding: .04em .025em .18em;
   margin: -.04em -.025em -.18em;
   color: transparent;
@@ -476,8 +461,6 @@ html { scroll-padding-top: 6rem; }
   .hero-contour-group, .hero-contour-signal { animation: none; }
   .hero-light-parallax { transform: none; transition: none; }
 }
-
-/* Print only the summary portal, without retaining the Home page's height. */
 @page recruiter-summary { size: A4; margin: 12mm; }
 @media print {
   body:has(.recruiter-pitch-dialog[open]) {

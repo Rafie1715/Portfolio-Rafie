@@ -4,9 +4,6 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 test('Netlify endpoints cold-start without experimental require(esm) and expose only the modern entry point', () => {
-  // Lambda disables require(esm). A normal Node import hides the jwks-rsa/jose crash.
-  // A named `handler` makes Netlify classify even an ESM default export as v1,
-  // silently dropping config.path and rateLimit.
   const output = execFileSync(process.execPath, ['--no-experimental-require-module', '--input-type=module', '-e', `
     import assert from 'node:assert/strict';
     for (const name of ['projects', 'public-certifications', 'certifications', 'engagement', 'github', 'movies', 'spotify', 'spotify-top', 'gemini']) {

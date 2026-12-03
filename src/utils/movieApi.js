@@ -1,4 +1,3 @@
-// Keep curated lists working while each server request has a strict size limit.
 export async function fetchMovieDetails(ids) {
   const unique = [...new Set(ids)].filter(id => Number.isSafeInteger(id) && id > 0);
   const result = [];

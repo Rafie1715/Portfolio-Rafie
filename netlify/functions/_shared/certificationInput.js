@@ -13,7 +13,7 @@ function payload(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) invalid();
   const result = {};
   for (const [key, value] of Object.entries(input)) {
-    if (['createdAt', 'updatedAt'].includes(key)) continue; // Server owns timestamps.
+    if (['createdAt', 'updatedAt'].includes(key)) continue;
     if (['title', 'issuer', 'category', 'alt', 'summary'].includes(key)) result[key] = localized(value);
     else if (['date', 'badge', 'color'].includes(key)) result[key] = text(value, 150);
     else if (['img', 'link'].includes(key)) { if (value !== '' && !safeUrl(value)) invalid(); result[key] = value; }

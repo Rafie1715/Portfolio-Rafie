@@ -19,7 +19,6 @@ export function limitLanyardTarget(target, horizontalLimit = 1.65) {
   return { x: LANYARD_ANCHOR.x + dx * ratio, y: LANYARD_ANCHOR.y + dy * ratio };
 }
 
-// A short Verlet chain: fixed anchor, weighted badge endpoint, and a movable grab target.
 export function stepLanyard(points, delta, target = null) {
   const steps = Math.max(1, Math.ceil(Math.min(Math.max(delta, 0), 0.05) / (1 / 120)));
   const dt = Math.min(Math.max(delta, 0), 0.05) / steps;

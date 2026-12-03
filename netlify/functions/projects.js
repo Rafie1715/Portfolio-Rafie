@@ -7,7 +7,6 @@ export const createProjectsHandler = (load = loadPublicProjects) => async (event
   try {
     return { statusCode: 200, headers, body: JSON.stringify({ source: getContentSource(), projects: await load() }) };
   } catch {
-    // Never expose credentials, private draft data, or a stale static fallback on CMS failure.
     return { statusCode: 503, headers, body: JSON.stringify({ error: 'Projects are temporarily unavailable.' }) };
   }
 };

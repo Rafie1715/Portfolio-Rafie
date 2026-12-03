@@ -10,7 +10,7 @@ test('technology aliases ignore case, whitespace and punctuation', () => {
     assert.equal(technologyDetails(input).icon, technologyDetails(canonical).icon);
   }
   assert.notEqual(technologyDetails('C++').icon, technologyDetails('C#').icon);
-  for (const skill of ['Linux', 'Java', 'SQL', 'IntelliJ IDEA', 'C++', 'C#', 'Unity', 'HTML5', 'CSS3', '.NET', 'Angular', 'TypeScript', 'PostgreSQL', 'Visual Studio', 'Camunda']) {
+  for (const skill of ['Linux', 'Java', 'SQL', 'IntelliJ IDEA', 'C++', 'C#', 'Unity', 'HTML5', 'CSS3', '.NET', 'Angular', 'TypeScript', 'PostgreSQL', 'Visual Studio', 'Camunda', 'Jetpack Compose', 'Flutter', 'Dart']) {
     assert.notEqual(technologyDetails(skill).icon, 'fas fa-code', `Missing 2D icon for ${skill}`);
     assert.ok(skillIcons[skill]?.d?.length > 10, `Missing 3D orbit SVG path for ${skill}`);
   }

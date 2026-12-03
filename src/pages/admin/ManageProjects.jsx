@@ -32,7 +32,7 @@ const ManageProjects = () => {
   };
 
   const fetchProjects = useCallback(async ({ silent = false } = {}) => {
-    if (!dbFirestore) return; // Wait for Firebase to load
+    if (!dbFirestore) return;
 
     try {
       setLoading(true);

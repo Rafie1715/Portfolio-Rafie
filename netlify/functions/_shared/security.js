@@ -13,7 +13,6 @@ export const json = (statusCode, body, headers = {}) => ({
 });
 
 export function errorResponse(error) {
-  // Never expose provider errors, credentials, database paths or stack traces.
   return json(error instanceof HttpError ? error.status : 503, {
     error: error instanceof HttpError ? error.message : 'Service temporarily unavailable.',
   });

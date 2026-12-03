@@ -1,5 +1,3 @@
-// Summaries checked against public READMEs on 2026-10-06.
-// Lifecycle labels describe documented artifacts, not inferred completion dates.
 const highlights = {
   'phishing-and-spam-detection-website': {
     description: { en: 'React interface for checking suspicious URLs, messages, and screenshots through a detection API.', id: 'Antarmuka React untuk memeriksa URL, pesan, dan screenshot mencurigakan melalui API deteksi.' },

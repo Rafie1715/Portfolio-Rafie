@@ -14,7 +14,6 @@ import Footer from './components/Footer';
 import { ToastProvider } from './components/ToastProvider';
 import { usePageTracking } from './hooks/usePageTracking';
 
-// Lazy load all routes for code splitting
 const HomePage = lazy(() => import('./pages/HomePage'));
 const AboutPage = lazy(() => import('./pages/AboutPage'));
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage'));
@@ -28,7 +27,6 @@ const BlogDetail = lazy(() => import('./pages/BlogDetail'));
 const Chatbot = lazy(() => import('./components/Chatbot'));
 const RequireAuth = lazy(() => import('./components/RequireAuth'));
 
-// Lazy load admin pages - defers Firebase loading until admin routes accessed
 const Login = lazy(() => import('./pages/admin/Login'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
 const ManageProjects = lazy(() => import('./pages/admin/ManageProjects'));

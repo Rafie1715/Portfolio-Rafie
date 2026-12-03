@@ -24,7 +24,6 @@ export const handleEvent = async (event) => {
   }
 
   try {
-    // Get new access token using refresh token
     const authResponse = await fetchUpstream('https://accounts.spotify.com/api/token', {
       method: 'POST',
       headers: {
@@ -39,7 +38,6 @@ export const handleEvent = async (event) => {
     });
 
     if (!authResponse.ok) {
-
 
       return {
         statusCode: 503,
@@ -56,13 +54,11 @@ export const handleEvent = async (event) => {
 
     const { access_token } = await authResponse.json();
 
-    // Validate time_range parameter
     const validTimeRanges = ['short_term', 'medium_term', 'long_term'];
     const validTimeRange = validTimeRanges.includes(timeRange)
       ? timeRange
       : 'short_term';
 
-    // Get user's top tracks
     const topTracksResponse = await fetchUpstream(
       `https://api.spotify.com/v1/me/top/tracks?time_range=${validTimeRange}&limit=20`,
       {

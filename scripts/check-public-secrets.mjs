@@ -13,7 +13,6 @@ async function inspect(directory) {
     else if (/\.(html|js|mjs|json|map|txt|xml|css)$/i.test(entry.name)) {
       const content = await readFile(path, 'utf8');
       if (secrets.some(value => content.includes(value)) || /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(content)) {
-        // Report only the filename, never a matching secret or surrounding text.
         throw new Error(`Server secret detected in public output: ${relative(root, path)}`);
       }
     }

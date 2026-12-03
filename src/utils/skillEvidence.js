@@ -2,7 +2,6 @@ const normalize = value => String(value ?? '').toLowerCase().replace(/#/g, 'shar
 const aliases = { reactjs: 'react', expressjs: 'express', nodejs: 'node', sklearn: 'scikitlearn', html: 'html5', css: 'css3', intellij: 'intellijidea' };
 const key = value => aliases[normalize(value)] || normalize(value);
 
-// Workflow & academic usage confirmed by the portfolio owner, separate from or complementing the product's tech stack.
 export const skillUsage = {
   Git: 'git',
   GitHub: 'github',
@@ -23,11 +22,13 @@ export const skillUsage = {
   PostgreSQL: 'postgresql',
   'Visual Studio': 'visual_studio',
   Camunda: 'camunda',
+  'Jetpack Compose': 'jetpack_compose',
+  Flutter: 'flutter',
+  Dart: 'dart',
   'Next.js': 'nextjs',
   MongoDB: 'mongodb',
 };
 
-// Only return entries in the supplied public catalog, including for confirmed workflow usage.
 export function projectsForSkill(projects, name) {
   const skill = key(name);
   if (skill === 'git' || skill === 'github') return [...projects];
@@ -50,9 +51,21 @@ const googleAI = {
   href: 'https://www.coursera.org/account/accomplishments/professional-cert/DRSPVKPPYRW7',
 };
 
+const dicodingFlutter = {
+  label: 'Dicoding · Belajar Membuat Aplikasi Flutter untuk Pemula',
+  href: 'https://www.dicoding.com/certificates/MEPJ2Q4VLP3V',
+};
+
+const dicodingDart = {
+  label: 'Dicoding · Memulai Pemrograman dengan Dart',
+  href: 'https://www.dicoding.com/certificates/53XEKY24VXRN',
+};
+
 export const skillSources = {
   'Prompt Engineering': [googleAI],
   'Generative AI': [googleAI],
+  Flutter: [dicodingFlutter],
+  Dart: [dicodingDart],
   'XML layouts': [{ label: 'Mandiri News · XML layouts', href: 'https://github.com/Rafie1715/MandiriNewsApp/tree/main/app/src/main/res/layout' }],
   'Jetpack Compose': [{ label: 'RupiahVision · Jetpack Compose', href: 'https://github.com/Rafie1715/RupiahVision/blob/main/app/src/main/java/com/dicoding/myapplication/MainActivity.kt' }],
 };

@@ -48,8 +48,6 @@ const sanitizeHistory = (history) => {
     sanitized.push({ role: entry.role, parts: [{ text }] });
   }
 
-  // A chat history must contain complete user-model turns. The current user
-  // message is sent separately below.
   if (sanitized.at(-1)?.role === "user") sanitized.pop();
 
   return sanitized;

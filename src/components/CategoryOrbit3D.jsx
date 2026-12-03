@@ -7,7 +7,6 @@ import { getSkillIconInfo, getCategoryIconInfo } from '../utils/orbitIcons';
 const TILT_X = 0.38;
 const TILT_Z = -0.12;
 
-// Fallback monogram if Path2D is somehow not supported
 function drawFallbackMonogram(ctx, name, color) {
   ctx.save();
   ctx.beginPath();
@@ -29,7 +28,6 @@ function drawFallbackMonogram(ctx, name, color) {
   ctx.restore();
 }
 
-// Generates high-res circular badge texture for an orbiting technology
 function createBadgeTexture(tech, isDark) {
   if (typeof document === 'undefined') return null;
 
@@ -44,7 +42,6 @@ function createBadgeTexture(tech, isDark) {
   const accent = tech.accent || '#3b82f6';
   const iconInfo = getSkillIconInfo(tech.name);
 
-  // Outer glow shadow
   ctx.save();
   ctx.beginPath();
   ctx.arc(256, 256, 238, 0, Math.PI * 2);
@@ -54,7 +51,6 @@ function createBadgeTexture(tech, isDark) {
   ctx.fill();
   ctx.restore();
 
-  // Disc interior with subtle gradient
   ctx.save();
   ctx.beginPath();
   ctx.arc(256, 256, 234, 0, Math.PI * 2);
@@ -67,12 +63,10 @@ function createBadgeTexture(tech, isDark) {
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Rim border
   ctx.lineWidth = 14;
   ctx.strokeStyle = accent;
   ctx.stroke();
 
-  // Official Vector Logo
   if (iconInfo) {
     try {
       ctx.save();
@@ -99,7 +93,6 @@ function createBadgeTexture(tech, isDark) {
     drawFallbackMonogram(ctx, tech.name, accent);
   }
 
-  // Technology Name
   ctx.textAlign = 'center';
   ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
   ctx.font = '700 42px "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -113,7 +106,6 @@ function createBadgeTexture(tech, isDark) {
   }
   ctx.fillText(name, 256, 360);
 
-  // Category or Learning Chip
   const tagText = tech.learning ? 'LEARNING' : (tech.categoryLabel || 'CORE').toUpperCase();
   ctx.font = '700 20px monospace';
   const tagWidth = ctx.measureText(tagText).width + 32;
@@ -167,7 +159,6 @@ function createAuraTexture(color) {
   return texture;
 }
 
-// Central Core with Category Emblem
 function createCategoryCoreTexture(category) {
   if (typeof document === 'undefined') return null;
 
@@ -242,7 +233,6 @@ function CentralCategoryCore({ category, isDark }) {
 
   return (
     <group position={[0, 0, 0]}>
-      {/* Central Emblem Sphere */}
       <mesh ref={innerRef}>
         <sphereGeometry args={[0.38, 32, 32]} />
         <meshStandardMaterial
@@ -254,7 +244,6 @@ function CentralCategoryCore({ category, isDark }) {
         />
       </mesh>
 
-      {/* Wireframe Rotating Geometric Cage */}
       <mesh ref={outerCageRef}>
         <icosahedronGeometry args={[0.58, 0]} />
         <meshBasicMaterial
@@ -265,7 +254,6 @@ function CentralCategoryCore({ category, isDark }) {
         />
       </mesh>
 
-      {/* Subtle core glow ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.62, 0.012, 16, 64]} />
         <meshBasicMaterial color={accent} transparent opacity={0.45} />
@@ -274,7 +262,6 @@ function CentralCategoryCore({ category, isDark }) {
   );
 }
 
-// Connecting laser beam from Central Core to Hovered or Active Node
 function ConnectingBeam({ position, isTargeted, accent }) {
   const lineRef = useRef(null);
   const color = useMemo(() => new THREE.Color(accent || '#3b82f6'), [accent]);
@@ -308,7 +295,6 @@ function ConnectingBeam({ position, isTargeted, accent }) {
   );
 }
 
-// Satellite Node in Orbit
 function CategoryOrbitNode({
   tech,
   index,
@@ -340,7 +326,6 @@ function CategoryOrbitNode({
   useFrame(({ camera, clock }, delta) => {
     if (!meshRef.current) return;
 
-    // Distribute evenly around orbit circle
     const baseAngle = (index / total) * Math.PI * 2 + orbitAngle.current;
     const x = Math.cos(baseAngle) * orbitRadius;
     const z = Math.sin(baseAngle) * orbitRadius;
@@ -349,15 +334,12 @@ function CategoryOrbitNode({
     meshRef.current.position.set(x, yFloat, z);
     onPositionUpdate(index, new THREE.Vector3(x, yFloat, z));
 
-    // Billboard: Always orient towards camera so labels are 100% readable
     meshRef.current.quaternion.copy(camera.quaternion);
 
-    // Smooth scaling on hover / active
     const targetScale = isHovered ? 1.32 : (isSelected ? 1.16 : 1.0);
     currentScale.current = THREE.MathUtils.lerp(currentScale.current, targetScale, delta * 9);
     meshRef.current.scale.setScalar(currentScale.current);
 
-    // Animate aura opacity
     if (auraRef.current) {
       const targetOpacity = isHovered ? 0.92 : (isSelected ? 0.72 : 0.28);
       auraRef.current.material.opacity = THREE.MathUtils.lerp(
@@ -387,7 +369,6 @@ function CategoryOrbitNode({
       }}
       cursor="pointer"
     >
-      {/* Glowing Aura */}
       <mesh ref={auraRef} position={[0, 0, -0.04]}>
         <planeGeometry args={[1.4, 1.4]} />
         <meshBasicMaterial
@@ -399,13 +380,11 @@ function CategoryOrbitNode({
         />
       </mesh>
 
-      {/* Front Disc */}
       <mesh position={[0, 0, 0.01]}>
         <circleGeometry args={[0.44, 48]} />
         <meshBasicMaterial map={texture} transparent side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Back Plate / Metallic Rim */}
       <mesh position={[0, 0, -0.01]}>
         <circleGeometry args={[0.45, 48]} />
         <meshStandardMaterial
@@ -415,7 +394,6 @@ function CategoryOrbitNode({
         />
       </mesh>
 
-      {/* Rim Accent Ring */}
       <mesh position={[0, 0, 0]}>
         <ringGeometry args={[0.435, 0.45, 48]} />
         <meshBasicMaterial color={accent} side={THREE.DoubleSide} />
@@ -424,7 +402,6 @@ function CategoryOrbitNode({
   );
 }
 
-// Orbital Track Rings & Stardust
 function CategoryOrbitTracks({ category, orbitRadius }) {
   const accent = category.accent || '#3b82f6';
 
@@ -449,25 +426,21 @@ function CategoryOrbitTracks({ category, orbitRadius }) {
 
   return (
     <group>
-      {/* Main Track Ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[orbitRadius, 0.012, 16, 128]} />
         <meshBasicMaterial color={accent} transparent opacity={0.35} />
       </mesh>
 
-      {/* Inner Harmonic Ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[orbitRadius * 0.65, 0.008, 16, 96]} />
         <meshBasicMaterial color={accent} transparent opacity={0.16} />
       </mesh>
 
-      {/* Outer Glow Ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[orbitRadius * 1.25, 0.006, 16, 96]} />
         <meshBasicMaterial color={accent} transparent opacity={0.1} />
       </mesh>
 
-      {/* Orbital Dust */}
       <points geometry={particlesGeometry}>
         <pointsMaterial color={accent} size={0.035} transparent opacity={0.5} />
       </points>
@@ -509,7 +482,6 @@ function CategoryOrbitScene({
     return skills.length > 7 ? 2.55 : 2.3;
   }, [skills.length]);
 
-  // Dynamically fit the entire 3D category orbit inside narrow mobile/tablet viewports
   useEffect(() => {
     const aspect = size.width > 0 && size.height > 0 ? size.width / size.height : 1;
     const baseDist = Math.hypot(1.4, 5.0);
@@ -593,13 +565,10 @@ function CategoryOrbitScene({
       <pointLight position={[-6, -6, -6]} intensity={0.6} color={accent} />
 
       <group ref={tiltGroupRef} rotation={[TILT_X, 0, TILT_Z]}>
-        {/* Orbital Track Rings */}
         <CategoryOrbitTracks category={category} orbitRadius={orbitRadius} />
 
-        {/* Central Core */}
         <CentralCategoryCore category={category} isDark={isDark} />
 
-        {/* Connecting Beams to Active / Hovered Nodes */}
         {skills.map((skill, index) => {
           const isSelected = selectedSkill === skill.name;
           const isHovered = hoveredSkill === skill.name;
@@ -616,7 +585,6 @@ function CategoryOrbitScene({
           );
         })}
 
-        {/* Orbiting Satellites */}
         {skills.map((skill, index) => {
           const isSelected = selectedSkill === skill.name;
           const isHovered = hoveredSkill === skill.name;
@@ -661,7 +629,6 @@ export default function CategoryOrbit3D({
     () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
 
-  // Reduced motion preference
   const [reducedMotion, setReducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
@@ -672,7 +639,6 @@ export default function CategoryOrbit3D({
     return () => mq.removeEventListener('change', updateMotion);
   }, []);
 
-  // Sync theme
   useEffect(() => {
     const checkTheme = () => {
       setIsDark(document.documentElement.classList.contains('dark'));
@@ -682,7 +648,6 @@ export default function CategoryOrbit3D({
     return () => observer.disconnect();
   }, []);
 
-  // IntersectionObserver to avoid rendering when scrolled out of view
   useEffect(() => {
     if (!containerRef.current) return undefined;
     const observer = new IntersectionObserver(
@@ -700,7 +665,6 @@ export default function CategoryOrbit3D({
       role="region"
       aria-label={labels.view_orbit || '3D Category Orbit'}
     >
-      {/* 3D Canvas */}
       {isVisible && (
         <Canvas
           camera={{ position: [0, 1.4, 5.0], fov: 44, near: 0.1, far: 35 }}
@@ -724,9 +688,7 @@ export default function CategoryOrbit3D({
         </Canvas>
       )}
 
-      {/* Floating Bottom HUD / Controls */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between p-3 sm:p-4">
-        {/* Helper Hint */}
         <p className="text-[11px] font-medium text-slate-300 dark:text-slate-400 drop-shadow">
           <span className="hidden sm:inline">
             {labels.orbit_hint || 'Drag to rotate orbit • Click node to inspect evidence'}
@@ -736,7 +698,6 @@ export default function CategoryOrbit3D({
           </span>
         </p>
 
-        {/* Orbit Action Buttons */}
         <div className="pointer-events-auto flex items-center gap-1.5 rounded-lg bg-slate-950/70 p-1 backdrop-blur-md border border-slate-700/60 shadow-lg">
           <button
             type="button"

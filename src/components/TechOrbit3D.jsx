@@ -19,7 +19,6 @@ function createBadgeTexture(tech, iconPath, isDark) {
 
   ctx.clearRect(0, 0, 512, 512);
 
-  // Outer glow ring
   ctx.save();
   ctx.beginPath();
   ctx.arc(256, 256, 240, 0, Math.PI * 2);
@@ -29,7 +28,6 @@ function createBadgeTexture(tech, iconPath, isDark) {
   ctx.fill();
   ctx.restore();
 
-  // Radial tint gradient inside disc
   ctx.save();
   ctx.beginPath();
   ctx.arc(256, 256, 236, 0, Math.PI * 2);
@@ -42,12 +40,10 @@ function createBadgeTexture(tech, iconPath, isDark) {
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, 512, 512);
 
-  // Border ring in brand color
   ctx.lineWidth = 14;
   ctx.strokeStyle = tech.color;
   ctx.stroke();
 
-  // Draw Icon in upper portion
   if (iconPath) {
     try {
       ctx.save();
@@ -55,24 +51,21 @@ function createBadgeTexture(tech, iconPath, isDark) {
       ctx.translate(256, 190);
       const scale = 7.6;
       ctx.scale(scale, scale);
-      ctx.translate(-12, -12); // Center 24x24 viewBox
+      ctx.translate(-12, -12);
       ctx.fillStyle = tech.color;
       ctx.fill(path);
       ctx.restore();
     } catch {
-      // Fallback mark if Path2D is not available
       ctx.fillStyle = tech.color;
       ctx.fillRect(206, 140, 100, 100);
     }
   }
 
-  // Draw Tech Name
   ctx.textAlign = 'center';
   ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
   ctx.font = '700 46px "Poppins", "Outfit", -apple-system, sans-serif';
   ctx.fillText(tech.name, 256, 360);
 
-  // Draw Category Pill
   const categoryText = (tech.category || 'Tech').toUpperCase();
   ctx.font = '700 20px monospace';
   const tagWidth = ctx.measureText(categoryText).width + 30;
@@ -178,7 +171,6 @@ function OrbitNode({
   useFrame(({ camera, clock }, delta) => {
     if (!meshRef.current) return;
 
-    // Calculate position along tilted orbit
     const baseAngle = (index / total) * Math.PI * 2 + orbitAngle.current;
     const x = Math.cos(baseAngle) * ORBIT_RADIUS;
     const z = Math.sin(baseAngle) * ORBIT_RADIUS;
@@ -186,15 +178,12 @@ function OrbitNode({
 
     meshRef.current.position.set(x, yFloat, z);
 
-    // Billboard: Always orient directly to face camera so text is crystal clear
     meshRef.current.quaternion.copy(camera.quaternion);
 
-    // Smoothly scale up when hovered or active
     const targetScale = isHovered ? 1.34 : (isActive ? 1.15 : 1.0);
     currentScale.current = THREE.MathUtils.lerp(currentScale.current, targetScale, delta * 9);
     meshRef.current.scale.setScalar(currentScale.current);
 
-    // Animate aura opacity
     if (auraRef.current) {
       const targetOpacity = isHovered ? 0.95 : (isActive ? 0.7 : 0.28);
       auraRef.current.material.opacity = THREE.MathUtils.lerp(
@@ -222,7 +211,6 @@ function OrbitNode({
       }}
       cursor="pointer"
     >
-      {/* Glowing Aura Sprite */}
       <mesh ref={auraRef} position={[0, 0, -0.05]}>
         <planeGeometry args={[1.5, 1.5]} />
         <meshBasicMaterial
@@ -234,13 +222,11 @@ function OrbitNode({
         />
       </mesh>
 
-      {/* Front Disc */}
       <mesh position={[0, 0, 0.01]}>
         <circleGeometry args={[0.46, 48]} />
         <meshBasicMaterial map={texture} transparent side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Back Plate / Metallic Rim */}
       <mesh position={[0, 0, -0.01]}>
         <circleGeometry args={[0.47, 48]} />
         <meshStandardMaterial
@@ -308,13 +294,11 @@ function CentralCore({ isDark }) {
   useFrame(({ clock }, delta) => {
     const elapsed = clock.getElapsedTime();
 
-    // Pulse core
     if (innerRef.current) {
       const pulse = 1 + Math.sin(elapsed * 2.5) * 0.06;
       innerRef.current.scale.setScalar(pulse);
     }
 
-    // Rotate wireframe cage in opposite direction
     if (outerCageRef.current) {
       outerCageRef.current.rotation.y -= delta * 0.35;
       outerCageRef.current.rotation.x += delta * 0.18;
@@ -323,7 +307,6 @@ function CentralCore({ isDark }) {
 
   return (
     <group position={[0, 0, 0]}>
-      {/* Central Emblem Sphere */}
       <mesh ref={innerRef}>
         <sphereGeometry args={[0.38, 32, 32]} />
         <meshStandardMaterial
@@ -335,7 +318,6 @@ function CentralCore({ isDark }) {
         />
       </mesh>
 
-      {/* Wireframe Rotating Geometric Cage */}
       <mesh ref={outerCageRef}>
         <icosahedronGeometry args={[0.58, 0]} />
         <meshBasicMaterial
@@ -346,7 +328,6 @@ function CentralCore({ isDark }) {
         />
       </mesh>
 
-      {/* Subtle core glow ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.62, 0.01, 16, 64]} />
         <meshBasicMaterial color="#38bdf8" transparent opacity={0.4} />
@@ -377,25 +358,21 @@ function OrbitTracks() {
 
   return (
     <group>
-      {/* Primary Track Ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[ORBIT_RADIUS, 0.012, 16, 128]} />
         <meshBasicMaterial color="#38bdf8" transparent opacity={0.32} />
       </mesh>
 
-      {/* Secondary Inner Harmonic Ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[1.45, 0.008, 16, 96]} />
         <meshBasicMaterial color="#38bdf8" transparent opacity={0.15} />
       </mesh>
 
-      {/* Tertiary Outer Subtle Ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[3.05, 0.006, 16, 96]} />
         <meshBasicMaterial color="#38bdf8" transparent opacity={0.1} />
       </mesh>
 
-      {/* Orbital Dust Particles */}
       <points geometry={particlesGeometry}>
         <pointsMaterial color="#7dd3fc" size={0.035} transparent opacity={0.5} />
       </points>
@@ -422,7 +399,6 @@ function OrbitScene({
   const currentTilt = useRef({ x: TILT_X, y: 0 });
   const { camera, size, invalidate } = useThree();
 
-  // Dynamically fit the entire 3D orbit inside narrow mobile/tablet viewports
   useEffect(() => {
     const aspect = size.width > 0 && size.height > 0 ? size.width / size.height : 1;
     const baseDist = Math.hypot(1.4, 5.0);
@@ -436,7 +412,6 @@ function OrbitScene({
   }, [camera, size.width, size.height, invalidate]);
 
   useEffect(() => {
-    // Reset view when signal triggers
     orbitAngle.current = 0;
     angularVelocity.current = 0.24;
     currentTilt.current = { x: TILT_X, y: 0 };
@@ -448,19 +423,13 @@ function OrbitScene({
   }, [resetSignal, invalidate]);
 
   useFrame((_, delta) => {
-    // Dynamic speed control:
-    // If hovering a node: slow down to gentle crawl (0.03) so user can comfortably inspect
-    // If paused or prefers reduced motion: speed is 0
-    // Otherwise: normal smooth ambient orbit speed (0.22)
     const targetSpeed = hoveredId ? 0.03 : (isPaused || reducedMotion ? 0 : 0.22);
 
     if (!isDragging.current) {
-      // Smoothly accelerate / decelerate towards target speed
       angularVelocity.current = THREE.MathUtils.lerp(angularVelocity.current, targetSpeed, delta * 3.8);
       orbitAngle.current += angularVelocity.current * delta;
     }
 
-    // Smooth tilt reaction
     if (tiltGroupRef.current) {
       tiltGroupRef.current.rotation.x = THREE.MathUtils.lerp(tiltGroupRef.current.rotation.x, currentTilt.current.x, delta * 4);
       tiltGroupRef.current.rotation.y = THREE.MathUtils.lerp(tiltGroupRef.current.rotation.y, currentTilt.current.y, delta * 4);
@@ -496,7 +465,6 @@ function OrbitScene({
       <directionalLight position={[5, 8, 5]} intensity={2.2} />
       <directionalLight position={[-5, -2, -5]} intensity={0.9} color="#7dd3fc" />
 
-      {/* Invisible backdrop plane to reliably capture click & drag anywhere on the canvas */}
       <mesh
         position={[0, 0, -1]}
         onPointerDown={handlePointerDown}
@@ -507,10 +475,8 @@ function OrbitScene({
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
 
-      {/* Central Core (Fixed at origin) */}
       <CentralCore isDark={isDark} />
 
-      {/* Orbit Plane Group with dynamic tilt */}
       <group ref={tiltGroupRef} rotation={[TILT_X, 0, TILT_Z]}>
         <OrbitTracks />
 
@@ -560,7 +526,6 @@ export default function TechOrbit3D({
     () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
   );
 
-  // Check prefers-reduced-motion
   const [reducedMotion, setReducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
@@ -571,7 +536,6 @@ export default function TechOrbit3D({
     return () => mq.removeEventListener('change', updateMotion);
   }, []);
 
-  // Sync theme
   useEffect(() => {
     const checkTheme = () => {
       setIsDark(document.documentElement.classList.contains('dark'));
@@ -581,7 +545,6 @@ export default function TechOrbit3D({
     return () => observer.disconnect();
   }, []);
 
-  // Viewport intersection observer to avoid unnecessary GPU rendering
   useEffect(() => {
     if (!containerRef.current) return undefined;
     const observer = new IntersectionObserver(
@@ -592,20 +555,19 @@ export default function TechOrbit3D({
     return () => observer.disconnect();
   }, []);
 
-  // When a technology is hovered in 3D, notify parent after short debounce or immediately
   const handleNodeHover = useCallback((id) => {
     setHoveredId(id);
     if (id) {
       const match = technologies.find((t) => t.id === id);
       if (match && onSelectTechnology) {
-        onSelectTechnology(match, false); // false = hover preview
+        onSelectTechnology(match, false);
       }
     }
   }, [technologies, onSelectTechnology]);
 
   const handleNodeSelect = useCallback((tech) => {
     if (onSelectTechnology) {
-      onSelectTechnology(tech, true); // true = explicit click select
+      onSelectTechnology(tech, true);
     }
   }, [onSelectTechnology]);
 
@@ -616,7 +578,6 @@ export default function TechOrbit3D({
       role="region"
       aria-label={labels.orbit_view || '3D Tech Orbit'}
     >
-      {/* 3D Canvas */}
       {isVisible && (
         <Canvas
           camera={{ position: [0, 1.4, 5.0], fov: 44, near: 0.1, far: 35 }}
@@ -639,15 +600,12 @@ export default function TechOrbit3D({
         </Canvas>
       )}
 
-      {/* Floating Bottom HUD / Controls */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between p-3 sm:p-4">
-        {/* Helper Hint */}
         <p className="text-[11px] font-medium text-slate-300 dark:text-slate-400 drop-shadow">
           <span className="hidden sm:inline">{labels.orbit_hint || 'Drag to rotate orbit • Hover node to inspect'}</span>
           <span className="sm:hidden">{labels.orbit_touch_hint || 'Swipe to rotate • Tap node to inspect'}</span>
         </p>
 
-        {/* Orbit Action Buttons */}
         <div className="pointer-events-auto flex items-center gap-1.5 rounded-lg bg-slate-950/70 p-1 backdrop-blur-md border border-slate-700/60 shadow-lg">
           <button
             type="button"

@@ -344,7 +344,6 @@ const AfkPage = () => {
         try {
             localStorage.setItem('afk-reaction-leaderboard', JSON.stringify(reactionHistory.slice(0, 5)));
         } catch {
-            // ignore storage issues
         }
     }, [reactionHistory]);
 

@@ -1,5 +1,3 @@
-// Server-only migration support for older Netlify deployments. These aliases must
-// never be added to Vite's explicit list of public browser environment variables.
 const legacyNames = {
   GITHUB_TOKEN: 'VITE_GITHUB_TOKEN',
   TMDB_API_KEY: 'VITE_TMDB_API_KEY',

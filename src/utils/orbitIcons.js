@@ -15,6 +15,8 @@ import {
   SiScikitlearn,
   SiPandas,
   SiJetpackcompose,
+  SiFlutter,
+  SiDart,
   SiMaterialdesign,
   SiAndroid,
   SiBootstrap,
@@ -115,11 +117,11 @@ export const technologyIcons = {
 
 export const getTechnologyIconPath = (id) => technologyIcons[id] || null;
 
-// Comprehensive logo path & viewBox registry for all 38 portfolio skills
 export const skillIcons = {
-  // Mobile Android
   'Kotlin': extractIconInfo(SiKotlin),
   'Jetpack Compose': extractIconInfo(SiJetpackcompose),
+  'Flutter': extractIconInfo(SiFlutter),
+  'Dart': extractIconInfo(SiDart),
   'Android Studio': extractIconInfo(SiAndroidstudio),
   'Material Design': extractIconInfo(SiMaterialdesign),
   'XML layouts': extractIconInfo(SiAndroid),
@@ -128,7 +130,6 @@ export const skillIcons = {
   'MVVM': extractIconInfo(FaLayerGroup),
   'Paging 3': extractIconInfo(FaLayerGroup),
 
-  // Frontend Engineering
   'React.js': extractIconInfo(SiReact),
   'JavaScript': extractIconInfo(SiJavascript),
   'Tailwind CSS': extractIconInfo(SiTailwindcss),
@@ -139,14 +140,12 @@ export const skillIcons = {
   'TypeScript': extractIconInfo(SiTypescript),
   'Next.js': extractIconInfo(SiNextdotjs),
 
-  // AI & Machine Learning
   'Python': extractIconInfo(SiPython),
   'Scikit-Learn': extractIconInfo(SiScikitlearn),
   'Machine Learning': extractIconInfo(FaBrain),
   'Prompt Engineering': extractIconInfo(SiGooglegemini),
   'Generative AI': extractIconInfo(SiOpenai),
 
-  // Data Analytics
   'Pandas': extractIconInfo(SiPandas),
   'NumPy': extractIconInfo(SiNumpy),
   'Matplotlib': extractIconInfo(FaChartLine),
@@ -154,7 +153,6 @@ export const skillIcons = {
   'Exploratory Data Analysis (EDA)': extractIconInfo(FaMagnifyingGlassChart),
   'Data Visualization': extractIconInfo(FaChartColumn),
 
-  // Backend & Data
   'Node.js': extractIconInfo(SiNodedotjs),
   'Express.js': extractIconInfo(SiExpress),
   'REST API': extractIconInfo(FaServer),
@@ -165,7 +163,6 @@ export const skillIcons = {
   'MongoDB': extractIconInfo(SiMongodb),
   'PostgreSQL': extractIconInfo(SiPostgresql),
 
-  // Tools & Workflow
   'Git': extractIconInfo(SiGit),
   'GitHub': extractIconInfo(SiGithub),
   'Postman': extractIconInfo(SiPostman),
@@ -177,7 +174,6 @@ export const skillIcons = {
   'Visual Studio': extractIconInfo(DiVisualstudio),
   'Camunda': extractIconInfo(SiCamunda),
 
-  // Software, OOP & Interactive Systems
   'Java': extractIconInfo(FaJava),
   'C++': extractIconInfo(SiCplusplus),
   'C#': extractIconInfo(TbBrandCSharp),
@@ -186,7 +182,6 @@ export const skillIcons = {
 
 export const getSkillIconInfo = (name) => skillIcons[name] || null;
 
-// Category Core Icons
 export const categoryIcons = {
   mobile: extractIconInfo(FaMobileScreen),
   frontend: extractIconInfo(FaLaptopCode),

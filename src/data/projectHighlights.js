@@ -1,7 +1,5 @@
 export const FEATURED_PROJECT_IDS = ['OD60ttuTSwZW62TRJFm6', 'stLpQKeX8K2JXu8zGb5r', 'planetku'];
 
-// Editorial copy for highlights when the published CMS record has no copy yet.
-// Keep publication, images, descriptions, and routes sourced from the public catalog.
 export const projectHighlights = {
   stLpQKeX8K2JXu8zGb5r: {
     title: {

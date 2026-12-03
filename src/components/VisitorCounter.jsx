@@ -9,7 +9,7 @@ const VisitorCounter = () => {
   const { db } = useFirebaseInit('db');
 
   useEffect(() => {
-    if (!db) return; // Wait for Firebase to load
+    if (!db) return;
     
     const visitsRef = ref(db, "visitors");
 
@@ -23,12 +23,12 @@ const VisitorCounter = () => {
     });
 
     let hasVisited = false;
-    try { hasVisited = sessionStorage.getItem("visit_counted"); } catch { /* Storage may be disabled. */ }
+    try { hasVisited = sessionStorage.getItem("visit_counted"); } catch {  }
     
     if (!hasVisited) {
       recordEngagement({ action: 'visit' }).then(() => {
-        try { sessionStorage.setItem('visit_counted', 'true'); } catch { /* Storage may be disabled. */ }
-      }).catch(() => { /* Counting is optional; keep the page usable during outages. */ });
+        try { sessionStorage.setItem('visit_counted', 'true'); } catch {  }
+      }).catch(() => {  });
     }
 
     return () => unsubscribe();

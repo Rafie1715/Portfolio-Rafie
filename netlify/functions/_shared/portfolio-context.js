@@ -6,8 +6,6 @@ import { certifications } from "../../../src/data/certifications.js";
 import { skillSources } from "../../../src/utils/skillEvidence.js";
 import { FEATURED_PROJECT_IDS, projectHighlights } from "../../../src/data/projectHighlights.js";
 
-// Reviewed editorial context covers CMS-only highlights without querying private
-// admin data or implying that publication status has been checked live.
 const reviewedProjects = [
   ...projects,
   ...Object.entries(projectHighlights)
@@ -158,7 +156,7 @@ const actionRules = [
   },
   {
     id: "about",
-    pattern: /experience|pengalaman|background|latar belakang|education|pendidikan|certif|sertif|bangkit|rakamin|ksm|hmif|adins|adicipta|trainee|skill|keahlian|kemampuan|stack|technology|teknologi|kotlin|react|next\.?js|angular|typescript|\.net|dotnet|visual\s?studio|camunda|compose|xml|prompt|generative|generatif|\bgit(?:hub)?\b|vs\s?code|postman|mongodb|postgres(?:ql)?|colab|pandas|numpy|matplotlib|data analytics|analisis data|data cleaning|data visualization|\beda\b|linux|java|intellij|c\+\+|c#|unity|\bsql\b|html5?|css3?/i,
+    pattern: /experience|pengalaman|background|latar belakang|education|pendidikan|certif|sertif|bangkit|rakamin|ksm|hmif|adins|adicipta|trainee|skill|keahlian|kemampuan|stack|technology|teknologi|kotlin|react|next\.?js|angular|typescript|\.net|dotnet|visual\s?studio|camunda|flutter|\bdart\b|compose|xml|prompt|generative|generatif|\bgit(?:hub)?\b|vs\s?code|postman|mongodb|postgres(?:ql)?|colab|pandas|numpy|matplotlib|data analytics|analisis data|data cleaning|data visualization|\beda\b|linux|java|intellij|c\+\+|c#|unity|\bsql\b|html5?|css3?/i,
   },
   {
     id: "workspace",

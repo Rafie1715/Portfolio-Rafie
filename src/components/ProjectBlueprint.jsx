@@ -3,7 +3,6 @@ import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-// An original interface sketch: mobile view, application logic, then a web view.
 const strokes = [
   { d: 'M40 39 H110 Q119 39 119 48 V173 Q119 182 110 182 H40 Q31 182 31 173 V48 Q31 39 40 39 Z', delay: 0 },
   { d: 'M61 48 H89 M61 173 H89 M42 64 H108 M42 76 H81 M42 87 H99 M42 103 H108 V139 H42 Z M42 153 H67 M78 153 H108', delay: .25 },

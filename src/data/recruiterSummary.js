@@ -20,7 +20,6 @@ export const summaryLenses = {
   },
 };
 
-// A compact selection of the same skills shown in the portfolio, not proficiency ratings.
 const { mobile, web, aiAndData, dataAnalytics, workflow } = portfolioProfile.skills;
 const select = (source, names) => source.filter(name => names.includes(name));
 const skillGroups = [
@@ -48,7 +47,6 @@ export function buildRecruiterSummary(catalog, lens = 'overview', language = 'en
     skills: skillGroups,
     learning: portfolioProfile.learning,
     credentials: certifications.filter(cert => cert.id === 1 || cert.id === 22).map(cert => ({ title: cert.title, issuer: cert.issuer, href: cert.link })),
-    // Never resurrect a draft/unpublished project from the static catalog.
     projects: config.ids.map(id => catalog.find(project => project.id === id)).filter(Boolean).map(project => ({
       id: project.id,
       title: get(project.title),

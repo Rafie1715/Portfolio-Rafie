@@ -6,10 +6,8 @@ import './i18n';
 import App from './App.jsx'
 import { initializeAnalytics } from './utils/analytics'
 
-// Initialize Google Analytics
 initializeAnalytics();
 
-// Global error handler untuk debugging
 window.addEventListener('error', (event) => {
   console.error('Global Error:', event.error);
 });

@@ -44,7 +44,7 @@ const AddProject = () => {
     imageFile: null,
   });
 
-  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+  const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

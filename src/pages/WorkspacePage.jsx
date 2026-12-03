@@ -221,7 +221,6 @@ const WorkspacePage = () => {
           </motion.div>
         </header>
 
-        {/* 3D Isometric Miniatur Desk Showcase */}
         <section className="relative z-10 mx-auto max-w-6xl px-4 pb-12 sm:px-6 lg:px-8" aria-label={t('workspace.desk_3d.title')}>
           <WorkspaceDeskPreview />
         </section>

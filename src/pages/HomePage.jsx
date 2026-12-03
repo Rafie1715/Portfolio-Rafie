@@ -146,7 +146,6 @@ const HomePage = () => {
     },
   };
 
-  // Keep previously shared Home focus links useful after moving browsing to Projects.
   if (VALID_LENSES.has(requestedLens) && !showPitchModal) {
     return <Navigate to={'/projects?' + searchParams.toString()} replace />;
   }
@@ -330,7 +329,6 @@ const HomePage = () => {
 
         <DeferredPersonalPanel />
 
-        {/* Closing Editorial CTA — placed at the very end of the narrative */}
         <section className="container mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pb-24">
           <motion.div
             variants={revealVariants}

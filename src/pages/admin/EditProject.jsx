@@ -49,7 +49,7 @@ const EditProject = () => {
     isPublished: true,
   });
 
-  const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+  const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
   const getLocalizedText = (value) => {
     if (typeof value === "string") return value;

@@ -38,7 +38,6 @@ export default function TypewriterLine({ phrases, prefix = '', active = true, on
     <div data-typewriter={once ? 'greeting' : 'summary'} className={summary
       ? `hero-typewriter grid min-h-12 w-full max-w-2xl items-center text-sm sm:text-base ${reducedMotion ? 'grid-cols-[0_minmax(0,1fr)_0]' : 'grid-cols-[44px_minmax(0,1fr)_44px] gap-2'}`
       : 'hero-typewriter flex min-h-11 max-w-full items-center justify-center text-lg font-medium sm:text-xl'}>
-      {/* A stable text alternative prevents character-by-character announcements. */}
       <span className="sr-only">{staticText || `${prefix} ${phrases[0]}`}</span>
       <span aria-hidden="true" className={`grid min-w-0 text-center leading-6 ${summary ? 'col-start-2' : ''}`}>
         {phrases.map(text => (

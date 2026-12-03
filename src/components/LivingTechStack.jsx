@@ -262,7 +262,6 @@ const LivingTechStack = ({ mode = 'overview' }) => {
           </p>
         </div>
 
-        {/* View Mode Switcher: 3D Orbit vs Classic Grid (Clean Typography) */}
         {canUse3D && (
           <div className="flex flex-none items-center gap-1 self-start rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-700/80 dark:bg-slate-900 md:self-auto">
             {[
@@ -299,7 +298,6 @@ const LivingTechStack = ({ mode = 'overview' }) => {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)] lg:items-stretch">
-        {/* Stage: 3D Orbit or Grid */}
         <div className="min-w-0">
           {viewMode === '3d' && canUse3D ? (
             <Suspense fallback={renderGridView()}>
@@ -322,7 +320,6 @@ const LivingTechStack = ({ mode = 'overview' }) => {
           )}
         </div>
 
-        {/* Detail Panel */}
         <div
           key={`${mode}-${activeTechnology.id}`}
           className="living-tech-detail flex min-h-[220px] flex-col justify-center rounded-xl border-2 bg-white p-5 shadow-sm transition-all duration-300 dark:bg-slate-900/80 sm:p-6"

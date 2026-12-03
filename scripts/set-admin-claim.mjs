@@ -2,7 +2,6 @@ import { loadEnv } from 'vite';
 import { getAuth } from 'firebase-admin/auth';
 import { getAdminApp } from '../netlify/functions/_shared/admin.js';
 
-// Operator-only recovery script. Never bundle this into a public HTTP endpoint.
 const args = process.argv.slice(2);
 const option = (name) => {
   const index = args.indexOf(name);
@@ -38,7 +37,6 @@ if (!email || !expectedProject) {
       console.log('Admin role confirmed. Sign in again or use Refresh access. Other custom claims were preserved.');
     }
   } catch (error) {
-    // Do not log the service account or token contents.
     console.error('Admin role setup failed:', error.code || (error.message.includes('private_key') ? 'Check the server credentials.' : error.message));
     process.exitCode = 1;
   }

@@ -1,4 +1,3 @@
-// A small RRB monogram, drawn as one visual signature for the portfolio.
 export default function PersonalMark({ className = '' }) {
   return (
     <svg viewBox="0 0 88 44" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" className={className}>

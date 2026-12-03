@@ -82,7 +82,6 @@ function WaveMesh({ isDark, mousePos, mouseActive, reducedMotion }) {
   const timeRef = useRef(0);
   const { camera } = useThree();
 
-  // Create uniforms objects ONCE with empty dependency array so they are stable across re-renders
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -109,7 +108,6 @@ function WaveMesh({ isDark, mousePos, mouseActive, reducedMotion }) {
     []
   );
 
-  // When theme changes, mutate colors and opacities in-place without replacing the uniforms object
   useEffect(() => {
     const c1 = isDark ? '#2563eb' : '#3b82f6';
     const c2 = isDark ? '#06b6d4' : '#0891b2';
@@ -127,7 +125,6 @@ function WaveMesh({ isDark, mousePos, mouseActive, reducedMotion }) {
     wireframeUniforms.uColor3.value.set(c3);
     wireframeUniforms.uOpacity.value = wOp;
 
-    // Also update directly on materials if bound
     if (pointsRef.current?.material?.uniforms) {
       pointsRef.current.material.uniforms.uColor1.value.set(c1);
       pointsRef.current.material.uniforms.uColor2.value.set(c2);
@@ -150,13 +147,11 @@ function WaveMesh({ isDark, mousePos, mouseActive, reducedMotion }) {
 
   useFrame((_, delta) => {
     if (!reducedMotion) {
-      // Accumulate time monotonically so it never stops or resets on re-render
       timeRef.current += delta;
     }
 
     const currentT = reducedMotion ? 1.0 : timeRef.current;
 
-    // Update uTime on both uniforms and active mesh materials directly
     uniforms.uTime.value = currentT;
     wireframeUniforms.uTime.value = currentT;
 
@@ -167,7 +162,6 @@ function WaveMesh({ isDark, mousePos, mouseActive, reducedMotion }) {
       wireframeRef.current.material.uniforms.uTime.value = currentT;
     }
 
-    // Smoothly interpolate mouse position to plane coordinates
     if (mouseActive.current) {
       const targetX = (mousePos.current.x - 0.5) * 16;
       const targetY = -(mousePos.current.y - 0.5) * 10;
@@ -193,7 +187,6 @@ function WaveMesh({ isDark, mousePos, mouseActive, reducedMotion }) {
         wireframeRef.current.material.uniforms.uMouseStrength.value = uniforms.uMouseStrength.value;
       }
 
-      // Subtle parallax camera tilt
       camera.position.x = THREE.MathUtils.lerp(camera.position.x, (mousePos.current.x - 0.5) * 0.6, delta * 3);
       camera.position.y = THREE.MathUtils.lerp(camera.position.y, 3.4 - (mousePos.current.y - 0.5) * 0.4, delta * 3);
     } else {
@@ -211,7 +204,6 @@ function WaveMesh({ isDark, mousePos, mouseActive, reducedMotion }) {
 
   return (
     <group position={[0, -0.6, -1.0]} rotation={[-Math.PI * 0.36, 0, 0]}>
-      {/* 3D Wireframe Grid Lines */}
       <mesh ref={wireframeRef} geometry={planeGeo}>
         <shaderMaterial
           vertexShader={vertexShader}
@@ -223,7 +215,6 @@ function WaveMesh({ isDark, mousePos, mouseActive, reducedMotion }) {
         />
       </mesh>
 
-      {/* 3D Glowing Particles */}
       <points ref={pointsRef} geometry={planeGeo}>
         <shaderMaterial
           vertexShader={vertexShader}
@@ -247,7 +238,6 @@ export default function HeroWaveMesh3D({ active = true }) {
   ));
   const [reducedMotion, setReducedMotion] = useState(false);
 
-  // Check prefers-reduced-motion
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setReducedMotion(mq.matches);
@@ -256,7 +246,6 @@ export default function HeroWaveMesh3D({ active = true }) {
     return () => mq.removeEventListener('change', updateMotion);
   }, []);
 
-  // Sync theme changes reliably
   useEffect(() => {
     const checkTheme = () => {
       setIsDark(document.documentElement.classList.contains('dark'));
@@ -267,7 +256,6 @@ export default function HeroWaveMesh3D({ active = true }) {
     return () => observer.disconnect();
   }, []);
 
-  // Track pointer on hero parent element
   useEffect(() => {
     const hero = containerRef.current?.parentElement;
     if (!hero) return undefined;

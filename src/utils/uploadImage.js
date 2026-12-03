@@ -1,5 +1,3 @@
-// Direct unsigned upload, restored at the owner's request.
-// This preset is public; the admin page guard does not restrict Cloudinary's endpoint.
 const CLOUD_NAME = 'djchoocal';
 const UPLOAD_PRESET = 'rafie_portfolio';
 

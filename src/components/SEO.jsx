@@ -49,7 +49,6 @@ const SEO = ({
   const publishedIso = normalizeDate(published);
   const modifiedIso = normalizeDate(modified) || publishedIso;
 
-  // Structured Data - Person Schema
   const personSchema = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -69,7 +68,6 @@ const SEO = ({
     }
   };
 
-  // Structured Data - Website Schema
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -83,7 +81,6 @@ const SEO = ({
     "inLanguage": ["en", "id"]
   };
 
-  // Article Schema (for project details)
   const articleSchema = type === 'article' ? {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -108,7 +105,6 @@ const SEO = ({
 
   return (
     <Helmet>
-      {/* Primary Meta Tags */}
       <html lang={currentLang} />
       <title>{safeTitle}</title>
       <meta name="title" content={safeTitle} />
@@ -119,12 +115,10 @@ const SEO = ({
       <meta name="googlebot" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
       <link rel="canonical" href={canonicalUrl} />
 
-      {/* Language Alternates */}
       <link rel="alternate" hrefLang="en" href={enHref} />
       <link rel="alternate" hrefLang="id" href={idHref} />
       <link rel="alternate" hrefLang="x-default" href={enHref} />
 
-      {/* Open Graph / Facebook */}
       <meta property="og:type" content={type} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:title" content={safeTitle} />
@@ -139,7 +133,6 @@ const SEO = ({
       {publishedIso && <meta property="article:published_time" content={publishedIso} />}
       {modifiedIso && <meta property="article:modified_time" content={modifiedIso} />}
 
-      {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:url" content={canonicalUrl} />
       <meta name="twitter:title" content={safeTitle} />
@@ -147,13 +140,11 @@ const SEO = ({
       <meta name="twitter:image" content={ogImage} />
       <meta name="twitter:image:alt" content={safeTitle} />
 
-      {/* Additional Meta Tags */}
       <meta name="theme-color" content="#2563eb" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       <meta name="format-detection" content="telephone=no" />
 
-      {/* Structured Data - JSON-LD */}
       <script type="application/ld+json">
         {JSON.stringify(personSchema)}
       </script>

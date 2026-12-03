@@ -15,8 +15,6 @@ const json = (status, error) => new Response(JSON.stringify({ error }), {
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
 });
 
-// Local adapter only. Production continues to use Netlify's function runtime.
-// Reuse the modern entry points to preserve validation and admin authorization.
 export function createLocalApiMiddleware(modules = endpoints) {
   const routes = new Map();
   for (const [name, endpoint] of Object.entries(modules)) {
@@ -46,7 +44,6 @@ export function createLocalApiMiddleware(modules = endpoints) {
         }));
       }
     } catch {
-      // Do not expose credentials or provider stack traces through Vite errors.
       result = json(503, 'Service temporarily unavailable.');
     }
     if (response.destroyed) return;

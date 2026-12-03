@@ -50,7 +50,6 @@ export default function CommandPalette() {
   const lang = normalizeLanguage(i18n.resolvedLanguage || i18n.language);
   const isIndonesian = lang === 'id';
 
-  // Toggle Command Palette with keyboard shortcut (Cmd+K / Ctrl+K)
   useEffect(() => {
     const handleKeyDown = (event) => {
       if ((event.metaKey || event.ctrlKey) && (event.key === 'k' || event.key === 'K')) {
@@ -73,7 +72,6 @@ export default function CommandPalette() {
     };
   }, [isOpen]);
 
-  // Focus input on open and reset query
   useEffect(() => {
     if (isOpen) {
       setQuery('');
@@ -87,7 +85,6 @@ export default function CommandPalette() {
     }
   }, [isOpen]);
 
-  // Build command catalog
   const commands = useMemo(() => {
     const navItems = [
       {
@@ -259,7 +256,6 @@ export default function CommandPalette() {
     return [...actionItems, ...navItems, ...projectItems, ...socialItems, easterEggItem];
   }, [isIndonesian, lang, navigate, copiedEmail, theme, toggleTheme, i18n, devModeActive]);
 
-  // Filter commands by query
   const filteredCommands = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return commands;
@@ -271,12 +267,10 @@ export default function CommandPalette() {
     });
   }, [commands, query]);
 
-  // Keep selected index in bounds
   useEffect(() => {
     setSelectedIndex(0);
   }, [query]);
 
-  // Scroll active item into view
   useEffect(() => {
     if (listRef.current) {
       const selectedItemEl = listRef.current.querySelector(`[data-index="${selectedIndex}"]`);
@@ -284,7 +278,6 @@ export default function CommandPalette() {
     }
   }, [selectedIndex]);
 
-  // Handle arrow navigation and enter key
   const handleInputKeyDown = (event) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
@@ -324,7 +317,6 @@ export default function CommandPalette() {
             aria-modal="true"
             aria-label={isIndonesian ? 'Menu Perintah Cepat' : 'Command Palette'}
           >
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -335,7 +327,6 @@ export default function CommandPalette() {
               aria-hidden="true"
             />
 
-            {/* Modal Dialog */}
             <motion.div
               initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -343,7 +334,6 @@ export default function CommandPalette() {
               transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: 'easeOut' }}
               className="relative flex w-full max-w-2xl max-h-[82vh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-darkLight"
             >
-              {/* Search Bar Input */}
               <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-slate-700">
                 <Search className="h-5 w-5 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                 <input
@@ -369,7 +359,6 @@ export default function CommandPalette() {
                 </kbd>
               </div>
 
-              {/* Command List Results */}
               <div
                 ref={listRef}
                 className="flex-1 overflow-y-auto p-2 sm:p-3 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700"
@@ -451,7 +440,6 @@ export default function CommandPalette() {
                 )}
               </div>
 
-              {/* Footer Quick Hints */}
               <div className="flex flex-wrap items-center justify-between border-t border-slate-200 bg-slate-50/80 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-400">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1">

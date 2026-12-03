@@ -21,7 +21,6 @@ function findMatch(local, item) {
       && (!localYear || !cmsYear || localYear === cmsYear);
   });
 
-  // An ambiguous title must not silently replace a different credential.
   return matches.length === 1 ? matches[0] : undefined;
 }
 
@@ -34,7 +33,6 @@ function fillContent(base, override) {
   return override;
 }
 
-/** Shared by the public API and dashboard. CMS IDs and publication controls stay intact. */
 export function mergeCertificationRecords(local, cms) {
   const merged = new Map(local.map(item => [`local:${item.id}`, {
     ...item, id: `local-${item.id}`, source: 'local', isPublished: true,
@@ -48,7 +46,6 @@ export function mergeCertificationRecords(local, cms) {
         const value = fillContent(base[field], item[field]);
         if (value !== undefined) result[field] = value;
       }
-      // A year-only upload complements, rather than erases, the known issue month.
       if (/^\d{4}$/.test(String(item.date ?? '').trim()) && year(base.date) === year(item.date)) {
         result.date = base.date;
       }

@@ -43,7 +43,7 @@ export default function SpotifyNowPlaying() {
     };
 
     fetchNowPlaying();
-    const interval = setInterval(fetchNowPlaying, 30000); // Refresh every 30s
+    const interval = setInterval(fetchNowPlaying, 30000);
 
     return () => {
       disposed = true;

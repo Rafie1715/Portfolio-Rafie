@@ -52,11 +52,9 @@ const ExperienceDocShowcase = ({
   const thumbRefs = useRef([]);
 
   const total = docs.length;
-  // Staggered duration per card so multiple cards never flip in lockstep
   const durationMs = 3600 + (cardIndex % 3) * 550;
   const initialDelayMs = (cardIndex % 4) * 650;
 
-  // Track viewport visibility so offscreen carousels pause automatically
   useEffect(() => {
     const node = containerRef.current;
     if (!node || typeof IntersectionObserver === "undefined") {
@@ -74,7 +72,6 @@ const ExperienceDocShowcase = ({
     return () => observer.disconnect();
   }, []);
 
-  // Apply staggered initial offset once when first entering viewport
   useEffect(() => {
     if (!isInView || hasStartedOffset || reduceMotion) return undefined;
     const timer = window.setTimeout(() => {
@@ -91,7 +88,6 @@ const ExperienceDocShowcase = ({
     !isManualPaused &&
     !reduceMotion;
 
-  // Auto-advance timer
   useEffect(() => {
     if (!isPlaying) return undefined;
 
@@ -102,7 +98,6 @@ const ExperienceDocShowcase = ({
     return () => window.clearTimeout(timer);
   }, [isPlaying, activeIndex, total, durationMs]);
 
-  // Keep active thumbnail centered horizontally inside the filmstrip without scrolling the page
   useEffect(() => {
     const strip = stripRef.current;
     const activeThumb = thumbRefs.current[activeIndex];
@@ -144,9 +139,7 @@ const ExperienceDocShowcase = ({
       }}
       className="timeline-document group/stage flex flex-col overflow-hidden rounded-xl border border-gray-200/90 bg-gray-50 shadow-sm transition-colors hover:border-primary/60 dark:border-slate-700/90 dark:bg-slate-900"
     >
-      {/* Main Large Auto-Carousel Stage */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
-        {/* Layer 1: Ambient Blurred Backdrop to eliminate harsh bars on any aspect ratio */}
         <img
           src={currentSrc}
           alt=""
@@ -160,7 +153,6 @@ const ExperienceDocShowcase = ({
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/20 to-slate-950/50"
         />
 
-        {/* Layer 2: Crisp Foreground Documentation Photo */}
         <button
           type="button"
           onClick={() => onOpenFullscreen(activeIndex)}
@@ -187,7 +179,6 @@ const ExperienceDocShowcase = ({
           </AnimatePresence>
         </button>
 
-        {/* Top-Left Live Counter & Auto-Play Status Pill */}
         <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
             <ImageIcon className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
@@ -214,7 +205,6 @@ const ExperienceDocShowcase = ({
           )}
         </div>
 
-        {/* Top-Right Controls: Play/Pause & Expand Fullscreen */}
         <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
           {total > 1 && (
             <button
@@ -258,7 +248,6 @@ const ExperienceDocShowcase = ({
           </button>
         </div>
 
-        {/* Prev / Next Navigation Arrows */}
         {total > 1 && (
           <>
             <button
@@ -280,7 +269,6 @@ const ExperienceDocShowcase = ({
           </>
         )}
 
-        {/* Bottom Animated Progress Bar */}
         {total > 1 && (
           <div
             aria-hidden="true"
@@ -304,7 +292,6 @@ const ExperienceDocShowcase = ({
         )}
       </div>
 
-      {/* Bottom Interactive Filmstrip Thumbnail Bar */}
       <div className="flex flex-col gap-2 border-t border-gray-200/80 bg-white/90 p-2.5 dark:border-slate-700/80 dark:bg-slate-900/90">
         {total > 1 && (
           <div
@@ -472,7 +459,6 @@ const Timeline = () => {
 
               <div className="min-w-0 flex-1 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-slate-700 dark:bg-slate-800/90 sm:p-6 lg:p-7">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
-                  {/* Left Column: Experience Details & Bullet Points */}
                   <div
                     className={
                       experience.docs?.length > 0
@@ -525,7 +511,6 @@ const Timeline = () => {
                     )}
                   </div>
 
-                  {/* Right Column: Large Auto-Playing Documentation Showcase */}
                   {experience.docs?.length > 0 && (
                     <div className="lg:col-span-6 xl:col-span-5">
                       <ExperienceDocShowcase
@@ -551,7 +536,6 @@ const Timeline = () => {
         })}
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
       <AnimatePresence>
         {gallery && (
           <motion.div
@@ -602,7 +586,6 @@ const Timeline = () => {
                 )}
               </div>
 
-              {/* Modal Bottom Bar: Counter + Thumbnail Strip */}
               <div className="flex w-full max-w-3xl flex-col items-center gap-2.5">
                 <div className="flex items-center gap-3 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
                   <span>{gallery.title}</span>

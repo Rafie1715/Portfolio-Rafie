@@ -3,10 +3,7 @@ import { localApi } from './scripts/local-api.mjs'
 import react from '@vitejs/plugin-react'
 
 Object.assign(process.env, loadEnv(process.env.NODE_ENV || 'development', process.cwd(), ''));
-// https://vite.dev/config/
 export default defineConfig({
-  // Only these deliberately public values may enter the browser bundle.
-  // In particular, legacy VITE_* server secrets are no longer exposed automatically.
   envPrefix: [],
   define: Object.fromEntries([
     'VITE_FIREBASE_API_KEY', 'VITE_FIREBASE_AUTH_DOMAIN', 'VITE_FIREBASE_DATABASE_URL',
@@ -21,7 +18,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          // Vendor chunks - libraries that rarely change
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'animation': ['framer-motion'],
           'i18n': ['i18next', 'react-i18next'],
@@ -35,9 +31,7 @@ export default defineConfig({
         },
       },
     },
-    // Three.js remains lazy-loaded and isolated from the main application bundle.
     chunkSizeWarningLimit: 700,
-    // Enable minification with esbuild (default, faster than terser)
     minify: 'esbuild',
   },
 })

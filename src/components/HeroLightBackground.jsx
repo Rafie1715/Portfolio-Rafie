@@ -20,7 +20,6 @@ const subscribeMotionPreference = (onChange) => {
 };
 const getMotionPreference = () => window.matchMedia(motionQuery).matches;
 
-// Fixed geometry: animate two groups, not dozens of individual path shapes.
 const contours = [
   Array.from({ length: 12 }, (_, i) => `M -120 ${360 + i * 18} C 70 ${260 + i * 17} ${510 + i * 6} ${360 + i * 15} ${355 + i * 4} ${605 + i * 12} S 20 ${800 + i * 15} -130 ${725 + i * 18}`),
   Array.from({ length: 12 }, (_, i) => `M ${860 + i * 17} -100 C ${760 + i * 16} 100 ${970 + i * 18} ${315 + i * 6} ${1280 + i * 10} ${190 + i * 14} S 1640 ${230 + i * 18} 1550 ${510 + i * 16}`),
@@ -72,13 +71,11 @@ export default function HeroLightBackground({ active = true, mode = 'wave' }) {
     <div ref={rootRef} data-hero-lights data-running={running} aria-hidden="true" className="hero-lights pointer-events-none absolute inset-0 overflow-hidden">
       <div className="hero-light-haze absolute inset-0" />
 
-      {/* 3D Ambient Geometric Wave Mesh */}
       {show3DWave ? (
         <Suspense fallback={null}>
           <HeroWaveMesh3D active={running} />
         </Suspense>
       ) : (
-        /* Fallback / Classic SVG Contours */
         <div className="hero-light-parallax absolute -inset-6">
           <svg viewBox="0 0 1440 900" preserveAspectRatio="none" focusable="false" className="hero-contour-canvas h-full w-full">
             <defs>
