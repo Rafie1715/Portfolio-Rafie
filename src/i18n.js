@@ -13,7 +13,8 @@ const resources = {
                 blog: "Blog",
                 workspace: "Workspace",
                 afk: "AFK",
-                contact: "Contact"
+                contact: "Contact",
+                explore_more: "Explore More"
             },
             recruiter_pitch: {
                 trigger_button: "1-Page Summary",
@@ -53,7 +54,7 @@ const resources = {
                     close_player: "Close player",
                     location_label: "Based in",
                     location: "Jakarta, Indonesia",
-                    availability: "Open to remote and Jakarta-based opportunities",
+                    availability: "Currently IT Trainee at AdIns · Based in Jakarta",
                     contact: "Start a conversation"
                 },
                 about_snapshot: {
@@ -186,7 +187,7 @@ const resources = {
                             proof: [
                                 { label: "Education", value: "Informatics graduate, GPA 3.89/4.00" },
                                 { label: "Delivery", value: "Independent and 6-member team projects" },
-                                { label: "Availability", value: "Open to internships and entry-level roles" }
+                                { label: "Current Role", value: "IT Trainee at AdIns (Nov 2026 – Present)" }
                             ]
                         },
                         android: {
@@ -262,7 +263,15 @@ const resources = {
                 summary: "I am a recent Informatics graduate from UPN Veteran Jakarta with a 3.89/4.00 GPA, focused on Android, front-end, and AI-integrated development.",
                 summary_secondary: "My work combines Kotlin, React.js, machine learning, Clean Architecture, and MVVM to build products that are useful, maintainable, and grounded in real user needs.",
                 location: "North Jakarta, Indonesia",
-                availability: "Open to internships and entry-level roles",
+                availability: "Currently IT Trainee at AdIns · Open to networking & collaboration",
+                quick_nav: {
+                    label: "Jump to section",
+                    profile: "Profile",
+                    skills: "Skills",
+                    experience: "Experience",
+                    education: "Education",
+                    certifications: "Certifications"
+                },
                 view_projects: "View Projects",
                 contact: "Contact Me",
                 setup_banner: {
@@ -333,7 +342,7 @@ const resources = {
                 },
                 quick_facts: {
                     location: "Jakarta, Indonesia",
-                    availability: "Open to Opportunities",
+                    availability: "IT Trainee at AdIns · Open to connect",
                     focus: "Mobile and Web",
                     stack: "React, Kotlin, Firebase"
                 }
@@ -551,7 +560,7 @@ const resources = {
                 title_prefix: "Tools behind",
                 title_highlight: "the work.",
                 subtitle: "A practical look at the hardware and software I use to move from an idea to a tested Android or web product.",
-                updated: "Last updated: August 2026",
+                updated: "Last updated: December 2026",
                 desk_3d: {
                     eyebrow: "Interactive 3D Setup",
                     title: "Virtual Workstation Diorama",
@@ -664,15 +673,15 @@ const resources = {
                     related_title: "Related articles"
                 },
                 contact: {
-                    eyebrow: "Open to Opportunities",
+                    eyebrow: "Let's Connect",
                     title_prefix: "Let's build",
                     title_highlight: "something useful.",
-                    subtitle: "I'm open to Android, front-end, and AI-integrated software opportunities. Tell me what you're hiring or building for."
+                    subtitle: "Currently training as an IT Trainee at AdIns and always happy to connect on Android, web, AI projects, or collaborations."
                 }
             },
             afk: {
                 subtitle: "Away From Keyboard.",
-                seo_desc: "Games, Music, and Movies.",
+                seo_desc: "Games, Music, Movies, and Series.",
                 intro_line1: "This page captures my rhythm outside coding, from what I listen to, to what I play and watch.",
                 intro_line2: "For me, AFK moments often become a source of ideas when I get back to building.",
                 afk_snapshot: {
@@ -680,15 +689,27 @@ const resources = {
                     label: "Currently",
                     musik: { label: "Music", desc: "Chill / Focus Playlist" },
                     game: { label: "Game", desc: "Steam + Mini Game" },
-                    film: { label: "Film", desc: "Recommendations & Watchlist" }
+                    film: { label: "Watch Log", desc: "Movies, Series & Watchlist" }
                 },
                 music_note: "The playlist I reach for when I need to reset, focus, or find a rhythm before building again.",
-                cinema_note: "A compact diary of stories that stayed with me, rather than a complete watch history.",
-                watchlist_note: "A short queue of films I want to make time for next.",
+                cinema_note: "A compact diary of films and series that stayed with me, rather than a complete watch history.",
+                watchlist_note: "A short queue of films and series I want to make time for next.",
                 playful_break: "Playful break",
                 currently_live: "Live from Discord",
                 films: "films",
+                series_unit: "series",
+                titles_unit: "titles",
+                series_badge: "Series",
+                seasons_short: "{{count}}S",
+                seasons_one: "{{count}} season",
+                seasons_other: "{{count}} seasons",
+                media_filters: {
+                    all: "All",
+                    movie: "Movies",
+                    tv: "Series"
+                },
                 no_movies: "No cinema picks are available right now.",
+                no_series: "No series have been added yet.",
                 movies_unavailable: "Movies could not be loaded. Please try again later.",
                 no_score: "No score yet",
                 show_archive: "Show {{count}} more years",
@@ -747,7 +768,7 @@ const resources = {
                 top_tracks: "Top Tracks This Month",
                 recent_games: "Recently Played",
                 no_recent_games: "No recent activity.",
-                cinema_log: "Cinema Log",
+                cinema_log: "Cinema & Series Log",
                 want_to_watch: "Want to Watch",
                 no_watchlist: "No watchlist yet.",
                 now_in_cinema: "Now in Cinema",
@@ -814,8 +835,8 @@ const resources = {
                 seo_desc: "Contact Rafie Rojagat for Android, front-end, or AI-integrated software opportunities, internships, and collaborations.",
                 title: "Get In Touch",
                 subtitle: "Have a project in mind? I'm open to discussing software roles, collaborations, and practical products.",
-                availability_label: "Current availability",
-                availability: "Open to entry-level roles, internships, and collaborations",
+                availability_label: "Current status",
+                availability: "Currently IT Trainee at AdIns — open to networking, collaborations, and relevant opportunities",
                 info_title: "Get in touch directly",
                 location: "Location",
                 response_time_label: "Response time",
@@ -868,7 +889,8 @@ const resources = {
                 blog: "Blog",
                 workspace: "Workspace",
                 afk: "AFK",
-                contact: "Kontak"
+                contact: "Kontak",
+                explore_more: "Jelajahi Lainnya"
             },
             recruiter_pitch: {
                 trigger_button: "Ringkasan 1-Halaman",
@@ -908,7 +930,7 @@ const resources = {
                     close_player: "Tutup pemutar",
                     location_label: "Berdomisili di",
                     location: "Jakarta, Indonesia",
-                    availability: "Terbuka untuk peluang remote dan berbasis di Jakarta",
+                    availability: "Saat ini IT Trainee di AdIns · Berdomisili di Jakarta",
                     contact: "Mulai percakapan"
                 },
                 about_snapshot: {
@@ -1041,7 +1063,7 @@ const resources = {
                             proof: [
                                 { label: "Pendidikan", value: "Lulusan Informatika, IPK 3,89/4,00" },
                                 { label: "Pengembangan", value: "Proyek mandiri dan tim beranggotakan 6 orang" },
-                                { label: "Ketersediaan", value: "Terbuka untuk magang dan posisi entry-level" }
+                                { label: "Peran Saat Ini", value: "IT Trainee di AdIns (Nov 2026 – Sekarang)" }
                             ]
                         },
                         android: {
@@ -1117,7 +1139,15 @@ const resources = {
                 summary: "Saya lulusan baru Informatika UPN Veteran Jakarta dengan IPK 3,89/4,00 yang berfokus pada pengembangan Android, front-end, dan integrasi AI.",
                 summary_secondary: "Saya memadukan Kotlin, React.js, machine learning, Clean Architecture, dan MVVM untuk membangun produk yang berguna, mudah dirawat, dan sesuai kebutuhan pengguna.",
                 location: "Jakarta Utara, Indonesia",
-                availability: "Terbuka untuk magang dan posisi entry-level",
+                availability: "Saat ini IT Trainee di AdIns · Terbuka untuk kolaborasi & networking",
+                quick_nav: {
+                    label: "Lompat ke bagian",
+                    profile: "Profil",
+                    skills: "Keahlian",
+                    experience: "Pengalaman",
+                    education: "Pendidikan",
+                    certifications: "Sertifikasi"
+                },
                 view_projects: "Lihat Proyek",
                 contact: "Hubungi Saya",
                 setup_banner: {
@@ -1188,7 +1218,7 @@ const resources = {
                 },
                 quick_facts: {
                     location: "Jakarta, Indonesia",
-                    availability: "Terbuka untuk peluang kerja",
+                    availability: "IT Trainee di AdIns · Terbuka terhubung",
                     focus: "Mobile dan Web",
                     stack: "React, Kotlin, Firebase"
                 }
@@ -1406,7 +1436,7 @@ const resources = {
                 title_prefix: "Tools di balik",
                 title_highlight: "setiap karya.",
                 subtitle: "Gambaran praktis tentang perangkat dan software yang saya gunakan untuk mengubah ide menjadi produk Android atau web yang telah diuji.",
-                updated: "Terakhir diperbarui: Agustus 2026",
+                updated: "Terakhir diperbarui: Desember 2026",
                 desk_3d: {
                     eyebrow: "Setup 3D Interaktif",
                     title: "Diorama Workstation Virtual",
@@ -1519,31 +1549,43 @@ const resources = {
                     related_title: "Artikel terkait"
                 },
                 contact: {
-                    eyebrow: "Terbuka untuk Peluang",
+                    eyebrow: "Mari Terhubung",
                     title_prefix: "Mari membangun",
                     title_highlight: "sesuatu yang berguna.",
-                    subtitle: "Saya terbuka untuk peluang Android, front-end, dan software terintegrasi AI. Ceritakan posisi atau produk yang sedang Anda kembangkan."
+                    subtitle: "Saat ini saya sedang menjalani program IT Trainee di AdIns dan selalu terbuka untuk berdiskusi soal Android, web, AI, maupun kolaborasi."
                 }
             },
             afk: {
                 subtitle: "Jauh Dari Keyboard.",
-                seo_desc: "Game, Musik, dan Film.",
-                intro_line1: "Halaman ini berisi ritme saya di luar coding, dari musik yang sedang diputar sampai game dan film yang lagi saya nikmati.",
+                seo_desc: "Game, Musik, Film, dan Series.",
+                intro_line1: "Halaman ini berisi ritme saya di luar coding, dari musik yang sedang diputar sampai game, film, dan serial yang lagi saya nikmati.",
                 intro_line2: "Buat saya, momen AFK ini justru sering jadi sumber ide saat balik ngoding.",
                 afk_snapshot: {
                     title: "Sekilas aktivitas saya",
                     label: "Saat Ini",
                     musik: { label: "Musik", desc: "Playlist santai / fokus" },
                     game: { label: "Game", desc: "Steam + game kecil" },
-                    film: { label: "Film", desc: "Rekomendasi & watchlist" }
+                    film: { label: "Tontonan", desc: "Film, series & watchlist" }
                 },
                 music_note: "Playlist yang biasa saya putar untuk beristirahat, fokus, atau mencari ritme sebelum kembali berkarya.",
-                cinema_note: "Catatan ringkas tentang cerita yang membekas bagi saya, bukan seluruh riwayat tontonan.",
-                watchlist_note: "Antrean singkat film yang ingin saya luangkan waktu untuk tonton berikutnya.",
+                cinema_note: "Catatan ringkas tentang film dan serial yang membekas bagi saya, bukan seluruh riwayat tontonan.",
+                watchlist_note: "Antrean singkat film dan serial yang ingin saya luangkan waktu untuk tonton berikutnya.",
                 playful_break: "Jeda bermain",
                 currently_live: "Live dari Discord",
                 films: "film",
+                series_unit: "series",
+                titles_unit: "judul",
+                series_badge: "Series",
+                seasons_short: "{{count}}S",
+                seasons_one: "{{count}} season",
+                seasons_other: "{{count}} season",
+                media_filters: {
+                    all: "Semua",
+                    movie: "Film",
+                    tv: "Series"
+                },
                 no_movies: "Belum ada pilihan film yang dapat ditampilkan saat ini.",
+                no_series: "Belum ada serial yang ditambahkan saat ini.",
                 movies_unavailable: "Film belum dapat dimuat. Silakan coba lagi nanti.",
                 no_score: "Belum ada skor",
                 show_archive: "Tampilkan {{count}} tahun lainnya",
@@ -1602,7 +1644,7 @@ const resources = {
                 top_tracks: "Lagu Teratas Bulan Ini",
                 recent_games: "Baru Saja Dimainkan",
                 no_recent_games: "Tidak ada aktivitas terbaru.",
-                cinema_log: "Catatan Film",
+                cinema_log: "Catatan Film & Series",
                 want_to_watch: "Ingin Ditonton",
                 no_watchlist: "Belum ada watchlist.",
                 now_in_cinema: "Now in Cinema",
@@ -1669,8 +1711,8 @@ const resources = {
                 seo_desc: "Hubungi Rafie Rojagat untuk peluang software Android, front-end, integrasi AI, magang, dan kolaborasi.",
                 title: "Hubungi Saya",
                 subtitle: "Saya terbuka untuk mendiskusikan posisi software, kolaborasi, dan produk praktis.",
-                availability_label: "Ketersediaan saat ini",
-                availability: "Terbuka untuk posisi entry-level, magang, dan kolaborasi",
+                availability_label: "Status saat ini",
+                availability: "Saat ini IT Trainee di AdIns — terbuka untuk kolaborasi, diskusi teknis, dan peluang relevan",
                 info_title: "Hubungi langsung",
                 location: "Lokasi",
                 response_time_label: "Waktu respons",

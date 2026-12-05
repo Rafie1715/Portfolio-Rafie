@@ -445,7 +445,7 @@ export default function Skills() {
   };
 
   return (
-    <section id="skills" aria-labelledby="skills-title" className="scroll-mt-24 bg-gray-50 py-16 dark:bg-slate-950 sm:py-20">
+    <section id="skills" aria-labelledby="skills-title" className="scroll-mt-24 border-y border-stone-200/80 bg-stone-100/60 py-16 dark:border-white/10 dark:bg-darkLight/40 sm:py-20">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <motion.div

@@ -9,7 +9,7 @@ const Education = () => {
   const isId = i18n.resolvedLanguage?.startsWith('id');
 
   return (
-    <section className="py-16 md:py-20 bg-white dark:bg-dark">
+    <section id="education" className="scroll-mt-24 py-16 md:py-20 bg-light dark:bg-dark">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           initial={reducedMotion ? false : { opacity: 0, y: 16 }}

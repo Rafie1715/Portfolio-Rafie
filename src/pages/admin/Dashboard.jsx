@@ -49,12 +49,12 @@ const adminModules = [
   },
   {
     step: "03",
-    title: "Daftar Film (AFK)",
+    title: "Daftar Film & Series (AFK)",
     description:
-      "Kurasi film yang sudah ditonton maupun watchlist menggunakan TMDB Movie ID, catatan pribadi, dan urutan tampil.",
+      "Kurasi film dan serial TV yang sudah ditonton maupun watchlist menggunakan TMDB ID, catatan pribadi, dan urutan tampil.",
     icon: Film,
     primaryAction: {
-      label: "Kelola Daftar Film",
+      label: "Kelola Film & Series",
       to: "/admin/movie-picks",
       icon: ArrowRight,
     },

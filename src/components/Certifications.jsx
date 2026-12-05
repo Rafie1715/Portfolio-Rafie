@@ -48,7 +48,7 @@ const Certifications = () => {
   const visibleItems = showAll || featuredItems.length === 0 ? certItems : featuredItems;
 
   return (
-    <section id="certifications" className="bg-gray-50 py-16 dark:bg-slate-950 sm:py-20">
+    <section className="border-t border-stone-200/80 bg-stone-100/60 py-16 dark:border-white/10 dark:bg-darkLight/40 sm:py-20">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 16 }}

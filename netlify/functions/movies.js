@@ -1,47 +1,55 @@
 import { webHandler } from './_shared/webHandler.js';
 import { json } from './_shared/security.js';
-import { fetchUpstream, parseMovieIds } from './_shared/upstream.js';
+import { fetchUpstream, parseMediaItems } from './_shared/upstream.js';
 import { integrationEnv } from './_shared/integrationEnv.js';
 
-async function loadMovie(movieId, apiKey) {
-  const response = await fetchUpstream(`https://api.themoviedb.org/3/movie/${movieId}?api_key=${encodeURIComponent(apiKey)}&language=en-US`);
+async function loadMedia(item, apiKey) {
+  const mediaType = item.mediaType === 'tv' ? 'tv' : 'movie';
+  const endpoint = mediaType === 'tv' ? 'tv' : 'movie';
+  const response = await fetchUpstream(`https://api.themoviedb.org/3/${endpoint}/${item.id}?api_key=${encodeURIComponent(apiKey)}&language=en-US`);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('Movie provider unavailable.');
-  return response.json();
+  const data = await response.json();
+  if (!data || data.status_message) return null;
+  const title = mediaType === 'tv' ? (data.name || data.title || '') : (data.title || data.name || '');
+  if (!data.id || !title) return null;
+  return {
+    ...data,
+    media_type: mediaType,
+    title,
+    release_date: mediaType === 'tv' ? (data.first_air_date || data.release_date || '') : (data.release_date || data.first_air_date || ''),
+  };
 }
+
 export const handleEvent = async (event) => {
   if (event.httpMethod !== "GET") return json(405, { error: "Method not allowed." }, { Allow: "GET" });
-  let parsedIds;
-  try { parsedIds = parseMovieIds(event.queryStringParameters?.ids); }
-  catch { return json(400, { error: 'Use at most 60 positive movie IDs.' }); }
+  let parsedItems;
+  try { parsedItems = parseMediaItems(event.queryStringParameters?.ids); }
+  catch { return json(400, { error: 'Use at most 60 positive movie or series IDs.' }); }
   const API_KEY = integrationEnv('TMDB_API_KEY');
 
   if (!API_KEY) {
-
     return json(503, { error: 'Service temporarily unavailable.' });
   }
 
   try {
-    if (parsedIds.length > 0) {
-      const requests = parsedIds.map((movieId) =>
-        loadMovie(movieId, API_KEY)
-      );
-
+    if (parsedItems.length > 0) {
+      const requests = parsedItems.map((item) => loadMedia(item, API_KEY));
       const results = await Promise.all(requests);
-      const movieById = new Map(
+      const mediaByKey = new Map(
         results
-          .filter((movie) => movie?.id && movie?.title && !movie?.status_message)
-          .map((movie) => [movie.id, movie])
+          .filter((entry) => entry?.id && entry?.title && !entry?.status_message)
+          .map((entry) => [`${entry.media_type === 'tv' ? 'tv' : 'movie'}:${entry.id}`, entry])
       );
 
-      const orderedMovies = parsedIds
-        .map((movieId) => movieById.get(movieId))
+      const orderedMedia = parsedItems
+        .map((item) => mediaByKey.get(item.key))
         .filter(Boolean);
 
       return {
         statusCode: 200,
         headers: { 'X-Content-Type-Options': 'nosniff', 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60, s-maxage=300' },
-        body: JSON.stringify(orderedMovies),
+        body: JSON.stringify(orderedMedia),
       };
     }
 
@@ -104,16 +112,16 @@ export const handleEvent = async (event) => {
     ];
 
     const requests = MOVIE_CONFIG.map(movie =>
-      loadMovie(movie.id, API_KEY)
-        .then(data => ({
-            ...data,
-            isFavorite: movie.favorite,
-            myRating: movie.myRating
-        }))
+      loadMedia({ id: movie.id, mediaType: movie.mediaType || 'movie' }, API_KEY)
+        .then(data => data ? ({
+          ...data,
+          isFavorite: movie.favorite,
+          myRating: movie.myRating
+        }) : null)
     );
 
     const results = await Promise.all(requests);
-    const validMovies = results.filter(movie => movie.title && !movie.status_message);
+    const validMovies = results.filter(movie => movie?.title && !movie?.status_message);
 
     return {
       statusCode: 200,
@@ -122,7 +130,6 @@ export const handleEvent = async (event) => {
     };
 
   } catch {
-
     return json(502, { error: 'Service temporarily unavailable.' });
   }
 };

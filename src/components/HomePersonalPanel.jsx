@@ -105,9 +105,12 @@ const HomePersonalPanel = () => {
     <section ref={sectionRef} data-home-personal-panel className="container mx-auto px-4 py-14 md:py-20">
       <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-blue-400">
-            {t('home.beyond.eyebrow')}
-          </p>
+          <div className="mb-3 flex items-center gap-3">
+            <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
+              05 / {t('home.beyond.eyebrow')}
+            </p>
+          </div>
           <h2 className="mb-3 text-3xl font-bold text-dark dark:text-white">
             {t('home.beyond.title')}
           </h2>

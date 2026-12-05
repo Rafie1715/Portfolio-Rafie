@@ -141,6 +141,23 @@ export default function Navbar() {
             <kbd className="rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-mono dark:bg-slate-700">Ctrl K</kbd>
           </button>
           {links.map(key => <NavLink key={key} to={to(key)} onClick={() => setOpen(false)} className={({ isActive }) => 'block rounded-lg px-4 py-3 font-semibold transition-colors ' + (isActive ? 'bg-primary/10 text-primary' : 'text-slate-700 dark:text-slate-300')}>{t('navbar.' + key)}</NavLink>)}
+          <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+            <p className="px-4 pb-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              {t('navbar.explore_more')}
+            </p>
+            <div className="grid grid-cols-2 gap-2 px-1">
+              {['workspace', 'afk'].map(key => (
+                <NavLink
+                  key={key}
+                  to={to(key)}
+                  onClick={() => setOpen(false)}
+                  className={({ isActive }) => 'rounded-lg border px-3 py-2.5 text-center text-sm font-semibold transition-colors ' + (isActive ? 'border-primary/30 bg-primary/10 text-primary' : 'border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-300')}
+                >
+                  {t('navbar.' + key)}
+                </NavLink>
+              ))}
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

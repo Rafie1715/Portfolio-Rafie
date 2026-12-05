@@ -180,7 +180,7 @@ const WorkspacePage = () => {
     {
       key: 'build',
       icon: <Code2 className="h-5 w-5" aria-hidden="true" />,
-      tools: 'VS Code + Android Studio + Firebase',
+      tools: 'VS Code + Visual Studio + Android Studio',
     },
     {
       key: 'validate',

@@ -274,16 +274,16 @@ const HomePage = () => {
         </section>
 
         <HomeAboutSnapshot onOpenPitch={() => setShowPitchModal(true)} />
-        <section className="container mx-auto max-w-6xl px-4 py-12 sm:px-6"><LivingTechStack mode="overview" /></section>
+        <section className="container mx-auto max-w-6xl px-4 py-12 sm:px-6"><LivingTechStack mode="overview" sectionNumber="03" /></section>
 
-        <section className="border-y border-slate-200/80 bg-slate-50/70 py-14 dark:border-slate-800 dark:bg-slate-900/35 sm:py-20">
+        <section className="border-y border-stone-200/80 bg-stone-100/60 py-14 dark:border-white/10 dark:bg-darkLight/40 sm:py-20">
           <div className="container mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
                 <div className="mb-3 flex items-center gap-3">
                   <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
-                    02 / {t('navbar.blog')}
+                    04 / {t('navbar.blog')}
                   </p>
                 </div>
                 <h2 className="text-3xl font-bold text-dark dark:text-white sm:text-4xl">{t('home.latest_blog')}</h2>
@@ -333,7 +333,7 @@ const HomePage = () => {
                 <div className="mb-3 flex items-center gap-3">
                   <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
                   <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-slate-400">
-                    {currentLang.startsWith('id') ? '03 / KOLABORASI & KONTAK' : '03 / NEXT STEP & COLLABORATION'}
+                    {currentLang.startsWith('id') ? '06 / KOLABORASI & KONTAK' : '06 / NEXT STEP & COLLABORATION'}
                   </p>
                 </div>
                 <h2 className="text-3xl font-bold tracking-tight text-stone-950 dark:text-white sm:text-4xl">

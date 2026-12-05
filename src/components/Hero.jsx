@@ -30,17 +30,11 @@ const Hero = () => {
   const [isDocumentVisible, setIsDocumentVisible] = useState(
     () => typeof document === 'undefined' || document.visibilityState === 'visible',
   );
-  const [canUse3D, setCanUse3D] = useState(false);
-  const [bgMode, setBgMode] = useState('wave');
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && supportsWebGL()) {
-      setCanUse3D(true);
-      setBgMode('wave');
-    } else {
-      setBgMode('contour');
-    }
-  }, []);
+  const [canUse3D] = useState(() => typeof window !== 'undefined' && supportsWebGL());
+  const [bgMode, setBgMode] = useState(() => {
+    if (typeof window === 'undefined' || !canUse3D) return 'contour';
+    return window.matchMedia('(min-width: 768px)').matches ? 'wave' : 'contour';
+  });
 
   useEffect(() => {
     const element = heroRef.current;

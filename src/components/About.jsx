@@ -14,7 +14,7 @@ const About = () => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="about" aria-labelledby="about-intro-title" className="py-10 md:py-14 bg-white dark:bg-dark relative overflow-hidden">
+    <section id="about" aria-labelledby="about-intro-title" className="scroll-mt-24 py-10 md:py-14 bg-light dark:bg-dark relative overflow-hidden">
       <div className="container mx-auto max-w-6xl px-4">
         <div className="grid gap-y-6 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-5">
           <motion.div

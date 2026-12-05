@@ -4,11 +4,13 @@ import { addDoc, collection, deleteDoc, doc, getDocs, updateDoc } from "firebase
 import {
   ArrowLeft,
   ExternalLink,
+  Film,
   LoaderCircle,
   Plus,
   RefreshCw,
   Save,
   Trash2,
+  Tv,
 } from "lucide-react";
 import {
   AdminField,
@@ -19,9 +21,11 @@ import {
 } from "../../components/admin/AdminFormPrimitives";
 import { useFirebaseInit } from "../../hooks/useFirebaseInit";
 import { useToast } from "../../hooks/useToast";
+import { normalizeMediaType } from "../../utils/movieApi";
 
 const defaultFormState = {
   movieId: "",
+  mediaType: "movie",
   note: "",
   order: "",
   isPublished: true,
@@ -41,6 +45,7 @@ const ManageMoviePicks = () => {
   const { showToast } = useToast();
 
   const [activeTab, setActiveTab] = useState("picks");
+  const [listFilter, setListFilter] = useState("all");
   const [picks, setPicks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -51,9 +56,10 @@ const ManageMoviePicks = () => {
   const isWatchlist = activeTab === "watchlist";
   const collectionName = isWatchlist ? "movieWatchlist" : "moviePicks";
   const tabLabel = isWatchlist ? "Want to Watch (Watchlist)" : "Sudah Ditonton (Rafie's Picks)";
-  const addTitle = isWatchlist ? "Tambah ke Watchlist" : "Tambah Film Pilihan";
-  const listTitle = isWatchlist ? "Daftar Watchlist Tersimpan" : "Daftar Film Pilihan Tersimpan";
-  const itemLabel = isWatchlist ? "item watchlist" : "film pilihan";
+  const addTitle = isWatchlist ? "Tambah ke Watchlist" : "Tambah Film / Series Pilihan";
+  const listTitle = isWatchlist ? "Daftar Watchlist Tersimpan" : "Daftar Film & Series Tersimpan";
+  const itemLabel = isWatchlist ? "item watchlist" : "tontonan pilihan";
+  const isFormSeries = form.mediaType === "tv";
 
   const fetchPicks = useCallback(
     async ({ silent = false } = {}) => {
@@ -75,6 +81,7 @@ const ManageMoviePicks = () => {
           .map((item) => ({
             ...item,
             movieId: Number(item.movieId || 0),
+            mediaType: normalizeMediaType(item.mediaType),
             note: item.note || "",
             order: Number.isFinite(Number(item.order)) ? Number(item.order) : "",
             isPublished: item.isPublished !== false,
@@ -85,7 +92,7 @@ const ManageMoviePicks = () => {
           showToast({
             type: "success",
             title: "Daftar diperbarui",
-            message: `Data ${isWatchlist ? "watchlist" : "film pilihan"} terbaru berhasil dimuat.`,
+            message: `Data ${isWatchlist ? "watchlist" : "film & series pilihan"} terbaru berhasil dimuat.`,
             duration: 2200,
           });
         }
@@ -94,7 +101,7 @@ const ManageMoviePicks = () => {
         showToast({
           type: "error",
           title: "Gagal memuat data",
-          message: `Tidak dapat mengambil data ${isWatchlist ? "watchlist" : "film pilihan"} dari Firestore.`,
+          message: `Tidak dapat mengambil data ${isWatchlist ? "watchlist" : "film & series"} dari Firestore.`,
         });
       } finally {
         setLoading(false);
@@ -112,8 +119,29 @@ const ManageMoviePicks = () => {
     [picks]
   );
 
+  const movieCount = useMemo(
+    () => picks.filter((item) => normalizeMediaType(item.mediaType) === "movie").length,
+    [picks]
+  );
+
+  const seriesCount = useMemo(
+    () => picks.filter((item) => normalizeMediaType(item.mediaType) === "tv").length,
+    [picks]
+  );
+
+  const visiblePicks = useMemo(
+    () =>
+      listFilter === "all"
+        ? picks
+        : picks.filter((item) => normalizeMediaType(item.mediaType) === listFilter),
+    [listFilter, picks]
+  );
+
   const resetForm = () => {
-    setForm(defaultFormState);
+    setForm((prev) => ({
+      ...defaultFormState,
+      mediaType: prev.mediaType,
+    }));
   };
 
   const handleCreate = async (event) => {
@@ -124,8 +152,10 @@ const ManageMoviePicks = () => {
     if (!Number.isFinite(movieId) || movieId <= 0) {
       showToast({
         type: "error",
-        title: "TMDB Movie ID tidak valid",
-        message: "Masukkan angka TMDB Movie ID yang valid (contoh: 299534).",
+        title: "TMDB ID tidak valid",
+        message: isFormSeries
+          ? "Masukkan angka TMDB TV / Series ID yang valid (contoh: 1396)."
+          : "Masukkan angka TMDB Movie ID yang valid (contoh: 299534).",
       });
       return;
     }
@@ -140,11 +170,14 @@ const ManageMoviePicks = () => {
       return;
     }
 
+    const mediaType = normalizeMediaType(form.mediaType);
+
     try {
       setSubmitting(true);
 
       const payload = {
         movieId,
+        mediaType,
         note: form.note.trim(),
         order: orderValue ?? picks.length + 1,
         isPublished: form.isPublished,
@@ -162,10 +195,14 @@ const ManageMoviePicks = () => {
       resetForm();
       showToast({
         type: "success",
-        title: isWatchlist ? "Watchlist ditambahkan" : "Film pilihan ditambahkan",
+        title: isWatchlist
+          ? "Watchlist ditambahkan"
+          : mediaType === "tv"
+            ? "Series ditambahkan"
+            : "Film ditambahkan",
         message: isWatchlist
-          ? "Film berhasil dimasukkan ke daftar Want to Watch."
-          : "Film berhasil dimasukkan ke daftar Rafie's Picks.",
+          ? `${mediaType === "tv" ? "Series" : "Film"} berhasil dimasukkan ke daftar Want to Watch.`
+          : `${mediaType === "tv" ? "Series" : "Film"} berhasil dimasukkan ke daftar Rafie's Picks.`,
       });
     } catch (error) {
       console.error(`Error adding ${itemLabel}:`, error);
@@ -184,12 +221,13 @@ const ManageMoviePicks = () => {
 
     const movieId = Number.parseInt(String(pick.movieId), 10);
     const orderValue = Number.parseInt(String(pick.order), 10);
+    const mediaType = normalizeMediaType(pick.mediaType);
 
     if (!Number.isFinite(movieId) || movieId <= 0) {
       showToast({
         type: "error",
-        title: "TMDB Movie ID tidak valid",
-        message: "Masukkan angka TMDB Movie ID yang valid.",
+        title: "TMDB ID tidak valid",
+        message: "Masukkan angka TMDB ID yang valid.",
       });
       return;
     }
@@ -207,6 +245,7 @@ const ManageMoviePicks = () => {
       setSavingId(pick.id);
       await updateDoc(doc(dbFirestore, collectionName, pick.id), {
         movieId,
+        mediaType,
         note: String(pick.note || "").trim(),
         order: orderValue,
         isPublished: pick.isPublished !== false,
@@ -217,7 +256,13 @@ const ManageMoviePicks = () => {
         [...prev]
           .map((item) =>
             item.id === pick.id
-              ? { ...item, movieId, note: String(pick.note || "").trim(), order: orderValue }
+              ? {
+                  ...item,
+                  movieId,
+                  mediaType,
+                  note: String(pick.note || "").trim(),
+                  order: orderValue,
+                }
               : item
           )
           .sort((a, b) => normalizeOrder(a?.order) - normalizeOrder(b?.order))
@@ -226,7 +271,7 @@ const ManageMoviePicks = () => {
       showToast({
         type: "success",
         title: "Perubahan disimpan",
-        message: `${isWatchlist ? "Item watchlist" : "Film pilihan"} berhasil diperbarui.`,
+        message: `${mediaType === "tv" ? "Series" : "Film"} berhasil diperbarui.`,
       });
     } catch (error) {
       console.error(`Error updating ${itemLabel}:`, error);
@@ -255,17 +300,17 @@ const ManageMoviePicks = () => {
       );
       showToast({
         type: "success",
-        title: nextState ? "Film ditampilkan" : "Film disembunyikan",
+        title: nextState ? "Tontonan ditampilkan" : "Tontonan disembunyikan",
         message: nextState
-          ? "Film kini tampil di halaman AFK."
-          : "Film disembunyikan dari halaman AFK.",
+          ? "Judul kini tampil di halaman AFK."
+          : "Judul disembunyikan dari halaman AFK.",
       });
     } catch (error) {
       console.error(`Error toggling ${itemLabel} publish state:`, error);
       showToast({
         type: "error",
         title: "Gagal mengubah status",
-        message: "Tidak dapat mengubah status tayang film.",
+        message: "Tidak dapat mengubah status tayang.",
       });
     } finally {
       setSavingId("");
@@ -282,8 +327,8 @@ const ManageMoviePicks = () => {
       setPicks((prev) => prev.filter((item) => item.id !== id));
       showToast({
         type: "success",
-        title: "Film dihapus",
-        message: `${isWatchlist ? "Item watchlist" : "Film pilihan"} berhasil dihapus.`,
+        title: "Berhasil dihapus",
+        message: `${isWatchlist ? "Item watchlist" : "Judul pilihan"} berhasil dihapus.`,
       });
     } catch (error) {
       console.error(`Error deleting ${itemLabel}:`, error);
@@ -315,13 +360,13 @@ const ManageMoviePicks = () => {
             </Link>
             <div>
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
-                Admin · Daftar Film AFK
+                Admin · Film & Series AFK
               </p>
               <h1 className="mt-1 text-2xl font-black text-stone-950 dark:text-white sm:text-3xl">
-                Kelola Daftar Film
+                Kelola Film & Series
               </h1>
               <p className="mt-1 text-sm text-stone-500 dark:text-slate-400">
-                Atur film yang tampil di halaman AFK menggunakan TMDB Movie ID, catatan pribadi, dan urutan tampil.
+                Atur film maupun serial TV yang tampil di halaman AFK menggunakan TMDB ID, catatan pribadi, dan urutan tampil.
               </p>
             </div>
           </div>
@@ -345,11 +390,14 @@ const ManageMoviePicks = () => {
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex rounded-xl border border-stone-200 bg-white p-1.5 shadow-sm dark:border-white/10 dark:bg-darkLight">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="inline-flex self-start rounded-xl border border-stone-200 bg-white p-1.5 shadow-sm dark:border-white/10 dark:bg-darkLight">
             <button
               type="button"
-              onClick={() => setActiveTab("picks")}
+              onClick={() => {
+                setActiveTab("picks");
+                setListFilter("all");
+              }}
               className={`min-h-10 rounded-lg px-4 py-2 text-sm font-semibold transition ${
                 !isWatchlist
                   ? "bg-stone-950 text-white dark:bg-white dark:text-stone-950"
@@ -360,7 +408,10 @@ const ManageMoviePicks = () => {
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("watchlist")}
+              onClick={() => {
+                setActiveTab("watchlist");
+                setListFilter("all");
+              }}
               className={`min-h-10 rounded-lg px-4 py-2 text-sm font-semibold transition ${
                 isWatchlist
                   ? "bg-stone-950 text-white dark:bg-white dark:text-stone-950"
@@ -371,10 +422,10 @@ const ManageMoviePicks = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:w-auto">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-2.5 dark:border-white/10 dark:bg-darkLight">
               <p className="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-slate-400">
-                Total Film
+                Total
               </p>
               <p className="mt-0.5 font-mono text-xl font-bold text-stone-950 dark:text-white">
                 {picks.length}
@@ -382,7 +433,23 @@ const ManageMoviePicks = () => {
             </div>
             <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-2.5 dark:border-white/10 dark:bg-darkLight">
               <p className="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-slate-400">
-                Ditampilkan
+                Film
+              </p>
+              <p className="mt-0.5 font-mono text-xl font-bold text-stone-950 dark:text-white">
+                {movieCount}
+              </p>
+            </div>
+            <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-2.5 dark:border-white/10 dark:bg-darkLight">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-slate-400">
+                Series
+              </p>
+              <p className="mt-0.5 font-mono text-xl font-bold text-primary">
+                {seriesCount}
+              </p>
+            </div>
+            <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-2.5 dark:border-white/10 dark:bg-darkLight">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-slate-400">
+                Tayang
               </p>
               <p className="mt-0.5 font-mono text-xl font-bold text-emerald-700 dark:text-emerald-400">
                 {publishedCount}
@@ -396,15 +463,57 @@ const ManageMoviePicks = () => {
             step="01"
             title={addTitle}
             badge={tabLabel}
-            description="Poster, judul, tahun rilis, dan rating akan diambil otomatis dari TMDB berdasarkan angka ID yang dimasukkan."
+            description="Pilih tipe Film atau Series terlebih dahulu. Poster, judul, rating, tahun tayang, dan jumlah season akan diambil otomatis dari TMDB."
           >
             <div className="space-y-5">
+              <AdminField
+                id="media-type-movie"
+                label="Tipe Tontonan"
+                required
+                helper="Penting: TMDB memisahkan ID Film (/movie/...) dan ID Series (/tv/...). Pastikan memilih tipe yang sesuai."
+              >
+                <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
+                  <button
+                    id="media-type-movie"
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, mediaType: "movie" }))}
+                    aria-pressed={!isFormSeries}
+                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
+                      !isFormSeries
+                        ? "border-stone-950 bg-stone-950 text-white dark:border-white dark:bg-white dark:text-stone-950"
+                        : "border-stone-300 bg-white text-stone-700 hover:border-stone-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                    }`}
+                  >
+                    <Film className="size-4" aria-hidden="true" />
+                    <span>Film (Movie)</span>
+                  </button>
+                  <button
+                    id="media-type-tv"
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, mediaType: "tv" }))}
+                    aria-pressed={isFormSeries}
+                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
+                      isFormSeries
+                        ? "border-stone-950 bg-stone-950 text-white dark:border-white dark:bg-white dark:text-stone-950"
+                        : "border-stone-300 bg-white text-stone-700 hover:border-stone-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                    }`}
+                  >
+                    <Tv className="size-4" aria-hidden="true" />
+                    <span>Series (TV)</span>
+                  </button>
+                </div>
+              </AdminField>
+
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <AdminField
                   id="movie-tmdb-id"
-                  label="TMDB Movie ID"
+                  label={isFormSeries ? "TMDB TV / Series ID" : "TMDB Movie ID"}
                   required
-                  helper="Buka themoviedb.org, pilih film, lalu salin angka di URL. Contoh: themoviedb.org/movie/299534-avengers-endgame -> isi 299534."
+                  helper={
+                    isFormSeries
+                      ? "Buka themoviedb.org, pilih serial TV, lalu salin angka di URL. Contoh: themoviedb.org/tv/1396-breaking-bad -> isi 1396."
+                      : "Buka themoviedb.org, pilih film, lalu salin angka di URL. Contoh: themoviedb.org/movie/299534-avengers-endgame -> isi 299534."
+                  }
                 >
                   <input
                     id="movie-tmdb-id"
@@ -412,7 +521,7 @@ const ManageMoviePicks = () => {
                     min="1"
                     value={form.movieId}
                     onChange={(event) => setForm((prev) => ({ ...prev, movieId: event.target.value }))}
-                    placeholder="Contoh: 299534"
+                    placeholder={isFormSeries ? "Contoh: 1396" : "Contoh: 299534"}
                     className={adminInputClass}
                     required
                   />
@@ -442,8 +551,8 @@ const ManageMoviePicks = () => {
                 optional
                 helper={
                   isWatchlist
-                    ? "Alasan singkat mengapa film ini masuk daftar tontonan kamu."
-                    : "Kesan atau alasan singkat mengapa film ini masuk rekomendasi kamu."
+                    ? `Alasan singkat mengapa ${isFormSeries ? "series" : "film"} ini masuk daftar tontonan kamu.`
+                    : `Kesan atau alasan singkat mengapa ${isFormSeries ? "series" : "film"} ini masuk rekomendasi kamu.`
                 }
               >
                 <textarea
@@ -453,8 +562,12 @@ const ManageMoviePicks = () => {
                   rows={2}
                   placeholder={
                     isWatchlist
-                      ? "Contoh: Penasaran dengan sinematografi dan alur sci-fi-nya."
-                      : "Contoh: Pacing rapi, visual memukau, dan ending yang sangat berkesan."
+                      ? isFormSeries
+                        ? "Contoh: Penasaran dengan plot twist dan pengembangan karakternya."
+                        : "Contoh: Penasaran dengan sinematografi dan alur sci-fi-nya."
+                      : isFormSeries
+                        ? "Contoh: Penulisan cerita sangat solid dari season 1 sampai tamat."
+                        : "Contoh: Pacing rapi, visual memukau, dan ending yang sangat berkesan."
                   }
                   className={adminTextareaClass}
                 />
@@ -467,7 +580,7 @@ const ManageMoviePicks = () => {
                   setForm((prev) => ({ ...prev, isPublished: event.target.checked }))
                 }
                 title="Langsung tampilkan di halaman AFK"
-                description="Hilangkan centang jika ingin menyimpan film ini sebagai arsip tersembunyi terlebih dahulu."
+                description="Hilangkan centang jika ingin menyimpan judul ini sebagai arsip tersembunyi terlebih dahulu."
               />
 
               <div className="flex justify-end">
@@ -484,7 +597,11 @@ const ManageMoviePicks = () => {
                   ) : (
                     <>
                       <Plus className="size-4" aria-hidden="true" />
-                      <span>{isWatchlist ? "Tambah ke Watchlist" : "Tambah Film Pilihan"}</span>
+                      <span>
+                        {isWatchlist
+                          ? `Tambah ${isFormSeries ? "Series" : "Film"} ke Watchlist`
+                          : `Tambah ${isFormSeries ? "Series" : "Film"} Pilihan`}
+                      </span>
                     </>
                   )}
                 </button>
@@ -496,22 +613,48 @@ const ManageMoviePicks = () => {
         <AdminSection
           step="02"
           title={listTitle}
-          description="Ubah TMDB ID, urutan tampil, atau catatan langsung di baris tabel, lalu klik Simpan pada baris tersebut."
+          description="Ubah tipe, TMDB ID, urutan tampil, atau catatan langsung di baris tabel, lalu klik Simpan pada baris tersebut."
         >
+          {picks.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              {[
+                { key: "all", label: `Semua (${picks.length})` },
+                { key: "movie", label: `Film (${movieCount})` },
+                { key: "tv", label: `Series (${seriesCount})` },
+              ].map((filter) => (
+                <button
+                  key={filter.key}
+                  type="button"
+                  onClick={() => setListFilter(filter.key)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    listFilter === filter.key
+                      ? "bg-stone-950 text-white dark:bg-white dark:text-stone-950"
+                      : "border border-stone-200 bg-stone-50 text-stone-600 hover:border-stone-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                  }`}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {loading ? (
             <div className="flex items-center justify-center gap-2 py-10 text-sm text-stone-500 dark:text-slate-400">
               <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-              <span>Memuat daftar film...</span>
+              <span>Memuat daftar tontonan...</span>
             </div>
-          ) : picks.length === 0 ? (
+          ) : visiblePicks.length === 0 ? (
             <p className="py-10 text-center text-sm text-stone-500 dark:text-slate-400">
-              Belum ada film di daftar ini. Tambahkan film pertama menggunakan formulir di bagian 01.
+              Belum ada judul di daftar ini. Tambahkan film atau series menggunakan formulir di bagian 01.
             </p>
           ) : (
             <div className="-mx-5 overflow-x-auto sm:-mx-6">
               <table className="admin-mobile-table min-w-full text-sm">
                 <thead className="border-y border-stone-200 bg-stone-50/80 dark:border-white/10 dark:bg-slate-900/50">
                   <tr>
+                    <th className="px-4 py-3 text-left font-mono text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
+                      Tipe
+                    </th>
                     <th className="px-4 py-3 text-left font-mono text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
                       TMDB ID
                     </th>
@@ -530,89 +673,103 @@ const ManageMoviePicks = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100 dark:divide-white/10">
-                  {picks.map((pick) => (
-                    <tr key={pick.id} className="transition hover:bg-stone-50/50 dark:hover:bg-white/[0.02]">
-                      <td data-label="TMDB ID" className="px-4 py-3.5 align-top">
-                        <div className="space-y-1.5">
+                  {visiblePicks.map((pick) => {
+                    const rowType = normalizeMediaType(pick.mediaType);
+                    return (
+                      <tr key={pick.id} className="transition hover:bg-stone-50/50 dark:hover:bg-white/[0.02]">
+                        <td data-label="Tipe" className="px-4 py-3.5 align-top">
+                          <select
+                            aria-label="Tipe tontonan"
+                            value={rowType}
+                            onChange={(event) => updateDraft(pick.id, "mediaType", event.target.value)}
+                            className={`${adminInputClass} w-28`}
+                          >
+                            <option value="movie">Film</option>
+                            <option value="tv">Series</option>
+                          </select>
+                        </td>
+                        <td data-label="TMDB ID" className="px-4 py-3.5 align-top">
+                          <div className="space-y-1.5">
+                            <input
+                              type="number"
+                              min="1"
+                              aria-label="TMDB ID"
+                              value={pick.movieId}
+                              onChange={(event) => updateDraft(pick.id, "movieId", event.target.value)}
+                              className={`${adminInputClass} w-28 font-mono`}
+                            />
+                            {Number(pick.movieId) > 0 && (
+                              <a
+                                href={`https://www.themoviedb.org/${rowType}/${pick.movieId}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                              >
+                                <span>Cek di TMDB</span>
+                                <ExternalLink className="size-3" aria-hidden="true" />
+                              </a>
+                            )}
+                          </div>
+                        </td>
+                        <td data-label="Urutan" className="px-4 py-3.5 align-top">
                           <input
                             type="number"
                             min="1"
-                            aria-label="TMDB Movie ID"
-                            value={pick.movieId}
-                            onChange={(event) => updateDraft(pick.id, "movieId", event.target.value)}
-                            className={`${adminInputClass} w-28 font-mono`}
+                            aria-label="Urutan tampil"
+                            value={pick.order}
+                            onChange={(event) => updateDraft(pick.id, "order", event.target.value)}
+                            className={`${adminInputClass} w-20 font-mono`}
                           />
-                          {Number(pick.movieId) > 0 && (
-                            <a
-                              href={`https://www.themoviedb.org/movie/${pick.movieId}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
-                            >
-                              <span>Cek di TMDB</span>
-                              <ExternalLink className="size-3" aria-hidden="true" />
-                            </a>
-                          )}
-                        </div>
-                      </td>
-                      <td data-label="Urutan" className="px-4 py-3.5 align-top">
-                        <input
-                          type="number"
-                          min="1"
-                          aria-label="Urutan tampil"
-                          value={pick.order}
-                          onChange={(event) => updateDraft(pick.id, "order", event.target.value)}
-                          className={`${adminInputClass} w-20 font-mono`}
-                        />
-                      </td>
-                      <td data-label="Catatan" className="min-w-[260px] px-4 py-3.5 align-top">
-                        <textarea
-                          value={pick.note || ""}
-                          rows={2}
-                          aria-label="Catatan film"
-                          placeholder="Tambahkan catatan singkat..."
-                          onChange={(event) => updateDraft(pick.id, "note", event.target.value)}
-                          className={adminTextareaClass}
-                        />
-                      </td>
-                      <td data-label="Status" className="px-4 py-3.5 align-top">
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePublish(pick)}
-                          disabled={savingId === pick.id}
-                          className={`inline-flex min-h-8 items-center rounded-full px-3 py-1 text-xs font-semibold transition ${
-                            pick.isPublished
-                              ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800/70"
-                              : "bg-stone-100 text-stone-600 ring-1 ring-stone-200 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
-                          }`}
-                        >
-                          {pick.isPublished ? "Tayang" : "Disembunyikan"}
-                        </button>
-                      </td>
-                      <td data-label="Aksi" className="px-4 py-3.5 align-top">
-                        <div className="flex justify-end gap-2">
+                        </td>
+                        <td data-label="Catatan" className="min-w-[240px] px-4 py-3.5 align-top">
+                          <textarea
+                            value={pick.note || ""}
+                            rows={2}
+                            aria-label="Catatan tontonan"
+                            placeholder="Tambahkan catatan singkat..."
+                            onChange={(event) => updateDraft(pick.id, "note", event.target.value)}
+                            className={adminTextareaClass}
+                          />
+                        </td>
+                        <td data-label="Status" className="px-4 py-3.5 align-top">
                           <button
                             type="button"
-                            onClick={() => handleSave(pick)}
+                            onClick={() => handleTogglePublish(pick)}
                             disabled={savingId === pick.id}
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-stone-950 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primary disabled:opacity-60 dark:bg-white dark:text-stone-950 dark:hover:bg-primary dark:hover:text-white"
+                            className={`inline-flex min-h-8 items-center rounded-full px-3 py-1 text-xs font-semibold transition ${
+                              pick.isPublished
+                                ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-800/70"
+                                : "bg-stone-100 text-stone-600 ring-1 ring-stone-200 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
+                            }`}
                           >
-                            <Save className="size-3.5" aria-hidden="true" />
-                            <span>{savingId === pick.id ? "Menyimpan..." : "Simpan"}</span>
+                            {pick.isPublished ? "Tayang" : "Disembunyikan"}
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(pick.id)}
-                            disabled={deletingId === pick.id}
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white disabled:opacity-60 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-600 dark:hover:text-white"
-                          >
-                            <Trash2 className="size-3.5" aria-hidden="true" />
-                            <span>{deletingId === pick.id ? "Menghapus..." : "Hapus"}</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td data-label="Aksi" className="px-4 py-3.5 align-top">
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSave(pick)}
+                              disabled={savingId === pick.id}
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-stone-950 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primary disabled:opacity-60 dark:bg-white dark:text-stone-950 dark:hover:bg-primary dark:hover:text-white"
+                            >
+                              <Save className="size-3.5" aria-hidden="true" />
+                              <span>{savingId === pick.id ? "Menyimpan..." : "Simpan"}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(pick.id)}
+                              disabled={deletingId === pick.id}
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white disabled:opacity-60 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-600 dark:hover:text-white"
+                            >
+                              <Trash2 className="size-3.5" aria-hidden="true" />
+                              <span>{deletingId === pick.id ? "Menghapus..." : "Hapus"}</span>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

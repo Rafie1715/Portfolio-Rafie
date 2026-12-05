@@ -83,6 +83,26 @@ export const setupItems = [
     linkType: 'website',
   },
   {
+    id: 'visual-studio',
+    title: 'Visual Studio',
+    group: 'development',
+    icon: 'code',
+    category: {
+      en: 'Enterprise .NET IDE',
+      id: 'IDE Enterprise .NET',
+    },
+    desc: {
+      en: 'Currently used during the AdIns IT Trainee program to build, debug, and test C# and .NET enterprise services.',
+      id: 'Saat ini digunakan selama program IT Trainee di AdIns untuk membangun, melakukan debugging, dan menguji layanan enterprise C# serta .NET.',
+    },
+    usage: {
+      en: 'Supports backend service workflows alongside Angular & TypeScript front-end development.',
+      id: 'Mendukung alur layanan backend berdampingan dengan pengembangan front-end Angular & TypeScript.',
+    },
+    link: 'https://visualstudio.microsoft.com/',
+    linkType: 'website',
+  },
+  {
     id: 'android-studio',
     title: 'Android Studio',
     group: 'development',
@@ -140,6 +160,26 @@ export const setupItems = [
       id: 'Membantu mengurangi revisi UI dengan memperjelas hierarki dan state interaksi sebelum coding.',
     },
     link: 'https://www.figma.com/',
+    linkType: 'website',
+  },
+  {
+    id: 'camunda',
+    title: 'Camunda Modeler',
+    group: 'design-productivity',
+    icon: 'git-branch',
+    category: {
+      en: 'BPMN workflow modeling',
+      id: 'Pemodelan workflow BPMN',
+    },
+    desc: {
+      en: 'Used to design and study BPMN process flows and enterprise workflow orchestration during training at AdIns.',
+      id: 'Digunakan untuk merancang dan mempelajari alur proses BPMN serta orkestrasi workflow enterprise selama pelatihan di AdIns.',
+    },
+    usage: {
+      en: 'Translates business rules and multi-step approval logic into clear visual process diagrams.',
+      id: 'Menerjemahkan aturan bisnis dan alur persetujuan bertahap menjadi diagram proses visual yang jelas.',
+    },
+    link: 'https://camunda.com/download/modeler/',
     linkType: 'website',
   },
   {

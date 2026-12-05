@@ -90,3 +90,30 @@ test('both Spotify endpoints support legacy credentials and empty listening hist
   assert.equal(top.statusCode, 200);
   assert.deepEqual(JSON.parse(top.body), { items: [] });
 });
+
+test('movies endpoint loads and normalizes mixed TMDB movies and TV series', async t => {
+  legacyEnvironment(t);
+  globalThis.fetch = async (url) => {
+    const parsed = new URL(url);
+    assert.equal(parsed.searchParams.get('api_key'), 'legacy-TMDB_API_KEY');
+    if (parsed.pathname === '/3/movie/550') {
+      return Response.json({ id: 550, title: 'Fight Club', release_date: '1999-10-15', vote_average: 8.4 });
+    }
+    if (parsed.pathname === '/3/tv/1396') {
+      return Response.json({ id: 1396, name: 'Breaking Bad', first_air_date: '2008-01-20', vote_average: 8.9, number_of_seasons: 5 });
+    }
+    return Response.json({}, { status: 404 });
+  };
+
+  const response = await movies({ httpMethod: 'GET', queryStringParameters: { ids: '550,tv:1396,movie:550' } });
+  assert.equal(response.statusCode, 200);
+  const body = JSON.parse(response.body);
+  assert.equal(body.length, 2);
+  assert.deepEqual(
+    body.map((item) => ({ id: item.id, media_type: item.media_type, title: item.title, release_date: item.release_date })),
+    [
+      { id: 550, media_type: 'movie', title: 'Fight Club', release_date: '1999-10-15' },
+      { id: 1396, media_type: 'tv', title: 'Breaking Bad', release_date: '2008-01-20' },
+    ]
+  );
+});

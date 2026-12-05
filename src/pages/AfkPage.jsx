@@ -1,4 +1,4 @@
-import { fetchMovieDetails } from '../utils/movieApi';
+import { fetchMovieDetails, getMediaKey, normalizeMediaType } from '../utils/movieApi';
 import { recordEngagement } from '../utils/engagementApi';
 import Icon from '../components/Icon';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
@@ -46,13 +46,14 @@ const useNearViewport = (rootMargin = '480px 0px') => {
 const AfkPage = () => {
     const DISCORD_ID = "717196208996876379";
     const { t } = useTranslation();
-    const { dbFirestore } = useFirebaseInit('dbFirestore');
+    const { dbFirestore, loading: loadingFirebase } = useFirebaseInit('dbFirestore');
 
     const [movies, setMovies] = useState([]);
     const [watchlist, setWatchlist] = useState([]);
     const [loadingMovies, setLoadingMovies] = useState(true);
     const [moviesError, setMoviesError] = useState(false);
     const [loadingWatchlist, setLoadingWatchlist] = useState(true);
+    const [watchlistError, setWatchlistError] = useState(false);
     const [discordData, setDiscordData] = useState(null);
     const [reactionPhase, setReactionPhase] = useState('idle');
     const [reactionMessage, setReactionMessage] = useState('');
@@ -69,6 +70,7 @@ const AfkPage = () => {
     });
     const [reactionSaved, setReactionSaved] = useState(false);
     const [showMovieArchive, setShowMovieArchive] = useState(false);
+    const [mediaFilter, setMediaFilter] = useState('all');
     const reactionStartRef = useRef(null);
     const reactionTimerRef = useRef(null);
     const reactionAudioRef = useRef(null);
@@ -158,6 +160,7 @@ const AfkPage = () => {
                     .filter((item) => item.isPublished !== false)
                     .map((item) => ({
                         movieId: Number.parseInt(String(item.movieId), 10),
+                        mediaType: normalizeMediaType(item.mediaType),
                         order: Number.isFinite(Number(item.order)) ? Number(item.order) : Number.MAX_SAFE_INTEGER,
                     }))
                     .filter((item) => Number.isFinite(item.movieId) && item.movieId > 0)
@@ -168,7 +171,7 @@ const AfkPage = () => {
                     return;
                 }
 
-                const detailData = await fetchMovieDetails(picks.map(item => item.movieId));
+                const detailData = await fetchMovieDetails(picks);
                 const adminMovies = Array.isArray(detailData) ? detailData : [];
 
                 if (adminMovies.length === 0) {
@@ -176,10 +179,10 @@ const AfkPage = () => {
                     return;
                 }
 
-                const adminIds = new Set(adminMovies.map((movie) => movie?.id).filter(Boolean));
+                const adminKeys = new Set(adminMovies.map((movie) => getMediaKey(movie)));
                 const mergedMovies = [
                     ...adminMovies,
-                    ...legacyMovies.filter((movie) => !adminIds.has(movie?.id)),
+                    ...legacyMovies.filter((movie) => !adminKeys.has(getMediaKey(movie))),
                 ];
 
                 setMovies(mergedMovies);
@@ -196,7 +199,7 @@ const AfkPage = () => {
     }, [dbFirestore, shouldLoadCinema]);
 
     useEffect(() => {
-        if (!shouldLoadWatchlist) return undefined;
+        if (!shouldLoadWatchlist || loadingFirebase) return undefined;
 
         const fetchWatchlist = async () => {
             if (!dbFirestore) {
@@ -206,13 +209,15 @@ const AfkPage = () => {
 
             try {
                 setLoadingWatchlist(true);
+                setWatchlistError(false);
                 const snapshot = await getDocs(query(collection(dbFirestore, 'movieWatchlist'), where('isPublished', '==', true)));
                 const items = snapshot.docs
                     .map((entry) => ({ id: entry.id, ...entry.data() }))
                     .filter((item) => item.isPublished !== false)
                     .map((item) => ({
-                        id: item.id,
+                        watchId: item.id,
                         movieId: Number.parseInt(String(item.movieId), 10),
+                        mediaType: normalizeMediaType(item.mediaType),
                         note: item.note || '',
                         order: Number.isFinite(Number(item.order)) ? Number(item.order) : Number.MAX_SAFE_INTEGER,
                     }))
@@ -224,21 +229,24 @@ const AfkPage = () => {
                     return;
                 }
 
-                const detailData = await fetchMovieDetails(items.map(item => item.movieId));
+                const detailData = await fetchMovieDetails(
+                    items.map((item) => ({ movieId: item.movieId, mediaType: item.mediaType }))
+                );
 
                 const movieMap = new Map(
                     (Array.isArray(detailData) ? detailData : [])
                         .filter((movie) => movie?.id)
-                        .map((movie) => [movie.id, movie])
+                        .map((movie) => [getMediaKey(movie), movie])
                 );
 
                 const enrichedWatchlist = items
                     .map((item) => {
-                        const movie = movieMap.get(item.movieId);
+                        const movie = movieMap.get(getMediaKey({ movieId: item.movieId, mediaType: item.mediaType }));
                         if (!movie) return null;
                         return {
                             ...movie,
-                            watchId: item.id,
+                            media_type: normalizeMediaType(movie.media_type ?? item.mediaType),
+                            watchId: item.watchId,
                             note: item.note,
                             watchOrder: item.order,
                         };
@@ -248,6 +256,7 @@ const AfkPage = () => {
                 setWatchlist(enrichedWatchlist);
             } catch (error) {
                 console.error('Error fetching watchlist:', error);
+                setWatchlistError(true);
                 setWatchlist([]);
             } finally {
                 setLoadingWatchlist(false);
@@ -256,7 +265,7 @@ const AfkPage = () => {
 
         fetchWatchlist();
         return undefined;
-    }, [dbFirestore, shouldLoadWatchlist]);
+    }, [dbFirestore, loadingFirebase, shouldLoadWatchlist]);
 
     useEffect(() => {
         if (!DISCORD_ID) return;
@@ -318,15 +327,33 @@ const AfkPage = () => {
     const groupMoviesByYear = (movieList) => {
         const grouped = {};
         movieList.forEach(movie => {
-            if (!movie.release_date) return;
-            const year = movie.release_date.split('-')[0];
+            const dateStr = movie.release_date || movie.first_air_date;
+            if (!dateStr) return;
+            const year = dateStr.split('-')[0];
             if (!grouped[year]) grouped[year] = [];
             grouped[year].push(movie);
         });
         return Object.entries(grouped).sort((a, b) => b[0] - a[0]);
     };
-    const moviesByYear = groupMoviesByYear(movies);
+
+    const movieCount = movies.filter((entry) => normalizeMediaType(entry?.media_type) === 'movie').length;
+    const seriesCount = movies.filter((entry) => normalizeMediaType(entry?.media_type) === 'tv').length;
+    const filteredMovies = mediaFilter === 'all'
+        ? movies
+        : movies.filter((entry) => normalizeMediaType(entry?.media_type) === mediaFilter);
+    const moviesByYear = groupMoviesByYear(filteredMovies);
     const visibleMovieGroups = showMovieArchive ? moviesByYear : moviesByYear.slice(0, 2);
+
+    const getTmdbUrl = (item) => {
+        const type = normalizeMediaType(item?.media_type);
+        return `https://www.themoviedb.org/${type}/${item.id}`;
+    };
+
+    const getYearUnitLabel = () => {
+        if (mediaFilter === 'tv') return t('afk.series_unit');
+        if (mediaFilter === 'movie') return t('afk.films');
+        return seriesCount > 0 ? t('afk.titles_unit') : t('afk.films');
+    };
 
     useEffect(() => {
         return () => {
@@ -343,7 +370,8 @@ const AfkPage = () => {
     useEffect(() => {
         try {
             localStorage.setItem('afk-reaction-leaderboard', JSON.stringify(reactionHistory.slice(0, 5)));
-        } catch {
+        } catch (error) {
+            console.error('Unable to persist reaction leaderboard:', error);
         }
     }, [reactionHistory]);
 
@@ -420,7 +448,6 @@ const AfkPage = () => {
 
             const entry = {
                 score: elapsed,
-
                 source: 'afk-reaction-time',
                 initials: getReactionInitials(),
             };
@@ -491,7 +518,7 @@ const AfkPage = () => {
 
     return (
         <PageTransition>
-            <main className="bg-gray-50 dark:bg-dark min-h-screen pt-24 pb-20 transition-colors duration-300 relative overflow-hidden">
+            <main className="bg-light dark:bg-dark min-h-screen pt-24 pb-20 transition-colors duration-300 relative overflow-hidden">
                 <SEO title="AFK | Rafie Rojagat" description={t('afk.seo_desc')} url="https://rafierb.me/afk" />
 
                 <div className="absolute inset-x-0 top-0 h-[500px] overflow-hidden pointer-events-none z-0" aria-hidden="true">
@@ -578,14 +605,63 @@ const AfkPage = () => {
                         </motion.section>
 
                         <motion.section ref={cinemaSectionRef} variants={itemVariants} className="border-t border-slate-200 dark:border-slate-700 pt-8">
-                            <div className="flex items-start gap-4 mb-8">
-                                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400" aria-hidden="true">
-                                    <Icon className="fas fa-film text-lg" />
-                                </span>
-                                <div>
-                                    <h2 className="text-2xl font-bold text-dark dark:text-white">{t('afk.cinema_log')}</h2>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-2xl">{t('afk.cinema_note')}</p>
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
+                                <div className="flex items-start gap-4">
+                                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400" aria-hidden="true">
+                                        <Icon className="fas fa-film text-lg" />
+                                    </span>
+                                    <div>
+                                        <h2 className="text-2xl font-bold text-dark dark:text-white">{t('afk.cinema_log')}</h2>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-2xl">{t('afk.cinema_note')}</p>
+                                    </div>
                                 </div>
+
+                                {!loadingMovies && movies.length > 0 && (
+                                    <div
+                                        role="tablist"
+                                        aria-label={t('afk.cinema_log')}
+                                        className="inline-flex self-start sm:self-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-1"
+                                    >
+                                        {[
+                                            { key: 'all', label: t('afk.media_filters.all'), count: movies.length },
+                                            { key: 'movie', label: t('afk.media_filters.movie'), count: movieCount },
+                                            { key: 'tv', label: t('afk.media_filters.tv'), count: seriesCount },
+                                        ].map((option) => {
+                                            const active = mediaFilter === option.key;
+                                            return (
+                                                <button
+                                                    key={option.key}
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={active}
+                                                    onClick={() => {
+                                                        setMediaFilter(option.key);
+                                                        setShowMovieArchive(false);
+                                                    }}
+                                                    className={`relative rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                                                        active
+                                                            ? 'text-white dark:text-slate-950'
+                                                            : 'text-gray-600 hover:text-dark dark:text-gray-300 dark:hover:text-white'
+                                                    }`}
+                                                >
+                                                    {active && (
+                                                        <motion.span
+                                                            layoutId="afk-cinema-filter"
+                                                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                                            className="absolute inset-0 rounded-lg bg-slate-900 dark:bg-white"
+                                                        />
+                                                    )}
+                                                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                                                        <span>{option.label}</span>
+                                                        <span className={`font-mono text-[11px] ${active ? 'opacity-80' : 'opacity-60'}`}>
+                                                            {option.count}
+                                                        </span>
+                                                    </span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
                             </div>
 
                             {loadingMovies ? (
@@ -594,7 +670,11 @@ const AfkPage = () => {
                                 </div>
                             ) : moviesByYear.length === 0 ? (
                                 <div className="text-sm text-gray-500 dark:text-gray-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl px-5 py-8 text-center">
-                                    {t(moviesError ? 'afk.movies_unavailable' : 'afk.no_movies')}
+                                    {moviesError
+                                        ? t('afk.movies_unavailable')
+                                        : mediaFilter === 'tv'
+                                            ? t('afk.no_series')
+                                            : t('afk.no_movies')}
                                 </div>
                             ) : (
                                 <>
@@ -607,11 +687,11 @@ const AfkPage = () => {
                                                 <div key={year}>
                                                     <div className="flex items-baseline gap-3 mb-4">
                                                         <h3 className="text-3xl font-black text-dark dark:text-white">{year}</h3>
-                                                        <span className="text-xs text-gray-500 dark:text-gray-400">{yearMovies.length} {t('afk.films')}</span>
+                                                        <span className="text-xs text-gray-500 dark:text-gray-400">{yearMovies.length} {getYearUnitLabel()}</span>
                                                     </div>
                                                     <div className={`grid gap-4 ${favorite ? 'lg:grid-cols-[1.35fr_1fr]' : ''}`}>
                                                         {favorite && (
-                                                            <a href={`https://www.themoviedb.org/movie/${favorite.id}`} target="_blank" rel="noreferrer" className="relative aspect-video overflow-hidden rounded-xl group bg-slate-200 dark:bg-slate-800">
+                                                            <a href={getTmdbUrl(favorite)} target="_blank" rel="noreferrer" className="relative aspect-video overflow-hidden rounded-xl group bg-slate-200 dark:bg-slate-800">
                                                                 {(favorite.backdrop_path || favorite.poster_path) && (
                                                                     <img
                                                                         src={`https://image.tmdb.org/t/p/w780${favorite.backdrop_path || favorite.poster_path}`}
@@ -619,6 +699,12 @@ const AfkPage = () => {
                                                                         loading="lazy"
                                                                         alt={favorite.title}
                                                                     />
+                                                                )}
+                                                                {normalizeMediaType(favorite.media_type) === 'tv' && (
+                                                                    <span className="absolute left-3 top-3 rounded-md bg-slate-950/80 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                                                                        {t('afk.series_badge')}
+                                                                        {favorite.number_of_seasons ? ` · ${t('afk.seasons_short', { count: favorite.number_of_seasons })}` : ''}
+                                                                    </span>
                                                                 )}
                                                                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
                                                                 <div className="absolute inset-x-0 bottom-0 p-4">
@@ -633,23 +719,35 @@ const AfkPage = () => {
 
                                                         {otherMovies.length > 0 && (
                                                             <div className={`grid grid-cols-2 min-[400px]:grid-cols-3 gap-3 ${favorite ? '' : 'sm:grid-cols-4 lg:grid-cols-6'}`}>
-                                                                {otherMovies.map((movie) => (
-                                                                    <a key={movie.id} href={`https://www.themoviedb.org/movie/${movie.id}`} target="_blank" rel="noreferrer" className="relative aspect-[2/3] overflow-hidden rounded-lg group bg-slate-200 dark:bg-slate-800">
-                                                                        {movie.poster_path && (
-                                                                            <img
-                                                                                src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
-                                                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                                                                loading="lazy"
-                                                                                alt={movie.title}
-                                                                            />
-                                                                        )}
-                                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" />
-                                                                        <div className="absolute inset-x-0 bottom-0 p-2 text-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                                                                            <p className="text-[11px] leading-tight font-bold text-white line-clamp-2">{movie.title}</p>
-                                                                            <p className="text-[10px] text-amber-300 mt-1"><Icon className="fas fa-star mr-1" aria-hidden="true" />{getMovieRating(movie)}</p>
-                                                                        </div>
-                                                                    </a>
-                                                                ))}
+                                                                {otherMovies.map((movie) => {
+                                                                    const isSeries = normalizeMediaType(movie.media_type) === 'tv';
+                                                                    return (
+                                                                        <a key={getMediaKey(movie)} href={getTmdbUrl(movie)} target="_blank" rel="noreferrer" className="relative aspect-[2/3] overflow-hidden rounded-lg group bg-slate-200 dark:bg-slate-800">
+                                                                            {movie.poster_path && (
+                                                                                <img
+                                                                                    src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
+                                                                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                                                    loading="lazy"
+                                                                                    alt={movie.title}
+                                                                                />
+                                                                            )}
+                                                                            {isSeries && (
+                                                                                <span className="absolute left-2 top-2 rounded bg-slate-950/80 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                                                                                    {t('afk.series_badge')}
+                                                                                </span>
+                                                                            )}
+                                                                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" />
+                                                                            <div className="absolute inset-x-0 bottom-0 p-2 text-center opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+                                                                                <p className="text-[11px] leading-tight font-bold text-white line-clamp-2">{movie.title}</p>
+                                                                                <p className="text-[10px] text-amber-300 mt-1">
+                                                                                    <Icon className="fas fa-star mr-1" aria-hidden="true" />
+                                                                                    {getMovieRating(movie)}
+                                                                                    {isSeries && movie.number_of_seasons ? ` · ${t('afk.seasons_short', { count: movie.number_of_seasons })}` : ''}
+                                                                                </p>
+                                                                            </div>
+                                                                        </a>
+                                                                    );
+                                                                })}
                                                             </div>
                                                         )}
                                                     </div>
@@ -677,7 +775,7 @@ const AfkPage = () => {
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                                 <div className="relative h-12 w-12 flex-none self-start">
                                     <img src={statusInfo.avatar} alt="Discord avatar" className="h-12 w-12 rounded-full object-cover bg-slate-200 dark:bg-slate-800" />
-                                    <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-gray-50 dark:border-dark ${statusInfo.color}`} />
+                                    <span className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-light dark:border-dark ${statusInfo.color}`} />
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="text-xs uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400 font-bold">{t('afk.status_check')}</p>
@@ -795,26 +893,38 @@ const AfkPage = () => {
                                 </div>
                             ) : watchlist.length === 0 ? (
                                 <div className="text-sm text-gray-500 dark:text-gray-400 rounded-xl border border-dashed border-gray-300 dark:border-slate-700 px-5 py-8 text-center">
-                                    {t('afk.no_watchlist')}
+                                    {t(watchlistError ? 'afk.movies_unavailable' : 'afk.no_watchlist')}
                                 </div>
                             ) : (
                                 <div className="grid gap-4 md:grid-cols-2">
-                                    {watchlist.map((movie, index) => (
-                                        <a key={movie.watchId || movie.id} href={`https://www.themoviedb.org/movie/${movie.id}`} target="_blank" rel="noreferrer" className="group flex gap-4 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-3 hover:border-primary/50 transition-colors">
-                                            {movie.poster_path && (
-                                                <img src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`} className="w-20 h-28 rounded-lg object-cover" loading="lazy" alt={movie.title} />
-                                            )}
-                                            <div className="min-w-0 py-1">
-                                                <p className="text-xs uppercase tracking-wider text-primary font-bold mb-1">#{index + 1}</p>
-                                                <h4 className="text-base md:text-lg font-extrabold text-dark dark:text-white line-clamp-1 group-hover:text-primary transition-colors">{movie.title}</h4>
-                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                                    <Icon className="fas fa-star text-amber-500 mr-1" aria-hidden="true" />{getMovieRating(movie)}
-                                                    {movie.release_date ? ` · ${movie.release_date.split('-')[0]}` : ''}
-                                                </p>
-                                                {movie.note && <p className="text-sm text-gray-600 dark:text-gray-300 mt-2 line-clamp-2">{movie.note}</p>}
-                                            </div>
-                                        </a>
-                                    ))}
+                                    {watchlist.map((movie, index) => {
+                                        const isSeries = normalizeMediaType(movie.media_type) === 'tv';
+                                        const releaseYear = (movie.release_date || movie.first_air_date || '').split('-')[0];
+                                        return (
+                                            <a key={movie.watchId || getMediaKey(movie)} href={getTmdbUrl(movie)} target="_blank" rel="noreferrer" className="group flex gap-4 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 p-3 hover:border-primary/50 transition-colors">
+                                                {movie.poster_path && (
+                                                    <img src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`} className="w-20 h-28 rounded-lg object-cover" loading="lazy" alt={movie.title} />
+                                                )}
+                                                <div className="min-w-0 py-1">
+                                                    <div className="flex items-center gap-2 mb-1">
+                                                        <p className="text-xs uppercase tracking-wider text-primary font-bold">#{index + 1}</p>
+                                                        {isSeries && (
+                                                            <span className="rounded bg-slate-900/90 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white dark:bg-white dark:text-slate-950">
+                                                                {t('afk.series_badge')}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <h4 className="text-base md:text-lg font-extrabold text-dark dark:text-white line-clamp-1 group-hover:text-primary transition-colors">{movie.title}</h4>
+                                                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                                        <Icon className="fas fa-star text-amber-500 mr-1" aria-hidden="true" />{getMovieRating(movie)}
+                                                        {releaseYear ? ` · ${releaseYear}` : ''}
+                                                        {isSeries && movie.number_of_seasons ? ` · ${t('afk.seasons', { count: movie.number_of_seasons })}` : ''}
+                                                    </p>
+                                                    {movie.note && <p className="text-sm text-gray-600 dark:text-gray-300 mt-2 line-clamp-2">{movie.note}</p>}
+                                                </div>
+                                            </a>
+                                        );
+                                    })}
                                 </div>
                             )}
                         </motion.section>

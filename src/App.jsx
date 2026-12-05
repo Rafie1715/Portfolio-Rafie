@@ -6,7 +6,6 @@ import ErrorBoundary from './components/ErrorBoundary';
 
 import Navbar from './components/Navbar';
 import Loading from './components/Loading';
-import ScrollProgress from './components/ScrollProgress';
 import Spotlight from './components/Spotlight';
 import CommandPalette from './components/CommandPalette';
 import { HelmetProvider } from 'react-helmet-async';
@@ -92,7 +91,6 @@ function App() {
       <MotionConfig reducedMotion="user">
       <ToastProvider>
         <a href="#main-content" className="fixed left-4 top-3 z-[100] -translate-y-24 rounded-lg bg-primary px-5 py-3 font-bold text-white focus:translate-y-0">{t('common.skip')}</a>
-        <ScrollProgress />
         <div className="bg-noise"></div>
         <Spotlight />
         <CommandPalette />
@@ -113,7 +111,6 @@ function App() {
             <Route path="/blog" element={<BlogPage />} />
             <Route path="/blog/:slug" element={<BlogDetail />} />
             <Route path="/afk" element={<AfkPage />} />
-            <Route path="*" element={<NotFound />} />
             <Route path="/login" element={<Login />} />
 
             <Route
@@ -196,6 +193,7 @@ function App() {
                 </RequireAuth>
               }
             />
+            <Route path="*" element={<NotFound />} />
             </Routes>
           </AnimatePresence>
         </Suspense>

@@ -11,7 +11,7 @@ const HomeAboutSnapshot = ({ onOpenPitch }) => {
 
   return (
     <section
-      className="border-y border-slate-200 bg-slate-50/80 py-14 dark:border-slate-800 dark:bg-slate-900/45 md:py-20"
+      className="border-y border-stone-200/80 bg-stone-100/60 py-14 dark:border-white/10 dark:bg-darkLight/40 md:py-20"
       aria-labelledby="home-about-title"
     >
       <div className="container mx-auto grid min-w-0 max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 text-center sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12 lg:text-left">
@@ -23,9 +23,12 @@ const HomeAboutSnapshot = ({ onOpenPitch }) => {
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.5, delay: shouldReduceMotion ? 0 : 0.08, ease: 'easeOut' }}
         >
-          <p className="text-xs font-bold uppercase text-primary">
-            {t('home.about_snapshot.eyebrow')}
-          </p>
+          <div className="flex items-center justify-center gap-3 lg:justify-start">
+            <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
+              02 / {t('home.about_snapshot.eyebrow')}
+            </p>
+          </div>
           <h2
             id="home-about-title"
             className="mx-auto mt-3 max-w-3xl text-3xl font-black leading-tight text-slate-950 dark:text-white md:text-4xl"

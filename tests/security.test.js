@@ -6,7 +6,7 @@ import { uploadImage } from '../src/utils/uploadImage.js';
 import { createEngagementHandler } from '../netlify/functions/engagement.js';
 import { webHandler } from '../netlify/functions/_shared/webHandler.js';
 import { handleEvent as movies } from '../netlify/functions/movies.js';
-import { parseMovieIds } from '../netlify/functions/_shared/upstream.js';
+import { parseMediaItems, parseMovieIds } from '../netlify/functions/_shared/upstream.js';
 import { safeUrl } from '../src/utils/safeUrl.js';
 import { mergeProjectCatalog } from '../src/utils/projectCatalog.js';
 import { mergeCertificationCatalog } from '../src/utils/certificationCatalog.js';
@@ -85,7 +85,8 @@ test('public writes cannot choose collection, path, arbitrary counter delta or t
 });
 test('movie API rejects amplification and invalid IDs before making upstream calls', async () => {
   assert.deepEqual(parseMovieIds('42,42,7'), [42,7]);
-  for (const ids of ['1e10', '1/secret', '0', '-1', '1.2', Array(61).fill('1').join(',')]) assert.equal((await movies({ httpMethod: 'GET', queryStringParameters: { ids } })).statusCode, 400);
+  assert.deepEqual(parseMediaItems('42,movie:42,tv:42,tv:1396').map(item => item.key), ['movie:42', 'tv:42', 'tv:1396']);
+  for (const ids of ['1e10', '1/secret', '0', '-1', '1.2', 'anime:1', 'tv:0', Array(61).fill('1').join(',')]) assert.equal((await movies({ httpMethod: 'GET', queryStringParameters: { ids } })).statusCode, 400);
   assert.equal((await movies({ httpMethod: 'POST' })).statusCode, 405);
 });
 test('CMS content rejects executable and ambiguous URLs while preserving normal links', () => {
@@ -108,6 +109,23 @@ test('large curated movie lists are split into bounded requests without losing o
   const ids = Array.from({ length: 65 }, (_, i) => i + 1);
   assert.deepEqual((await fetchMovieDetails(ids)).map(item => item.id), ids);
   assert.deepEqual(sizes, [60, 5]);
+
+  const seenTokens = [];
+  globalThis.fetch = async url => {
+    const tokens = new URL(url, 'https://portfolio.test').searchParams.get('ids').split(',');
+    seenTokens.push(...tokens);
+    return new Response(JSON.stringify(tokens.map(token => {
+      const [prefix, id] = token.includes(':') ? token.split(':') : ['movie', token];
+      return { id: Number(id), media_type: prefix, title: `${prefix} ${id}` };
+    })));
+  };
+  const mixed = await fetchMovieDetails([
+    { id: 'firestore-doc-movie', movieId: 550, mediaType: 'movie' },
+    { id: 'firestore-doc-tv-same-num', movieId: 550, mediaType: 'tv' },
+    { id: 'firestore-doc-tv', movieId: 1396, mediaType: 'tv' },
+  ]);
+  assert.deepEqual(seenTokens, ['550', 'tv:550', 'tv:1396']);
+  assert.deepEqual(mixed.map(item => `${item.media_type}:${item.id}`), ['movie:550', 'tv:550', 'tv:1396']);
 });
 
 test('chatbot rejects cross-site and oversized streams before invoking the paid API', async () => {

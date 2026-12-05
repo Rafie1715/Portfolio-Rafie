@@ -139,7 +139,7 @@ const technologiesByLens = {
   ai: ['python', 'tensorflow', 'scikit_learn', 'pandas', 'kotlin', 'firebase'],
 };
 
-const LivingTechStack = ({ mode = 'overview' }) => {
+const LivingTechStack = ({ mode = 'overview', sectionNumber = '' }) => {
   const { t } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
   const location = useLocation();
@@ -251,7 +251,7 @@ const LivingTechStack = ({ mode = 'overview' }) => {
           <div className="mb-2 flex items-center gap-2.5">
             <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
             <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
-              {t('home.recruiter_lens.living_stack.eyebrow')}
+              {sectionNumber ? `${sectionNumber} / ` : ''}{t('home.recruiter_lens.living_stack.eyebrow')}
             </p>
           </div>
           <h3 className="mt-1 text-lg font-bold text-slate-900 dark:text-white md:text-xl">

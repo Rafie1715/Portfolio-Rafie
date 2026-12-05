@@ -1,19 +1,55 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { ArrowLeft, Star } from 'lucide-react';
 import SEO from '../../components/SEO';
 import PageTransition from '../../components/PageTransition';
+import { useFirebaseInit } from '../../hooks/useFirebaseInit';
+import { fetchMovieDetails, getMediaKey, normalizeMediaType } from '../../utils/movieApi';
 
 const CinemaLogPreview = () => {
+  const { dbFirestore } = useFirebaseInit('dbFirestore');
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [mediaFilter, setMediaFilter] = useState('all');
 
   useEffect(() => {
     const fetchMovies = async () => {
       try {
+        setLoading(true);
         const response = await fetch('/api/movies');
         const data = await response.json();
-        if (Array.isArray(data)) setMovies(data);
+        const legacyMovies = Array.isArray(data) ? data : [];
+
+        if (!dbFirestore) {
+          setMovies(legacyMovies);
+          return;
+        }
+
+        const snapshot = await getDocs(query(collection(dbFirestore, 'moviePicks'), where('isPublished', '==', true)));
+        const picks = snapshot.docs
+          .map((entry) => ({ id: entry.id, ...entry.data() }))
+          .filter((item) => item.isPublished !== false)
+          .map((item) => ({
+            movieId: Number.parseInt(String(item.movieId), 10),
+            mediaType: normalizeMediaType(item.mediaType),
+            order: Number.isFinite(Number(item.order)) ? Number(item.order) : Number.MAX_SAFE_INTEGER,
+          }))
+          .filter((item) => Number.isFinite(item.movieId) && item.movieId > 0)
+          .sort((a, b) => a.order - b.order);
+
+        if (picks.length === 0) {
+          setMovies(legacyMovies);
+          return;
+        }
+
+        const adminMovies = await fetchMovieDetails(picks);
+        const adminKeys = new Set(adminMovies.map((item) => getMediaKey(item)));
+        setMovies([
+          ...adminMovies,
+          ...legacyMovies.filter((item) => !adminKeys.has(getMediaKey(item))),
+        ]);
       } catch (error) {
         console.error('Error loading cinema log preview:', error);
       } finally {
@@ -22,14 +58,21 @@ const CinemaLogPreview = () => {
     };
 
     fetchMovies();
-  }, []);
+  }, [dbFirestore]);
+
+  const movieCount = movies.filter((entry) => normalizeMediaType(entry?.media_type) === 'movie').length;
+  const seriesCount = movies.filter((entry) => normalizeMediaType(entry?.media_type) === 'tv').length;
+  const filteredMovies = mediaFilter === 'all'
+    ? movies
+    : movies.filter((entry) => normalizeMediaType(entry?.media_type) === mediaFilter);
 
   const groupMoviesByYear = (movieList) => {
     const grouped = {};
 
     movieList.forEach((movie) => {
-      if (!movie.release_date) return;
-      const year = movie.release_date.split('-')[0];
+      const dateStr = movie.release_date || movie.first_air_date;
+      if (!dateStr) return;
+      const year = dateStr.split('-')[0];
       if (!grouped[year]) grouped[year] = [];
       grouped[year].push(movie);
     });
@@ -37,128 +80,169 @@ const CinemaLogPreview = () => {
     return Object.entries(grouped).sort((a, b) => b[0] - a[0]);
   };
 
-  const moviesByYear = groupMoviesByYear(movies);
+  const moviesByYear = groupMoviesByYear(filteredMovies);
+  const getTmdbUrl = (item) => `https://www.themoviedb.org/${normalizeMediaType(item?.media_type)}/${item.id}`;
+  const getRating = (item) => {
+    const value = Number(item?.myRating ?? item?.vote_average);
+    return Number.isFinite(value) ? value.toFixed(1) : '-';
+  };
 
   return (
     <PageTransition>
-      <div className="admin-page min-h-screen bg-gray-50 dark:bg-dark pt-8 sm:pt-24 pb-12 sm:pb-20 transition-colors duration-300 relative overflow-x-hidden">
+      <div className="admin-page min-h-screen bg-light px-4 pb-16 pt-8 dark:bg-dark sm:pt-24 md:px-8">
         <SEO
-          title="Cinema Log Preview | Rafie Rojagat"
-          description="Preview of the Cinema Log layout used on the AFK page."
+          title="Cinema & Series Log Preview | Rafie Rojagat"
+          description="Preview of the Cinema & Series Log layout used on the AFK page."
           url="https://rafierb.me/admin/cinema-log-preview"
         />
 
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-          <motion.div
-            animate={{ x: [-100, 100, -100], y: [-50, 50, -50], opacity: [0.2, 0.4, 0.2] }}
-            transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
-            className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px]"
-          />
-        </div>
-
-        <div className="container mx-auto px-4 max-w-5xl relative z-10">
-          <div className="text-center mb-16">
-            <motion.div
-              animate={{ rotate: [0, 10, -10, 0] }}
-              transition={{ duration: 4, repeat: Infinity }}
-              className="inline-block text-6xl mb-4 filter drop-shadow-lg"
-            >
-              🍿
-            </motion.div>
-            <h1 className="text-4xl md:text-6xl font-black text-dark dark:text-white mb-2 tracking-tight">
-              Cinema Log
-            </h1>
-            <p className="text-gray-500 dark:text-gray-400 font-medium text-lg max-w-2xl mx-auto leading-relaxed">
-              A preview of the original AFK cinema log layout, kept close to the live page so you can review styling safely.
-            </p>
-            <div className="mt-5 flex justify-center">
+        <div className="mx-auto max-w-5xl space-y-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex items-start gap-3.5">
               <Link
-                to="/admin/dashboard"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gray-300 dark:border-slate-600 text-sm font-semibold text-dark dark:text-white hover:border-primary hover:text-primary transition"
+                to="/admin/movie-picks"
+                aria-label="Kembali ke pengelolaan film dan series"
+                className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:border-stone-900 hover:text-stone-950 dark:border-slate-700 dark:bg-darkLight dark:text-slate-300 dark:hover:border-white/30"
               >
-                ← Back to Dashboard
+                <ArrowLeft className="size-4" aria-hidden="true" />
               </Link>
+              <div>
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
+                  Admin · Pratinjau AFK
+                </p>
+                <h1 className="mt-1 text-2xl font-black text-stone-950 dark:text-white sm:text-3xl">
+                  Pratinjau Catatan Film & Series
+                </h1>
+                <p className="mt-1 text-sm text-stone-500 dark:text-slate-400">
+                  Menampilkan gabungan katalog bawaan dan film/series yang berstatus Tayang di Firestore.
+                </p>
+              </div>
+            </div>
+
+            <div className="inline-flex self-start rounded-xl border border-stone-200 bg-white p-1 dark:border-white/10 dark:bg-darkLight">
+              {[
+                { key: 'all', label: 'Semua', count: movies.length },
+                { key: 'movie', label: 'Film', count: movieCount },
+                { key: 'tv', label: 'Series', count: seriesCount },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setMediaFilter(tab.key)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    mediaFilter === tab.key
+                      ? 'bg-stone-950 text-white dark:bg-white dark:text-stone-950'
+                      : 'text-stone-600 hover:text-stone-950 dark:text-slate-300 dark:hover:text-white'
+                  }`}
+                >
+                  {tab.label} ({tab.count})
+                </button>
+              ))}
             </div>
           </div>
 
           <motion.section
-            className="bg-white/70 dark:bg-slate-800/60 backdrop-blur-md border border-white/40 dark:border-slate-700/50 rounded-2xl sm:rounded-[2.5rem] p-4 sm:p-6 md:p-8 shadow-xl hover:shadow-yellow-500/10 transition-all duration-500 h-[640px] flex flex-col overflow-hidden"
-            initial={{ opacity: 0, y: 16 }}
+            className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-darkLight sm:p-7"
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="flex flex-wrap items-center justify-between mb-6 flex-shrink-0 gap-4">
-              <h2 className="text-2xl font-bold text-dark dark:text-white flex items-center gap-3">
-                <span className="text-3xl filter drop-shadow-md">🍿</span> Cinema Log
-              </h2>
-              <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-primary bg-primary/10 border border-primary/20 px-3 py-1.5 rounded-full whitespace-nowrap">
-                Preview Mode
-              </span>
-            </div>
-
             {loading ? (
-              <div className="animate-pulse h-full bg-gray-200 dark:bg-slate-700 rounded-xl" />
+              <div className="grid gap-4 md:grid-cols-2">
+                {[0, 1].map((item) => (
+                  <div key={item} className="h-64 animate-pulse rounded-xl bg-stone-200/70 dark:bg-slate-800" />
+                ))}
+              </div>
+            ) : moviesByYear.length === 0 ? (
+              <p className="py-12 text-center text-sm text-stone-500 dark:text-slate-400">
+                Belum ada judul pada kategori ini. Tambahkan melalui halaman Kelola Film & Series.
+              </p>
             ) : (
-              <div className="space-y-10 flex-1 overflow-y-auto scrollbar-hide pr-2 min-h-0">
+              <div className="space-y-10">
                 {moviesByYear.map(([year, yearMovies]) => {
                   const fav = yearMovies.find((movie) => movie.isFavorite);
                   const others = yearMovies.filter((movie) => !movie.isFavorite);
 
                   return (
-                    <div key={year} className="relative">
-                      <div className="sticky top-0 z-10 bg-white/95 dark:bg-slate-800/95 backdrop-blur-sm py-2 mb-4 border-b border-gray-100 dark:border-slate-700/50">
-                        <h3 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-500">
-                          {year}
-                        </h3>
+                    <div key={year}>
+                      <div className="mb-4 flex items-baseline gap-3 border-b border-stone-100 pb-2 dark:border-white/10">
+                        <h2 className="text-3xl font-black text-stone-950 dark:text-white">{year}</h2>
+                        <span className="font-mono text-xs text-stone-500 dark:text-slate-400">
+                          {yearMovies.length} judul
+                        </span>
                       </div>
 
-                      {fav && (
-                        <a
-                          href={`https://www.themoviedb.org/movie/${fav.id}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="block mb-6 relative rounded-2xl overflow-hidden aspect-video group cursor-pointer shadow-lg border border-yellow-500/20"
-                        >
-                          <img
-                            src={`https://image.tmdb.org/t/p/w500${fav.backdrop_path}`}
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                            alt={fav.title}
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-90 group-hover:opacity-70 transition-opacity" />
-                          <div className="absolute bottom-0 left-0 p-5 w-full">
-                            <div className="flex items-center gap-2 mb-2">
-                              <span className="bg-yellow-500 text-black text-[10px] font-black px-2 py-0.5 rounded shadow-lg shadow-yellow-500/20 uppercase tracking-wide">
-                                Best of Year
-                              </span>
-                              <span className="text-yellow-400 text-xs font-bold">⭐ {fav.myRating || fav.vote_average.toFixed(1)}</span>
-                            </div>
-                            <h4 className="text-white font-black text-xl leading-tight line-clamp-1 group-hover:text-yellow-300 transition-colors">
-                              {fav.title}
-                            </h4>
-                          </div>
-                        </a>
-                      )}
-
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-                        {others.map((movie) => (
+                      <div className={`grid gap-4 ${fav ? 'lg:grid-cols-[1.35fr_1fr]' : ''}`}>
+                        {fav && (
                           <a
-                            key={movie.id}
-                            href={`https://www.themoviedb.org/movie/${movie.id}`}
+                            href={getTmdbUrl(fav)}
                             target="_blank"
                             rel="noreferrer"
-                            className="relative aspect-[2/3] rounded-xl overflow-hidden group shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
+                            className="group relative aspect-video overflow-hidden rounded-xl bg-stone-200 dark:bg-slate-800"
                           >
-                            <img
-                              src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
-                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                              loading="lazy"
-                              alt={movie.title}
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3 text-center">
-                              <span className="text-white text-[11px] font-bold line-clamp-2 leading-tight">{movie.title}</span>
-                              <span className="text-yellow-400 text-[10px] font-bold mt-1">⭐ {movie.myRating || movie.vote_average.toFixed(1)}</span>
+                            {(fav.backdrop_path || fav.poster_path) && (
+                              <img
+                                src={`https://image.tmdb.org/t/p/w780${fav.backdrop_path || fav.poster_path}`}
+                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                alt={fav.title}
+                              />
+                            )}
+                            {normalizeMediaType(fav.media_type) === 'tv' && (
+                              <span className="absolute left-3 top-3 rounded-md bg-stone-950/80 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                                Series
+                              </span>
+                            )}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+                            <div className="absolute inset-x-0 bottom-0 p-4">
+                              <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-amber-300">
+                                <Star className="size-3.5 fill-amber-300" aria-hidden="true" />
+                                <span>Terbaik Tahun Ini · {getRating(fav)}</span>
+                              </div>
+                              <h3 className="line-clamp-1 text-lg font-black text-white">{fav.title}</h3>
                             </div>
                           </a>
-                        ))}
+                        )}
+
+                        {others.length > 0 && (
+                          <div className={`grid grid-cols-2 min-[400px]:grid-cols-3 gap-3 ${fav ? '' : 'sm:grid-cols-4 lg:grid-cols-6'}`}>
+                            {others.map((movie) => {
+                              const isSeries = normalizeMediaType(movie.media_type) === 'tv';
+                              return (
+                                <a
+                                  key={getMediaKey(movie)}
+                                  href={getTmdbUrl(movie)}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="group relative aspect-[2/3] overflow-hidden rounded-lg bg-stone-200 dark:bg-slate-800"
+                                >
+                                  {movie.poster_path && (
+                                    <img
+                                      src={`https://image.tmdb.org/t/p/w300${movie.poster_path}`}
+                                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                      loading="lazy"
+                                      alt={movie.title}
+                                    />
+                                  )}
+                                  {isSeries && (
+                                    <span className="absolute left-2 top-2 rounded bg-stone-950/80 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                                      Series
+                                    </span>
+                                  )}
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-80 transition-opacity sm:opacity-0 sm:group-hover:opacity-100" />
+                                  <div className="absolute inset-x-0 bottom-0 p-2 text-center opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                                    <p className="line-clamp-2 text-[11px] font-bold leading-tight text-white">{movie.title}</p>
+                                    <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-amber-300">
+                                      <Star className="size-2.5 fill-amber-300" aria-hidden="true" />
+                                      <span>
+                                        {getRating(movie)}
+                                        {isSeries && movie.number_of_seasons ? ` · ${movie.number_of_seasons}S` : ''}
+                                      </span>
+                                    </p>
+                                  </div>
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     </div>
                   );

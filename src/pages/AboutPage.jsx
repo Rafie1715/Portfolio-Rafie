@@ -10,7 +10,7 @@ import Timeline from "../components/Timeline";
 
 const Certifications = lazy(() => import("../components/Certifications"));
 
-const DeferredSection = ({ children, minHeight = 320 }) => {
+const DeferredSection = ({ id, children, minHeight = 320 }) => {
   const targetRef = useRef(null);
   const [shouldRender, setShouldRender] = useState(
     () => typeof window === "undefined" || !("IntersectionObserver" in window),
@@ -35,19 +35,19 @@ const DeferredSection = ({ children, minHeight = 320 }) => {
   }, [shouldRender]);
 
   return (
-    <div ref={targetRef} style={shouldRender ? undefined : { minHeight }}>
+    <div id={id} ref={targetRef} className="scroll-mt-24" style={shouldRender ? undefined : { minHeight }}>
       {shouldRender ? children : null}
     </div>
   );
 };
 
 const SectionFallback = () => (
-  <div className="bg-gray-50 py-16 dark:bg-slate-950" aria-hidden="true">
+  <div className="bg-stone-100/60 py-16 dark:bg-darkLight/40" aria-hidden="true">
     <div className="container mx-auto max-w-6xl px-4 sm:px-6">
-      <div className="h-8 w-56 animate-pulse rounded bg-gray-200 dark:bg-slate-800" />
+      <div className="h-8 w-56 animate-pulse rounded bg-stone-200 dark:bg-slate-800" />
       <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
         {[1, 2, 3].map((item) => (
-          <div key={item} className="h-56 animate-pulse rounded-lg bg-gray-200 dark:bg-slate-800" />
+          <div key={item} className="h-56 animate-pulse rounded-lg bg-stone-200 dark:bg-slate-800" />
         ))}
       </div>
     </div>
@@ -57,12 +57,20 @@ const SectionFallback = () => (
 const AboutPage = () => {
   const { t } = useTranslation();
 
+  const quickLinks = [
+    { href: "#about", label: t("about.quick_nav.profile") },
+    { href: "#skills", label: t("about.quick_nav.skills") },
+    { href: "#experience", label: t("about.quick_nav.experience") },
+    { href: "#education", label: t("about.quick_nav.education") },
+    { href: "#certifications", label: t("about.quick_nav.certifications") },
+  ];
+
   return (
     <PageTransition>
-      <main className="min-h-screen overflow-hidden bg-white pt-20 text-dark transition-colors duration-300 dark:bg-dark dark:text-white">
+      <main className="min-h-screen overflow-hidden bg-light pt-20 text-dark transition-colors duration-300 dark:bg-dark dark:text-white">
         <SEO
           title="About Rafie Rojagat Bachri | Mobile, Front-End & AI Developer"
-          description="Meet Rafie Rojagat Bachri, a recent Informatics graduate focused on Android, front-end, and AI-integrated product development with Kotlin and React."
+          description="Meet Rafie Rojagat Bachri, an Informatics graduate and IT Trainee at AdIns focused on Android, front-end, and AI-integrated product development."
           url="https://rafierb.me/about"
           keywords="Rafie Rojagat Bachri, Android Developer, Kotlin Developer, React Developer, Front-End Developer, AI Developer, Informatics Graduate"
           type="profile"
@@ -82,13 +90,31 @@ const AboutPage = () => {
             <p className="mt-2 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-300 md:text-base">
               {t("pages.about.subtitle")}
             </p>
+
+            <nav
+              aria-label={t("about.quick_nav.label")}
+              className="mt-6 flex flex-wrap items-center gap-2"
+            >
+              {quickLinks.map((item, index) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-stone-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 transition hover:border-stone-900 hover:text-stone-950 dark:border-white/10 dark:bg-darkLight dark:text-slate-300 dark:hover:border-white/30 dark:hover:text-white"
+                >
+                  <span className="font-mono text-[10px] text-primary">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              ))}
+            </nav>
           </div>
         </header>
 
         <About />
         <Skills />
 
-        <section id="experience" className="scroll-mt-24 bg-white py-16 dark:bg-dark sm:py-20">
+        <section id="experience" className="scroll-mt-24 bg-light py-16 dark:bg-dark sm:py-20">
           <div className="container mx-auto mb-10 max-w-6xl px-4 sm:px-6">
             <div className="mb-3 flex items-center gap-3">
               <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
@@ -106,13 +132,13 @@ const AboutPage = () => {
 
         <Education />
 
-        <DeferredSection minHeight={420}>
+        <DeferredSection id="certifications" minHeight={420}>
           <Suspense fallback={<SectionFallback />}>
             <Certifications />
           </Suspense>
         </DeferredSection>
 
-        <section className="border-t border-gray-200 bg-gray-50/70 py-12 dark:border-slate-800 dark:bg-slate-900/30">
+        <section className="border-t border-stone-200/80 bg-light py-12 dark:border-slate-800 dark:bg-dark">
           <div className="container mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 px-4 text-center sm:px-6 md:flex-row md:text-left">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-primary">
@@ -128,7 +154,7 @@ const AboutPage = () => {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 to="/workspace"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary/30 bg-white px-5 py-2.5 text-sm font-bold text-primary shadow-sm hover:bg-primary/5 dark:bg-slate-800 dark:text-blue-300 transition"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary/30 bg-white px-5 py-2.5 text-sm font-bold text-primary shadow-sm hover:bg-primary/5 dark:bg-darkLight dark:text-blue-300 transition"
               >
                 <span>{t('about.setup_banner.cta_workspace', 'Explore Workspace & Gear →')}</span>
               </Link>
