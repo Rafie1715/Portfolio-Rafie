@@ -1,7 +1,15 @@
-import { uploadImage } from '../../utils/uploadImage';
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { collection, getDocs } from "firebase/firestore";
+import { ArrowLeft, CheckCircle2, CircleAlert, LoaderCircle } from "lucide-react";
+import {
+  AdminField,
+  AdminSection,
+  AdminToggleCard,
+  AdminUploadDropzone,
+  adminInputClass,
+} from "../../components/admin/AdminFormPrimitives";
+import { uploadImage } from "../../utils/uploadImage";
 import { useFirebaseInit } from "../../hooks/useFirebaseInit";
 import { useToast } from "../../hooks/useToast";
 import { createCertification } from "../../utils/certificationAdminApi";
@@ -94,7 +102,7 @@ const AddCertification = () => {
     if (!file) return;
 
     if (file.size > MAX_FILE_SIZE) {
-      setError("Image size must be less than 5MB");
+      setError("Ukuran gambar maksimal 5MB.");
       return;
     }
 
@@ -143,27 +151,27 @@ const AddCertification = () => {
     e.preventDefault();
 
     if (!dbFirestore) {
-      setError("Firebase is not ready yet. Try again.");
+      setError("Firebase belum siap. Silakan coba lagi.");
       return;
     }
 
     if (!formData.title.trim()) {
-      setError("Title is required.");
+      setError("Judul sertifikat wajib diisi.");
       return;
     }
 
     if (!formData.issuer.trim()) {
-      setError("Issuer is required.");
+      setError("Nama lembaga penerbit (Issuer) wajib diisi.");
       return;
     }
 
     if (!formData.imageFile) {
-      setError("Thumbnail image is required.");
+      setError("Gambar sertifikat wajib diunggah.");
       return;
     }
 
     if (!isValidHttpUrl(formData.link.trim())) {
-      setError("Verification link must be a valid URL (http/https).");
+      setError("Link verifikasi harus berupa URL valid (awalan http:// atau https://).");
       return;
     }
 
@@ -203,38 +211,24 @@ const AddCertification = () => {
 
       await createCertification({ auth, payload });
 
-      setSuccess("Certification published successfully!");
+      setSuccess("Sertifikat berhasil disimpan!");
       showToast({
         type: "success",
-        title: "Certification created",
-        message: "New certification has been added to CMS.",
+        title: "Sertifikat ditambahkan",
+        message: "Sertifikat baru berhasil masuk ke CMS.",
       });
 
       setTimeout(() => navigate("/admin/certifications"), 1200);
     } catch (err) {
       if (err?.code === "permission-denied") {
-        setError(
-          "Failed to publish certification: Firestore blocked write access (permission-denied). Check Firestore Rules for `certifications` and ensure your account is an admin."
-        );
-        showToast({
-          type: "error",
-          title: "Publish failed",
-          message: "Firestore denied write access for this account.",
-        });
+        setError("Gagal menyimpan: akses Firestore ditolak (permission-denied). Pastikan akun admin memiliki izin.");
+        showToast({ type: "error", title: "Gagal menyimpan", message: "Akses tulis Firestore ditolak." });
       } else if (err?.code === "unauthenticated") {
-        setError("Failed to publish certification: your session has expired. Please login again.");
-        showToast({
-          type: "error",
-          title: "Session expired",
-          message: "Please login again before publishing certification.",
-        });
+        setError("Sesi login telah berakhir. Silakan login kembali.");
+        showToast({ type: "error", title: "Sesi berakhir", message: "Silakan login kembali sebelum menyimpan." });
       } else {
-        setError(`Failed to publish certification: ${err?.message || String(err)}`);
-        showToast({
-          type: "error",
-          title: "Publish failed",
-          message: err?.message || String(err),
-        });
+        setError(`Gagal menyimpan sertifikat: ${err?.message || String(err)}`);
+        showToast({ type: "error", title: "Gagal menyimpan", message: err?.message || String(err) });
       }
     } finally {
       setLoading(false);
@@ -244,7 +238,6 @@ const AddCertification = () => {
 
   useEffect(() => {
     const timers = debounceTimers.current;
-
     return () => {
       Object.values(timers).forEach((timerId) => clearTimeout(timerId));
       if (imagePreview) {
@@ -254,241 +247,354 @@ const AddCertification = () => {
   }, [imagePreview]);
 
   return (
-    <div className="admin-page min-h-screen bg-gray-50 dark:bg-dark px-4 md:px-8 pt-8 sm:pt-24 pb-10">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-8">
-          <Link to="/admin/certifications" className="text-gray-500 hover:text-primary mb-2 inline-block">
-            ← Back to Certification Manager
+    <div className="admin-page min-h-screen bg-light px-4 pb-16 pt-8 dark:bg-dark sm:pt-24 md:px-8">
+      <div className="mx-auto max-w-4xl">
+        <div className="mb-8 flex items-start gap-3.5">
+          <Link
+            to="/admin/certifications"
+            aria-label="Kembali ke daftar sertifikasi"
+            className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-600 transition hover:border-stone-900 hover:text-stone-950 dark:border-slate-700 dark:bg-darkLight dark:text-slate-300 dark:hover:border-white/30"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
           </Link>
-          <h1 className="text-3xl md:text-4xl font-black text-dark dark:text-white">Add Certification</h1>
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
+              Admin · Sertifikasi
+            </p>
+            <h1 className="mt-1 text-2xl font-black text-stone-950 dark:text-white sm:text-3xl">
+              Tambah Sertifikat Baru
+            </h1>
+            <p className="mt-1 text-sm text-stone-500 dark:text-slate-400">
+              Cukup isi bagian 01 dan unggah gambar sertifikat di bagian 02. Bagian terjemahan dan tampilan tambahan bersifat opsional.
+            </p>
+          </div>
         </div>
 
-        {error && <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700">{error}</div>}
-        {success && <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">{success}</div>}
+        {error && (
+          <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800/80 dark:bg-red-950/40 dark:text-red-300">
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p>{error}</p>
+          </div>
+        )}
+
+        {success && (
+          <div role="status" className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700 dark:border-emerald-800/80 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <p>{success}</p>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-2xl border border-gray-200 dark:border-slate-700">
-            <h2 className="text-lg font-bold text-dark dark:text-white mb-4">English Content</h2>
+          <AdminSection
+            step="01"
+            title="Informasi Sertifikat (Bahasa Inggris)"
+            description="Detail utama sertifikat yang tampil pada kartu sertifikasi di halaman About."
+          >
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <AdminField
+                  id="cert-title-en"
+                  label="Judul Sertifikat"
+                  required
+                  helper="Nama resmi program, kursus, atau sertifikasi."
+                >
+                  <input
+                    id="cert-title-en"
+                    type="text"
+                    name="title"
+                    value={formData.title}
+                    onChange={handleInputChange}
+                    placeholder="Contoh: Google AI Professional Certificate"
+                    className={adminInputClass}
+                  />
+                </AdminField>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Title *</label>
-                <input
-                  type="text"
-                  name="title"
-                  value={formData.title}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
-                />
+                <AdminField
+                  id="cert-issuer-en"
+                  label="Lembaga Penerbit (Issuer)"
+                  required
+                  helper="Institusi atau platform yang menerbitkan sertifikat."
+                >
+                  <input
+                    id="cert-issuer-en"
+                    type="text"
+                    name="issuer"
+                    value={formData.issuer}
+                    onChange={handleInputChange}
+                    placeholder="Contoh: Google, Dicoding Indonesia, BNSP"
+                    className={adminInputClass}
+                  />
+                </AdminField>
               </div>
 
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Issuer *</label>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <AdminField
+                  id="cert-category-en"
+                  label="Kategori"
+                  optional
+                  helper="Label topik singkat di atas judul sertifikat."
+                >
+                  <input
+                    id="cert-category-en"
+                    type="text"
+                    name="category"
+                    value={formData.category}
+                    onChange={handleInputChange}
+                    placeholder="Contoh: Android, Web, AI/ML, Cloud"
+                    className={adminInputClass}
+                  />
+                </AdminField>
+
+                <AdminField
+                  id="cert-date"
+                  label="Bulan / Tahun Terbit"
+                  optional
+                  helper="Bisa diisi tahun saja atau bulan dan tahun."
+                >
+                  <input
+                    id="cert-date"
+                    type="text"
+                    name="date"
+                    value={formData.date}
+                    onChange={handleInputChange}
+                    placeholder="Contoh: November 2026 atau 2026"
+                    className={adminInputClass}
+                  />
+                </AdminField>
+              </div>
+
+              <AdminField
+                id="cert-link"
+                label="Link Verifikasi Kredensial"
+                optional
+                helper="URL resmi untuk mengecek keaslian sertifikat (Dicoding, Coursera, Credly). Kosongkan jika tidak ada."
+              >
                 <input
-                  type="text"
-                  name="issuer"
-                  value={formData.issuer}
+                  id="cert-link"
+                  type="url"
+                  name="link"
+                  value={formData.link}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                  placeholder="https://www.dicoding.com/certificates/..."
+                  className={adminInputClass}
                 />
+              </AdminField>
+            </div>
+          </AdminSection>
+
+          <AdminSection
+            step="02"
+            title="Gambar Sertifikat & Publikasi"
+            description="Unggah foto atau tangkapan layar sertifikat untuk pratinjau kartu dan modal zoom."
+          >
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:items-start">
+              <AdminField
+                id="cert-thumbnail"
+                label="Foto / Gambar Sertifikat"
+                required
+                helper="Disarankan format WebP/JPG/PNG landscape agar tulisan sertifikat terbaca jelas."
+              >
+                <AdminUploadDropzone
+                  id="cert-thumbnail"
+                  previewUrl={imagePreview}
+                  onChange={handleImageChange}
+                  emptyTitle="Klik untuk unggah gambar sertifikat"
+                />
+              </AdminField>
+
+              <div className="space-y-4 md:pt-7">
+                <AdminToggleCard
+                  id="cert-publish"
+                  checked={formData.isPublished}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, isPublished: e.target.checked }))}
+                  title="Langsung tampilkan di halaman publik"
+                  description="Jika tidak dicentang, sertifikat disimpan sebagai Draft dan tidak tampil di halaman About."
+                />
+
+                <div className="rounded-xl border border-stone-200 bg-stone-50/70 px-4 py-3 dark:border-slate-700 dark:bg-slate-900/50">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
+                    Urutan Tampil (Otomatis)
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-stone-900 dark:text-white">
+                    Urutan ke-{autoOrder}
+                  </p>
+                  <p className="mt-0.5 text-xs text-stone-500 dark:text-slate-400">
+                    Urutan dapat diubah nanti dengan drag-and-drop di halaman Certification Manager.
+                  </p>
+                </div>
               </div>
             </div>
+          </AdminSection>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Category</label>
+          <AdminSection
+            step="03"
+            title="Versi Bahasa Indonesia (Terjemahan Otomatis)"
+            badge="Opsional"
+            collapsible
+            defaultOpen={false}
+            description="Terisi otomatis dari kolom Bahasa Inggris. Buka bagian ini jika ingin menyesuaikan teks Bahasa Indonesia secara manual."
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <AdminField
+                id="cert-title-id"
+                label="Judul Sertifikat (ID)"
+                optional
+                translating={Boolean(translatingFields.title)}
+              >
                 <input
-                  type="text"
-                  name="category"
-                  value={formData.category}
-                  onChange={handleInputChange}
-                  placeholder="e.g. Android, Web, AI/ML"
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Issued Year</label>
-                <input
-                  type="text"
-                  name="date"
-                  value={formData.date}
-                  onChange={handleInputChange}
-                  placeholder="2026"
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
-                />
-              </div>
-            </div>
-
-            <div className="mb-4">
-              <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Alt Text</label>
-              <input
-                type="text"
-                name="alt"
-                value={formData.alt}
-                onChange={handleInputChange}
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Verification Link</label>
-              <input
-                type="url"
-                name="link"
-                value={formData.link}
-                onChange={handleInputChange}
-                placeholder="https://example.com/certificate"
-                className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
-              />
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-2xl border border-gray-200 dark:border-slate-700">
-            <h2 className="text-lg font-bold text-dark dark:text-white mb-2">Indonesian Content</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-              Auto-generated from English. You can edit before save.
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Title (ID)</label>
-                {translatingFields.title && <p className="text-xs text-amber-600 mb-2">Translating...</p>}
-                <input
+                  id="cert-title-id"
                   type="text"
                   name="title"
                   value={localizedFormData.title}
                   onChange={handleLocalizedInputChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                  placeholder="Otomatis mengikuti judul EN jika kosong"
+                  className={adminInputClass}
                 />
-              </div>
+              </AdminField>
 
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Issuer (ID)</label>
-                {translatingFields.issuer && <p className="text-xs text-amber-600 mb-2">Translating...</p>}
+              <AdminField
+                id="cert-issuer-id"
+                label="Lembaga Penerbit (ID)"
+                optional
+                translating={Boolean(translatingFields.issuer)}
+              >
                 <input
+                  id="cert-issuer-id"
                   type="text"
                   name="issuer"
                   value={localizedFormData.issuer}
                   onChange={handleLocalizedInputChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                  placeholder="Otomatis mengikuti penerbit EN jika kosong"
+                  className={adminInputClass}
                 />
-              </div>
-            </div>
+              </AdminField>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Category (ID)</label>
-                {translatingFields.category && <p className="text-xs text-amber-600 mb-2">Translating...</p>}
+              <AdminField
+                id="cert-category-id"
+                label="Kategori (ID)"
+                optional
+                translating={Boolean(translatingFields.category)}
+              >
                 <input
+                  id="cert-category-id"
                   type="text"
                   name="category"
                   value={localizedFormData.category}
                   onChange={handleLocalizedInputChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                  placeholder="Contoh: Android, Pengembangan Web"
+                  className={adminInputClass}
                 />
-              </div>
+              </AdminField>
 
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Alt Text (ID)</label>
-                {translatingFields.alt && <p className="text-xs text-amber-600 mb-2">Translating...</p>}
+              <AdminField
+                id="cert-alt-id"
+                label="Deskripsi Gambar / Alt Text (ID)"
+                optional
+                translating={Boolean(translatingFields.alt)}
+                helper="Otomatis memakai judul sertifikat jika dikosongkan."
+              >
                 <input
+                  id="cert-alt-id"
                   type="text"
                   name="alt"
                   value={localizedFormData.alt}
                   onChange={handleLocalizedInputChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                  placeholder="Contoh: Sertifikat Google AI Professional"
+                  className={adminInputClass}
                 />
-              </div>
+              </AdminField>
             </div>
-          </div>
+          </AdminSection>
 
-          <div className="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-2xl border border-gray-200 dark:border-slate-700">
-            <h2 className="text-lg font-bold text-dark dark:text-white mb-4">Visual Settings</h2>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Badge Emoji</label>
+          <AdminSection
+            step="04"
+            title="Pengaturan Tambahan (Alt Text, Badge & Warna)"
+            badge="Opsional"
+            collapsible
+            defaultOpen={false}
+            description="Semua kolom di bawah ini sudah memiliki nilai default otomatis. Hanya perlu diubah jika diperlukan."
+          >
+            <div className="space-y-4">
+              <AdminField
+                id="cert-alt-en"
+                label="Deskripsi Gambar / Alt Text (EN)"
+                optional
+                helper="Teks aksesibilitas untuk pembaca layar. Jika kosong, otomatis memakai Judul Sertifikat."
+              >
                 <input
+                  id="cert-alt-en"
                   type="text"
-                  name="badge"
-                  value={formData.badge}
+                  name="alt"
+                  value={formData.alt}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                  placeholder="Otomatis menggunakan Judul Sertifikat"
+                  className={adminInputClass}
                 />
-              </div>
+              </AdminField>
 
-              <div>
-                <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Color Gradient</label>
-                <select
-                  name="color"
-                  value={formData.color}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <AdminField
+                  id="cert-badge"
+                  label="Simbol Badge"
+                  optional
+                  helper="Metadata opsional untuk kompatibilitas data lama."
                 >
-                  <option value="from-blue-500 to-blue-600">Blue</option>
-                  <option value="from-green-500 to-green-600">Green</option>
-                  <option value="from-purple-500 to-purple-600">Purple</option>
-                  <option value="from-yellow-500 to-yellow-600">Yellow</option>
-                  <option value="from-cyan-500 to-cyan-600">Cyan</option>
-                  <option value="from-pink-500 to-pink-600">Pink</option>
-                  <option value="from-orange-500 to-orange-600">Orange</option>
-                  <option value="from-slate-500 to-slate-600">Slate</option>
-                </select>
+                  <input
+                    id="cert-badge"
+                    type="text"
+                    name="badge"
+                    value={formData.badge}
+                    onChange={handleInputChange}
+                    className={adminInputClass}
+                  />
+                </AdminField>
+
+                <AdminField
+                  id="cert-color"
+                  label="Aksen Warna"
+                  optional
+                >
+                  <select
+                    id="cert-color"
+                    name="color"
+                    value={formData.color}
+                    onChange={handleInputChange}
+                    className={adminInputClass}
+                  >
+                    <option value="from-blue-500 to-blue-600">Blue</option>
+                    <option value="from-green-500 to-green-600">Green</option>
+                    <option value="from-purple-500 to-purple-600">Purple</option>
+                    <option value="from-yellow-500 to-yellow-600">Yellow</option>
+                    <option value="from-cyan-500 to-cyan-600">Cyan</option>
+                    <option value="from-pink-500 to-pink-600">Pink</option>
+                    <option value="from-orange-500 to-orange-600">Orange</option>
+                    <option value="from-slate-500 to-slate-600">Slate</option>
+                  </select>
+                </AdminField>
               </div>
             </div>
+          </AdminSection>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-              <div className="rounded-lg border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50 px-4 py-2.5">
-                <p className="text-xs uppercase tracking-wide text-gray-500">Display Order (Auto)</p>
-                <p className="text-sm font-bold text-dark dark:text-white mt-1">{autoOrder}</p>
-                <p className="text-xs text-gray-500 mt-1">Automatically set to the next available order.</p>
-              </div>
-              <div className="flex items-center gap-3 pt-3 md:pt-8">
-                <input
-                  id="isPublished"
-                  type="checkbox"
-                  name="isPublished"
-                  checked={formData.isPublished}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, isPublished: e.target.checked }))}
-                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
-                />
-                <label htmlFor="isPublished" className="text-sm font-bold text-gray-700 dark:text-gray-300">
-                  Publish immediately
-                </label>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Certificate Thumbnail *</label>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleImageChange}
-                className="w-full text-sm text-gray-600 dark:text-gray-300"
-              />
-            </div>
-            {imagePreview && (
-              <div className="mt-3">
-                <p className="text-xs text-gray-500 mb-2">Image preview:</p>
-                <img src={imagePreview} alt="Preview" className="w-56 h-32 object-cover rounded-lg border" />
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 rounded-2xl border border-stone-200/90 bg-white/95 p-4 shadow-sm backdrop-blur dark:border-white/10 dark:bg-darkLight/95 sm:sticky sm:bottom-4 sm:flex-row sm:items-center sm:justify-end">
             <Link
               to="/admin/certifications"
-              className="px-5 py-2.5 rounded-lg border border-gray-300 dark:border-slate-600 font-semibold"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-stone-300 px-5 py-2.5 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Cancel
+              Batal
             </Link>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 rounded-lg bg-primary text-white font-bold hover:bg-secondary disabled:opacity-70"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-stone-950 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-primary disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-stone-950 dark:hover:bg-primary dark:hover:text-white"
             >
-              {loading ? `Uploading... ${uploadProgress}%` : "Publish Certification"}
+              {loading ? (
+                <>
+                  <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                  <span>Mengunggah... {uploadProgress}%</span>
+                </>
+              ) : (
+                <span>{formData.isPublished ? "Simpan & Publikasikan" : "Simpan sebagai Draft"}</span>
+              )}
             </button>
           </div>
         </form>

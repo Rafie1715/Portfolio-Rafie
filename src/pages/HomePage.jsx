@@ -10,7 +10,6 @@ import ProjectCatalogStatus from '../components/ProjectCatalogStatus';
 import LivingTechStack from '../components/LivingTechStack';
 import { blogs } from '../data/blogs';
 import { FEATURED_PROJECT_IDS, projectHighlights } from '../data/projectHighlights';
-import { caseStudyDetails } from '../data/caseStudyDetails';
 import BlogCard from '../components/BlogCard';
 import SpotlightCard from '../components/SpotlightCard';
 import ProjectBuildNote from '../components/ProjectBuildNote';
@@ -18,7 +17,7 @@ import SEO from '../components/SEO';
 import { useTranslation } from 'react-i18next';
 import PageTransition from '../components/PageTransition';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Cpu, FileText } from 'lucide-react';
+import { ArrowUpRight, FileText } from 'lucide-react';
 import { trackProjectView } from '../utils/analytics';
 
 const HomePersonalPanel = lazy(() => import('../components/HomePersonalPanel'));
@@ -213,10 +212,6 @@ const HomePage = () => {
               const highlight = projectHighlights[project.id];
               const result = getData(project.impactDetails?.result) || getData(highlight?.result);
               const lessonLearned = getData(project.lessonLearned) || getData(highlight?.lessonLearned);
-              const archFlows = project.architecture?.length
-                ? project.architecture
-                : caseStudyDetails[project.id]?.architecture || [];
-              const primaryFlow = archFlows[0];
 
               return (
                 <motion.div
@@ -234,14 +229,6 @@ const HomePage = () => {
                         decoding="async"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      {primaryFlow && (
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent px-3.5 pb-2.5 pt-7 text-white">
-                          <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300">
-                            <Cpu size={11} aria-hidden="true" className="shrink-0" />
-                            <span className="truncate">{getData(primaryFlow.title)}</span>
-                          </div>
-                        </div>
-                      )}
                     </div>
                     <div className="p-6 flex flex-col flex-grow">
                       <h3 className="text-xl font-bold text-dark dark:text-white mb-2">{title}</h3>

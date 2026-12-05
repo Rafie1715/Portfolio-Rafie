@@ -1,6 +1,5 @@
 import { projectPath } from '../utils/projectRoutes';
 import { repositoryDetails } from '../data/repositoryHighlights';
-import { caseStudyDetails } from '../data/caseStudyDetails';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -9,7 +8,6 @@ import {
   BarChart3,
   ChevronDown,
   ChevronUp,
-  Cpu,
   ExternalLink,
   Figma,
   FolderGit2,
@@ -179,10 +177,6 @@ const ProjectCard = ({
   const impactFallback = getLocalized(project.impact, language);
   const techStack = Array.isArray(project.techStack) ? project.techStack.slice(0, featured ? 5 : 3) : [];
   const domain = getProjectDomain(project);
-  const archFlows = project.architecture?.length
-    ? project.architecture
-    : caseStudyDetails[project.id]?.architecture || [];
-  const primaryFlow = archFlows[0];
 
   return (
     <article
@@ -214,14 +208,6 @@ const ProjectCard = ({
             </span>
           )}
         </div>
-        {primaryFlow && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent px-3.5 pb-2.5 pt-7 text-white">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-cyan-300">
-              <Cpu size={11} aria-hidden="true" className="shrink-0" />
-              <span className="truncate">{getLocalized(primaryFlow.title, language)}</span>
-            </div>
-          </div>
-        )}
       </Link>
 
       <div className={`flex flex-1 flex-col ${featured ? 'p-5 sm:p-6' : 'p-5'}`}>

@@ -1,12 +1,74 @@
-import Icon from '../../components/Icon';
-import { signOut } from "firebase/auth";
-import { useFirebaseInit } from "../../hooks/useFirebaseInit";
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { signOut } from "firebase/auth";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  ArrowRight,
+  Award,
+  ExternalLink,
+  Film,
+  FolderKanban,
+  LogOut,
+  Plus,
+} from "lucide-react";
+import { useFirebaseInit } from "../../hooks/useFirebaseInit";
+
+const adminModules = [
+  {
+    step: "01",
+    title: "Proyek Portfolio",
+    description:
+      "Tambah studi kasus baru lengkap dengan gambar thumbnail, tech stack, tautan demo/GitHub, serta terjemahan otomatis.",
+    icon: FolderKanban,
+    primaryAction: {
+      label: "Tambah Proyek Baru",
+      to: "/admin/add-project",
+      icon: Plus,
+    },
+    secondaryAction: {
+      label: "Kelola Semua Proyek",
+      to: "/admin/projects",
+      icon: ArrowRight,
+    },
+  },
+  {
+    step: "02",
+    title: "Sertifikasi & Lisensi",
+    description:
+      "Unggah sertifikat baru, atur urutan tampil pada halaman About, dan kelola lembaga penerbit serta tautan kredensial.",
+    icon: Award,
+    primaryAction: {
+      label: "Tambah Sertifikat Baru",
+      to: "/admin/add-certification",
+      icon: Plus,
+    },
+    secondaryAction: {
+      label: "Kelola Semua Sertifikasi",
+      to: "/admin/certifications",
+      icon: ArrowRight,
+    },
+  },
+  {
+    step: "03",
+    title: "Daftar Film (AFK)",
+    description:
+      "Kurasi film yang sudah ditonton maupun watchlist menggunakan TMDB Movie ID, catatan pribadi, dan urutan tampil.",
+    icon: Film,
+    primaryAction: {
+      label: "Kelola Daftar Film",
+      to: "/admin/movie-picks",
+      icon: ArrowRight,
+    },
+    secondaryAction: {
+      label: "Pratinjau Halaman AFK",
+      to: "/admin/cinema-log-preview",
+      icon: ExternalLink,
+    },
+  },
+];
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { auth } = useFirebaseInit('auth');
+  const { auth } = useFirebaseInit("auth");
   const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
@@ -22,93 +84,112 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="admin-page min-h-screen bg-gray-50 dark:bg-dark px-4 md:px-8 pt-8 sm:pt-24 pb-10">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-center mb-8 md:mb-10">
+    <div className="admin-page min-h-screen bg-light px-4 pb-16 pt-8 dark:bg-dark sm:pt-24 md:px-8">
+      <div className="mx-auto max-w-6xl space-y-8">
+        <div className="flex flex-col gap-4 border-b border-stone-200/90 pb-6 dark:border-white/10 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-wider text-primary font-semibold">Admin Area</p>
-            <h1 className="text-3xl md:text-4xl font-black text-dark dark:text-white">Dashboard</h1>
-            <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your portfolio content and keep projects updated.</p>
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">
+              Admin Area
+            </p>
+            <h1 className="mt-1 text-3xl font-black text-stone-950 dark:text-white sm:text-4xl">
+              Dashboard Portfolio
+            </h1>
+            <p className="mt-1.5 text-sm text-stone-500 dark:text-slate-400">
+              Pilih bagian konten di bawah ini untuk menambah, mengubah, atau meninjau data website portfolio.
+            </p>
           </div>
+
           <button
+            type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="bg-red-500 text-white px-4 py-2.5 rounded-lg hover:bg-red-600 disabled:opacity-70 disabled:cursor-not-allowed transition"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/70 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-600 dark:hover:text-white"
           >
-            {loggingOut ? "Logging out..." : "Logout"}
+            <LogOut className="size-4" aria-hidden="true" />
+            <span>{loggingOut ? "Keluar..." : "Keluar"}</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700">
-            <div className="w-11 h-11 rounded-lg bg-primary/10 text-primary flex items-center justify-center mb-4">
-              <Icon className="fas fa-layer-group"></Icon>
-            </div>
-            <h2 className="text-xl font-bold mb-2 dark:text-white">Manage Projects</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-5">Review, search, and delete project entries from your CMS collection.</p>
-            <Link to="/admin/projects" className="inline-flex items-center justify-center gap-2 text-center bg-primary text-white px-4 py-2.5 rounded-lg w-full hover:bg-secondary transition font-semibold">
-              Open Project Manager <Icon className="fas fa-arrow-right text-xs"></Icon>
-            </Link>
-          </div>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {adminModules.map((module) => {
+            const ModuleIcon = module.icon;
+            const PrimaryIcon = module.primaryAction.icon;
+            const SecondaryIcon = module.secondaryAction.icon;
 
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700">
-            <div className="w-11 h-11 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center mb-4">
-              <Icon className="fas fa-plus-circle"></Icon>
-            </div>
-            <h2 className="text-xl font-bold mb-2 dark:text-white">Add New Project</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-5">Publish a new case study with thumbnail, links, stack, and full details.</p>
-            <Link to="/admin/add-project" className="inline-flex items-center justify-center gap-2 text-center bg-emerald-600 text-white px-4 py-2.5 rounded-lg w-full hover:bg-emerald-700 transition font-semibold">
-              Create Project <Icon className="fas fa-wand-magic-sparkles text-xs"></Icon>
-            </Link>
-          </div>
+            return (
+              <section
+                key={module.step}
+                className="flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-darkLight"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs font-bold text-primary">
+                      {module.step}
+                    </span>
+                    <span className="flex size-10 items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                      <ModuleIcon className="size-5" aria-hidden="true" />
+                    </span>
+                  </div>
 
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700">
-            <div className="w-11 h-11 rounded-lg bg-violet-500/10 text-violet-500 flex items-center justify-center mb-4">
-              <Icon className="fas fa-eye"></Icon>
-            </div>
-            <h2 className="text-xl font-bold mb-2 dark:text-white">Preview Public Site</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-5">Open the public portfolio in a new tab and verify content changes quickly.</p>
-            <Link to="/projects" className="inline-flex items-center justify-center gap-2 text-center border border-gray-300 dark:border-slate-600 text-dark dark:text-white px-4 py-2.5 rounded-lg w-full hover:border-primary hover:text-primary transition font-semibold">
-              Open Projects Page <Icon className="fas fa-up-right-from-square text-xs"></Icon>
-            </Link>
-          </div>
+                  <h2 className="mt-4 text-xl font-bold text-stone-950 dark:text-white">
+                    {module.title}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-stone-500 dark:text-slate-400">
+                    {module.description}
+                  </p>
+                </div>
 
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700">
-            <div className="w-11 h-11 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4">
-              <Icon className="fas fa-certificate"></Icon>
-            </div>
-            <h2 className="text-xl font-bold mb-2 dark:text-white">Manage Certifications</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-5">Review and manage certification items shown in the About page carousel.</p>
-            <Link to="/admin/certifications" className="inline-flex items-center justify-center gap-2 text-center bg-amber-600 text-white px-4 py-2.5 rounded-lg w-full hover:bg-amber-700 transition font-semibold">
-              Open Certification Manager <Icon className="fas fa-arrow-right text-xs"></Icon>
-            </Link>
-          </div>
-
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700">
-            <div className="w-11 h-11 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center mb-4">
-              <Icon className="fas fa-award"></Icon>
-            </div>
-            <h2 className="text-xl font-bold mb-2 dark:text-white">Add New Certification</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-5">Publish a new certification with bilingual fields, badge, and thumbnail image.</p>
-            <Link to="/admin/add-certification" className="inline-flex items-center justify-center gap-2 text-center bg-indigo-600 text-white px-4 py-2.5 rounded-lg w-full hover:bg-indigo-700 transition font-semibold">
-              Create Certification <Icon className="fas fa-wand-magic-sparkles text-xs"></Icon>
-            </Link>
-          </div>
-
-          <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-700">
-            <div className="w-11 h-11 rounded-lg bg-cyan-500/10 text-cyan-500 flex items-center justify-center mb-4">
-              <Icon className="fas fa-film"></Icon>
-            </div>
-            <h2 className="text-xl font-bold mb-2 dark:text-white">Manage Movie Lists</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-5">Manage watched picks and want-to-watch list for AFK page, then preview safely.</p>
-            <Link to="/admin/movie-picks" className="inline-flex items-center justify-center gap-2 text-center bg-cyan-600 text-white px-4 py-2.5 rounded-lg w-full hover:bg-cyan-700 transition font-semibold mb-2">
-              Open Movie Manager <Icon className="fas fa-arrow-right text-xs"></Icon>
-            </Link>
-            <Link to="/admin/cinema-log-preview" className="inline-flex items-center justify-center gap-2 text-center border border-gray-300 dark:border-slate-600 text-dark dark:text-white px-4 py-2.5 rounded-lg w-full hover:border-primary hover:text-primary transition font-semibold">
-              Open Preview <Icon className="fas fa-up-right-from-square text-xs"></Icon>
-            </Link>
-          </div>
+                <div className="mt-6 space-y-2.5 border-t border-stone-100 pt-5 dark:border-white/10">
+                  <Link
+                    to={module.primaryAction.to}
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-stone-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary dark:bg-white dark:text-stone-950 dark:hover:bg-primary dark:hover:text-white"
+                  >
+                    <span>{module.primaryAction.label}</span>
+                    <PrimaryIcon className="size-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to={module.secondaryAction.to}
+                    className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-stone-900 hover:text-stone-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white/30"
+                  >
+                    <span>{module.secondaryAction.label}</span>
+                    <SecondaryIcon className="size-4" aria-hidden="true" />
+                  </Link>
+                </div>
+              </section>
+            );
+          })}
         </div>
+
+        <section className="flex flex-col gap-4 rounded-2xl border border-stone-200/90 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-darkLight sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div>
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
+              Pratinjau Cepat
+            </p>
+            <h2 className="mt-1 text-base font-bold text-stone-950 dark:text-white">
+              Cek hasil perubahan di halaman publik
+            </h2>
+            <p className="mt-0.5 text-xs text-stone-500 dark:text-slate-400 sm:text-sm">
+              Buka halaman portfolio publik untuk memastikan proyek dan sertifikasi sudah tampil rapi.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              to="/projects"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2 text-xs font-semibold text-stone-800 transition hover:border-stone-900 hover:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white/30"
+            >
+              <span>Halaman Proyek</span>
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/about"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-stone-300 bg-stone-50 px-4 py-2 text-xs font-semibold text-stone-800 transition hover:border-stone-900 hover:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-white/30"
+            >
+              <span>Halaman About & Sertifikasi</span>
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
       </div>
     </div>
   );
