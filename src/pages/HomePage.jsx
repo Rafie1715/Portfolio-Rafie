@@ -126,25 +126,6 @@ const HomePage = () => {
     },
   };
 
-  const projectGridVariants = {
-    hidden: {},
-    visible: {
-      transition: { staggerChildren: shouldReduceMotion ? 0 : 0.09 },
-    },
-  };
-
-  const projectCardVariants = shouldReduceMotion ? {
-    hidden: { opacity: 1 },
-    visible: { opacity: 1 },
-  } : {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-    },
-  };
-
   if (VALID_LENSES.has(requestedLens) && !showPitchModal) {
     return <Navigate to={'/projects?' + searchParams.toString()} replace />;
   }
@@ -176,7 +157,7 @@ const HomePage = () => {
             variants={revealVariants}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.35 }}
+            viewport={{ once: true, amount: 'some' }}
             className="mb-9 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
           >
             <div className="max-w-2xl text-left">
@@ -199,14 +180,8 @@ const HomePage = () => {
           </motion.div>
 
           <ProjectCatalogStatus loading={loading} error={error} retry={retry} />
-          <motion.div
-            variants={projectGridVariants}
-            initial={shouldReduceMotion ? false : 'hidden'}
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.12 }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8 mb-6 sm:mb-10"
-          >
-            {featuredProjects.map((project) => {
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8 mb-6 sm:mb-10">
+            {featuredProjects.map((project, index) => {
               const title = getData(project.title);
               const shortDesc = getData(project.shortDesc);
               const highlight = projectHighlights[project.id];
@@ -216,7 +191,14 @@ const HomePage = () => {
               return (
                 <motion.div
                   key={project.id}
-                  variants={projectCardVariants}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 'some' }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.45,
+                    delay: shouldReduceMotion ? 0 : index * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                   className="h-full rounded-lg"
                 >
                   <SpotlightCard className="group p-0 overflow-hidden h-full flex flex-col">
@@ -264,7 +246,7 @@ const HomePage = () => {
                 </motion.div>
               );
             })}
-          </motion.div>
+          </div>
 
           <div className="text-center md:hidden">
             <Link to="/projects" className="inline-block px-8 py-3 rounded-lg border border-gray-300 dark:border-slate-700 font-semibold text-dark dark:text-white hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
@@ -298,19 +280,23 @@ const HomePage = () => {
               </Link>
             </div>
 
-            <motion.div
-              variants={projectGridVariants}
-              initial={shouldReduceMotion ? false : 'hidden'}
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.15 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-8"
-            >
-              {featuredBlogs.map((blog) => (
-                <motion.div key={blog.id} variants={projectCardVariants}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {featuredBlogs.map((blog, index) => (
+                <motion.div
+                  key={blog.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 'some' }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.45,
+                    delay: shouldReduceMotion ? 0 : index * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
                   <BlogCard blog={blog} compact />
                 </motion.div>
               ))}
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -321,7 +307,7 @@ const HomePage = () => {
             variants={revealVariants}
             initial={shouldReduceMotion ? false : 'hidden'}
             whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 'some' }}
             className="relative overflow-hidden rounded-2xl border border-stone-200 bg-white px-6 py-10 shadow-sm dark:border-white/10 dark:bg-darkLight sm:px-10 sm:py-14"
           >
             <span

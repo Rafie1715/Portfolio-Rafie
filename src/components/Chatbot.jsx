@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 const MAX_MESSAGE_LENGTH = 600;
-const REQUEST_TIMEOUT_MS = 15_000;
+const REQUEST_TIMEOUT_MS = 20_000;
 
 const createMessageId = () => {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();

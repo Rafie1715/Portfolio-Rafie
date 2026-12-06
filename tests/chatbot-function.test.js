@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import chatbotHandler, { config } from "../netlify/functions/gemini.js";
+import chatbotHandler, { config, createChatHandler } from "../netlify/functions/gemini.js";
 import {
   buildPortfolioSystemInstruction,
   getSuggestedActionIds,
@@ -159,5 +159,48 @@ test("function returns a controlled response when Gemini is not configured", asy
     assert.equal((await response.json()).error.code, "service_unavailable");
   } finally {
     if (originalApiKey) process.env.GEMINI_API_KEY = originalApiKey;
+  }
+});
+
+test("function falls back cleanly when primary Gemini model fails or rejects thinking config", async () => {
+  const originalApiKey = process.env.GEMINI_API_KEY;
+  process.env.GEMINI_API_KEY = "test-gemini-key";
+  const attempted = [];
+
+  const handler = createChatHandler(() => ({
+    chats: {
+      create: ({ model, config: chatConfig }) => ({
+        sendMessage: async () => {
+          attempted.push({ model, thinkingConfig: chatConfig.thinkingConfig });
+          if (attempted.length === 1) {
+            const error = new Error("Model unavailable");
+            error.status = 404;
+            throw error;
+          }
+          return { text: "Rafie works with Kotlin, React, and Python." };
+        },
+      }),
+    },
+  }));
+
+  try {
+    const response = await handler(postRequest({
+      message: "What technologies and engineering skills does Rafie use?",
+      history: [],
+      locale: "en",
+    }));
+
+    assert.equal(response.status, 200);
+    const data = await response.json();
+    assert.match(data.reply, /Kotlin/);
+    assert.deepEqual(data.actions, ["about"]);
+    assert.equal(attempted.length, 2);
+    assert.equal(attempted[0].model, "gemini-3.5-flash-lite");
+    assert.equal(attempted[0].thinkingConfig, undefined);
+    assert.equal(attempted[1].model, "gemini-3.1-flash-lite");
+    assert.equal(attempted[1].thinkingConfig, undefined);
+  } finally {
+    if (originalApiKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = originalApiKey;
   }
 });

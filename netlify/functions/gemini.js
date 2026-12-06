@@ -9,7 +9,14 @@ const MAX_BODY_LENGTH = 16_000;
 const MAX_MESSAGE_LENGTH = 600;
 const MAX_HISTORY_ITEMS = 8;
 const MAX_HISTORY_TEXT_LENGTH = 800;
-const GEMINI_TIMEOUT_MS = 12_000;
+const GEMINI_TIMEOUT_MS = 10_000;
+
+const DEFAULT_MODEL_CANDIDATES = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-3.6-flash",
+  "gemini-2.5-flash-lite",
+];
 
 const responseHeaders = {
   "Cache-Control": "no-store",
@@ -53,7 +60,37 @@ const sanitizeHistory = (history) => {
   return sanitized;
 };
 
-export default async (request) => {
+const getModelCandidates = () => {
+  const configured = process.env.GEMINI_MODEL?.trim();
+  if (!configured) return DEFAULT_MODEL_CANDIDATES;
+  const deduped = DEFAULT_MODEL_CANDIDATES.filter((model) => model !== configured);
+  return [configured, ...deduped];
+};
+
+const sanitizeErrorDetail = (error) => String(error?.message || "")
+  .replace(/AIza[0-9A-Za-z_-]{10,}/g, "[redacted]")
+  .replace(/(api[_-]?key|key)=[^&\s"']+/gi, "$1=[redacted]")
+  .slice(0, 260);
+
+const isTimeoutError = (error) => Number(error?.status) === 504
+  || error?.name === "AbortError"
+  || error?.name === "RequestTimeoutError"
+  || /timed?\s*out|timeout|deadline_exceeded/i.test(error?.message || "");
+
+const isRateLimitError = (error) => Number(error?.status) === 429
+  || /resource_exhausted|quota|rate\s*limit|429/i.test(error?.message || "");
+
+const isAuthOrKeyError = (error) => /api\s*key\s*not\s*valid|api_key_invalid|permission_denied|unauthenticated/i.test(error?.message || "");
+
+const shouldTryFallback = (error) => {
+  if (isAuthOrKeyError(error)) return false;
+  const status = Number(error?.status);
+  if ([400, 404, 429, 500, 502, 503, 504].includes(status)) return true;
+  if (isTimeoutError(error) || isRateLimitError(error)) return true;
+  return /not\s*found|deprecated|unsupported|unavailable|overloaded/i.test(error?.message || "");
+};
+
+export const createChatHandler = (createClient = (apiKey) => new GoogleGenAI({ apiKey })) => async (request) => {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: responseHeaders });
   }
@@ -105,56 +142,94 @@ export default async (request) => {
   }
 
   const locale = payload.locale === "id" ? "id" : "en";
-  if (!process.env.GEMINI_API_KEY) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
     return jsonResponse(503, {
       error: { code: "service_unavailable", message: "The assistant is not configured." },
     });
   }
 
-  try {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const chat = ai.chats.create({
-      model: "gemini-3.5-flash",
-      history,
-      config: {
-        systemInstruction: buildPortfolioSystemInstruction(locale),
-        temperature: 0.2,
-        maxOutputTokens: 320,
-        thinkingConfig: { thinkingBudget: 0 },
-        httpOptions: { timeout: GEMINI_TIMEOUT_MS },
-      },
-    });
+  const ai = createClient(apiKey);
+  const systemInstruction = buildPortfolioSystemInstruction(locale);
+  const candidates = getModelCandidates();
+  let lastError = null;
+  let receivedEmptyReply = false;
 
-    const result = await chat.sendMessage({ message });
-    const reply = result.text?.trim();
+  for (const model of candidates) {
+    try {
+      const chat = ai.chats.create({
+        model,
+        history,
+        config: {
+          systemInstruction,
+          maxOutputTokens: 1024,
+          httpOptions: { timeout: GEMINI_TIMEOUT_MS },
+        },
+      });
 
-    if (!reply) {
-      return jsonResponse(502, {
-        error: { code: "empty_response", message: "The assistant returned an empty response." },
+      const result = await chat.sendMessage({ message });
+      const reply = result?.text?.trim();
+
+      if (reply) {
+        return jsonResponse(200, {
+          reply,
+          actions: getSuggestedActionIds(message),
+        });
+      }
+
+      receivedEmptyReply = true;
+      console.error("Gemini request returned empty reply:", model);
+    } catch (error) {
+      lastError = error;
+      const status = Number(error?.status) || 0;
+      const reason = isTimeoutError(error)
+        ? "timeout"
+        : isRateLimitError(error)
+          ? "rate_limit"
+          : "provider_error";
+
+      console.error("Gemini request failed:", {
+        model,
+        status,
+        reason,
+        detail: sanitizeErrorDetail(error),
+      });
+
+      if (!shouldTryFallback(error)) {
+        break;
+      }
+    }
+  }
+
+  if (lastError) {
+    if (isTimeoutError(lastError)) {
+      return jsonResponse(504, {
+        error: {
+          code: "timeout",
+          message: "The assistant took too long to respond.",
+        },
       });
     }
 
-    return jsonResponse(200, {
-      reply,
-      actions: getSuggestedActionIds(message),
-    });
-  } catch (error) {
-    const timedOut = error?.name === "AbortError"
-      || error?.name === "RequestTimeoutError"
-      || /timed?\s*out|timeout/i.test(error?.message || "");
-
-    console.error('Gemini request failed:', timedOut ? 'timeout' : 'provider_error');
-
-    return jsonResponse(timedOut ? 504 : 502, {
-      error: {
-        code: timedOut ? "timeout" : "provider_error",
-        message: timedOut
-          ? "The assistant took too long to respond."
-          : "The assistant is temporarily unavailable.",
-      },
-    });
+    if (isRateLimitError(lastError)) {
+      return jsonResponse(429, {
+        error: {
+          code: "rate_limit",
+          message: "Too many assistant requests. Please try again shortly.",
+        },
+      });
+    }
   }
+
+  return jsonResponse(502, {
+    error: {
+      code: receivedEmptyReply && !lastError ? "empty_response" : "provider_error",
+      message: "The assistant is temporarily unavailable.",
+    },
+  });
 };
+
+export default createChatHandler();
 
 export const config = {
   path: "/api/chat",
