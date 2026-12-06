@@ -711,6 +711,23 @@ const resources = {
                 no_movies: "No cinema picks are available right now.",
                 no_series: "No series have been added yet.",
                 movies_unavailable: "Movies could not be loaded. Please try again later.",
+                game_log: "Game Log",
+                game_note: "Games I am currently playing, favorites I have finished, and titles queued on my wishlist.",
+                game_filters: {
+                    all: "All",
+                    playing: "Playing",
+                    played: "Played",
+                    wishlist: "Wishlist"
+                },
+                game_status: {
+                    playing: "Playing",
+                    played: "Played",
+                    wishlist: "Wishlist"
+                },
+                no_games: "No games have been added yet.",
+                no_games_in_tab: "No games in this tab yet.",
+                games_unavailable: "Games could not be loaded. Please try again later.",
+                game_attribution: "Game metadata powered by",
                 no_score: "No score yet",
                 show_archive: "Show {{count}} more years",
                 hide_archive: "Hide archive",
@@ -1587,6 +1604,23 @@ const resources = {
                 no_movies: "Belum ada pilihan film yang dapat ditampilkan saat ini.",
                 no_series: "Belum ada serial yang ditambahkan saat ini.",
                 movies_unavailable: "Film belum dapat dimuat. Silakan coba lagi nanti.",
+                game_log: "Catatan Game",
+                game_note: "Game yang sedang saya mainkan, favorit yang pernah ditamatkan, hingga daftar yang ingin dicoba.",
+                game_filters: {
+                    all: "Semua",
+                    playing: "Sedang Dimainkan",
+                    played: "Pernah Main",
+                    wishlist: "Ingin Dimainkan"
+                },
+                game_status: {
+                    playing: "Sedang Main",
+                    played: "Pernah Main",
+                    wishlist: "Wishlist"
+                },
+                no_games: "Belum ada daftar game yang ditambahkan saat ini.",
+                no_games_in_tab: "Belum ada game pada kategori ini.",
+                games_unavailable: "Daftar game belum dapat dimuat. Silakan coba lagi nanti.",
+                game_attribution: "Data game didukung oleh",
                 no_score: "Belum ada skor",
                 show_archive: "Tampilkan {{count}} tahun lainnya",
                 hide_archive: "Tutup arsip",

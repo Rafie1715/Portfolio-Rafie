@@ -35,6 +35,7 @@ const ManageCertifications = lazy(() => import('./pages/admin/ManageCertificatio
 const AddCertification = lazy(() => import('./pages/admin/AddCertification'));
 const EditCertification = lazy(() => import('./pages/admin/EditCertification'));
 const ManageMoviePicks = lazy(() => import('./pages/admin/ManageMoviePicks'));
+const ManageGamePicks = lazy(() => import('./pages/admin/ManageGamePicks'));
 const CinemaLogPreview = lazy(() => import('./pages/admin/CinemaLogPreview'));
 
 function App() {
@@ -172,6 +173,15 @@ function App() {
               element={
                 <RequireAuth>
                   <ManageMoviePicks />
+                </RequireAuth>
+              }
+            />
+
+            <Route
+              path="/admin/games"
+              element={
+                <RequireAuth>
+                  <ManageGamePicks />
                 </RequireAuth>
               }
             />

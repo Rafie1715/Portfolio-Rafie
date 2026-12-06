@@ -1,4 +1,5 @@
 import { fetchMovieDetails, getMediaKey, normalizeMediaType } from '../utils/movieApi';
+import { extractRawgKey, fetchGameDetails, normalizeGameStatus } from '../utils/gameApi';
 import { recordEngagement } from '../utils/engagementApi';
 import Icon from '../components/Icon';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
@@ -50,10 +51,14 @@ const AfkPage = () => {
 
     const [movies, setMovies] = useState([]);
     const [watchlist, setWatchlist] = useState([]);
+    const [games, setGames] = useState([]);
     const [loadingMovies, setLoadingMovies] = useState(true);
     const [moviesError, setMoviesError] = useState(false);
     const [loadingWatchlist, setLoadingWatchlist] = useState(true);
     const [watchlistError, setWatchlistError] = useState(false);
+    const [loadingGames, setLoadingGames] = useState(true);
+    const [gamesError, setGamesError] = useState(false);
+    const [gameFilter, setGameFilter] = useState('all');
     const [discordData, setDiscordData] = useState(null);
     const [reactionPhase, setReactionPhase] = useState('idle');
     const [reactionMessage, setReactionMessage] = useState('');
@@ -78,6 +83,7 @@ const AfkPage = () => {
     const [isAfkHeaderVisible, setIsAfkHeaderVisible] = useState(true);
     const [musicSectionRef, shouldLoadMusic] = useNearViewport();
     const [cinemaSectionRef, shouldLoadCinema] = useNearViewport();
+    const [gamesSectionRef, shouldLoadGames] = useNearViewport('400px 0px');
     const [reactionSectionRef, shouldLoadLeaderboard] = useNearViewport('320px 0px');
     const [watchlistSectionRef, shouldLoadWatchlist] = useNearViewport('360px 0px');
 
@@ -266,6 +272,80 @@ const AfkPage = () => {
         fetchWatchlist();
         return undefined;
     }, [dbFirestore, loadingFirebase, shouldLoadWatchlist]);
+
+    useEffect(() => {
+        if (!shouldLoadGames || loadingFirebase) return undefined;
+
+        const fetchGames = async () => {
+            if (!dbFirestore) {
+                setLoadingGames(false);
+                return;
+            }
+
+            try {
+                setLoadingGames(true);
+                setGamesError(false);
+                const snapshot = await getDocs(query(collection(dbFirestore, 'gamePicks'), where('isPublished', '==', true)));
+                const items = snapshot.docs
+                    .map((entry) => ({ id: entry.id, ...entry.data() }))
+                    .filter((item) => item.isPublished !== false)
+                    .map((item) => ({
+                        pickId: item.id,
+                        rawgSlug: extractRawgKey(item.rawgSlug ?? item.slug ?? ''),
+                        status: normalizeGameStatus(item.status),
+                        platform: String(item.platform || '').trim(),
+                        myRating: Number.isFinite(Number(item.myRating)) && item.myRating !== null && item.myRating !== ''
+                            ? Number(item.myRating)
+                            : null,
+                        note: String(item.note || '').trim(),
+                        order: Number.isFinite(Number(item.order)) ? Number(item.order) : Number.MAX_SAFE_INTEGER,
+                    }))
+                    .filter((item) => Boolean(item.rawgSlug))
+                    .sort((a, b) => a.order - b.order);
+
+                if (items.length === 0) {
+                    setGames([]);
+                    return;
+                }
+
+                const detailData = await fetchGameDetails(items);
+                const gameMap = new Map();
+                for (const game of Array.isArray(detailData) ? detailData : []) {
+                    if (!game) continue;
+                    if (game.requestedKey) gameMap.set(String(game.requestedKey).toLowerCase(), game);
+                    if (game.slug) gameMap.set(String(game.slug).toLowerCase(), game);
+                    if (game.id) gameMap.set(String(game.id), game);
+                }
+
+                const enrichedGames = items
+                    .map((item) => {
+                        const game = gameMap.get(item.rawgSlug);
+                        if (!game) return null;
+                        return {
+                            ...game,
+                            pickId: item.pickId,
+                            status: item.status,
+                            customPlatform: item.platform,
+                            myRating: item.myRating,
+                            note: item.note,
+                            order: item.order,
+                        };
+                    })
+                    .filter(Boolean);
+
+                setGames(enrichedGames);
+            } catch (error) {
+                console.error('Error fetching games:', error);
+                setGamesError(true);
+                setGames([]);
+            } finally {
+                setLoadingGames(false);
+            }
+        };
+
+        fetchGames();
+        return undefined;
+    }, [dbFirestore, loadingFirebase, shouldLoadGames]);
 
     useEffect(() => {
         if (!DISCORD_ID) return;
@@ -493,6 +573,23 @@ const AfkPage = () => {
     const getMovieRating = (movie) => {
         const rating = Number(movie?.myRating ?? movie?.vote_average);
         return Number.isFinite(rating) ? rating.toFixed(1) : '-';
+    };
+
+    const gameCounts = {
+        all: games.length,
+        playing: games.filter((game) => game.status === 'playing').length,
+        played: games.filter((game) => game.status === 'played').length,
+        wishlist: games.filter((game) => game.status === 'wishlist').length,
+    };
+
+    const filteredGames = gameFilter === 'all'
+        ? games
+        : games.filter((game) => game.status === gameFilter);
+
+    const getGameScoreLabel = (game) => {
+        if (Number.isFinite(game?.myRating)) return `${game.myRating.toFixed(1)}/10`;
+        if (Number.isFinite(game?.rating) && game.rating > 0) return `${game.rating.toFixed(1)}/5`;
+        return null;
     };
 
     const currentMoments = [
@@ -789,6 +886,159 @@ const AfkPage = () => {
                                     <span>{statusInfo.isOnline ? t('afk.currently_live') : t('afk.chilling')}</span>
                                 </div>
                             </div>
+                        </motion.section>
+
+                        <motion.section ref={gamesSectionRef} variants={itemVariants} className="border-t border-slate-200 dark:border-slate-700 pt-8">
+                            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-8">
+                                <div className="flex items-start gap-4">
+                                    <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-primary/10 text-primary" aria-hidden="true">
+                                        <Icon className="fas fa-gamepad text-lg" />
+                                    </span>
+                                    <div>
+                                        <h2 className="text-2xl font-bold text-dark dark:text-white">{t('afk.game_log')}</h2>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-2xl">{t('afk.game_note')}</p>
+                                    </div>
+                                </div>
+
+                                {!loadingGames && games.length > 0 && (
+                                    <div
+                                        role="tablist"
+                                        aria-label={t('afk.game_log')}
+                                        className="inline-flex flex-wrap self-start sm:self-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/70 p-1 gap-0.5"
+                                    >
+                                        {[
+                                            { key: 'all', label: t('afk.game_filters.all'), count: gameCounts.all },
+                                            { key: 'playing', label: t('afk.game_filters.playing'), count: gameCounts.playing },
+                                            { key: 'played', label: t('afk.game_filters.played'), count: gameCounts.played },
+                                            { key: 'wishlist', label: t('afk.game_filters.wishlist'), count: gameCounts.wishlist },
+                                        ].map((option) => {
+                                            const active = gameFilter === option.key;
+                                            return (
+                                                <button
+                                                    key={option.key}
+                                                    type="button"
+                                                    role="tab"
+                                                    aria-selected={active}
+                                                    onClick={() => setGameFilter(option.key)}
+                                                    className={`relative rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                                                        active
+                                                            ? 'text-white dark:text-slate-950'
+                                                            : 'text-gray-600 hover:text-dark dark:text-gray-300 dark:hover:text-white'
+                                                    }`}
+                                                >
+                                                    {active && (
+                                                        <motion.span
+                                                            layoutId="afk-game-filter"
+                                                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                                                            className="absolute inset-0 rounded-lg bg-slate-900 dark:bg-white"
+                                                        />
+                                                    )}
+                                                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                                                        <span>{option.label}</span>
+                                                        <span className={`font-mono text-[11px] ${active ? 'opacity-80' : 'opacity-60'}`}>
+                                                            {option.count}
+                                                        </span>
+                                                    </span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+
+                            {loadingGames ? (
+                                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                    {[0, 1, 2].map((item) => (
+                                        <div key={item} className="h-64 rounded-xl bg-slate-200/70 dark:bg-slate-800 animate-pulse" />
+                                    ))}
+                                </div>
+                            ) : filteredGames.length === 0 ? (
+                                <div className="text-sm text-gray-500 dark:text-gray-400 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl px-5 py-8 text-center">
+                                    {gamesError
+                                        ? t('afk.games_unavailable')
+                                        : games.length === 0
+                                            ? t('afk.no_games')
+                                            : t('afk.no_games_in_tab')}
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                        {filteredGames.map((game) => {
+                                            const releaseYear = game.released ? game.released.split('-')[0] : '';
+                                            const platformText = game.customPlatform || (Array.isArray(game.platforms) ? game.platforms.slice(0, 2).join(', ') : '');
+                                            const scoreLabel = getGameScoreLabel(game);
+                                            const statusStyle =
+                                                game.status === 'playing'
+                                                    ? 'bg-emerald-950/85 text-emerald-300'
+                                                    : game.status === 'wishlist'
+                                                        ? 'bg-amber-950/85 text-amber-200'
+                                                        : 'bg-slate-950/85 text-white';
+
+                                            return (
+                                                <a
+                                                    key={game.pickId || game.slug}
+                                                    href={`https://rawg.io/games/${game.slug}`}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="group flex flex-col overflow-hidden rounded-xl border border-stone-200/90 bg-white transition hover:border-primary/50 hover:shadow-sm dark:border-white/10 dark:bg-darkLight"
+                                                >
+                                                    <div className="relative aspect-video w-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                                                        {game.background_image && (
+                                                            <img
+                                                                src={game.background_image}
+                                                                alt={game.name}
+                                                                loading="lazy"
+                                                                decoding="async"
+                                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                            />
+                                                        )}
+                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+                                                        <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm ${statusStyle}`}>
+                                                            {game.status === 'playing' && (
+                                                                <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+                                                            )}
+                                                            <span>{t(`afk.game_status.${game.status}`)}</span>
+                                                        </span>
+                                                        {scoreLabel && (
+                                                            <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-slate-950/80 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-300 backdrop-blur-sm">
+                                                                <Icon className="fas fa-star text-[10px]" aria-hidden="true" />
+                                                                <span>{scoreLabel}</span>
+                                                            </span>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="flex flex-1 flex-col p-4">
+                                                        <h3 className="text-base font-bold text-dark dark:text-white line-clamp-1 group-hover:text-primary transition-colors">
+                                                            {game.name}
+                                                        </h3>
+                                                        <p className="mt-1 text-xs text-gray-500 dark:text-gray-400 line-clamp-1">
+                                                            {[releaseYear, ...(Array.isArray(game.genres) ? game.genres.slice(0, 2) : [])]
+                                                                .filter(Boolean)
+                                                                .join(' · ')}
+                                                        </p>
+                                                        {platformText && (
+                                                            <p className="mt-2 inline-flex w-fit items-center rounded-md bg-stone-100 px-2 py-0.5 font-mono text-[11px] font-medium text-stone-600 dark:bg-slate-800 dark:text-slate-300">
+                                                                {platformText}
+                                                            </p>
+                                                        )}
+                                                        {game.note && (
+                                                            <p className="mt-2.5 text-sm leading-relaxed text-gray-600 dark:text-gray-300 line-clamp-2">
+                                                                {game.note}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </a>
+                                            );
+                                        })}
+                                    </div>
+                                    <p className="mt-4 text-right text-[11px] text-gray-400 dark:text-slate-500">
+                                        {t('afk.game_attribution')}{' '}
+                                        <a href="https://rawg.io" target="_blank" rel="noreferrer" className="underline hover:text-primary">
+                                            RAWG
+                                        </a>
+                                    </p>
+                                </>
+                            )}
                         </motion.section>
 
                         <motion.section ref={reactionSectionRef} variants={itemVariants} className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-5 md:p-7 shadow-sm">

@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Film,
   FolderKanban,
+  Gamepad2,
   LogOut,
   Plus,
 } from "lucide-react";
@@ -64,6 +65,23 @@ const adminModules = [
       icon: ExternalLink,
     },
   },
+  {
+    step: "04",
+    title: "Daftar Game (AFK)",
+    description:
+      "Kurasi game yang sedang dimainkan, sudah tamat, dan wishlist menggunakan slug atau ID dari RAWG.io.",
+    icon: Gamepad2,
+    primaryAction: {
+      label: "Kelola Daftar Game",
+      to: "/admin/games",
+      icon: ArrowRight,
+    },
+    secondaryAction: {
+      label: "Lihat Halaman AFK",
+      to: "/afk",
+      icon: ExternalLink,
+    },
+  },
 ];
 
 const Dashboard = () => {
@@ -110,7 +128,7 @@ const Dashboard = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {adminModules.map((module) => {
             const ModuleIcon = module.icon;
             const PrimaryIcon = module.primaryAction.icon;

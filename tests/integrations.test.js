@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { integrationEnv } from '../netlify/functions/_shared/integrationEnv.js';
 import { handleEvent as github } from '../netlify/functions/github.js';
 import { handleEvent as movies } from '../netlify/functions/movies.js';
+import { handleEvent as games } from '../netlify/functions/games.js';
 import { handleEvent as spotify } from '../netlify/functions/spotify.js';
 import { handleEvent as spotifyTop } from '../netlify/functions/spotify-top.js';
 
@@ -116,4 +117,51 @@ test('movies endpoint loads and normalizes mixed TMDB movies and TV series', asy
       { id: 1396, media_type: 'tv', title: 'Breaking Bad', release_date: '2008-01-20' },
     ]
   );
+});
+
+test('games endpoint loads and normalizes RAWG games by slug and numeric ID', async t => {
+  const originalKey = process.env.RAWG_API_KEY;
+  const originalFetch = globalThis.fetch;
+  process.env.RAWG_API_KEY = 'test-rawg-key';
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalKey === undefined) delete process.env.RAWG_API_KEY;
+    else process.env.RAWG_API_KEY = originalKey;
+  });
+
+  globalThis.fetch = async (url) => {
+    const parsed = new URL(url);
+    assert.equal(parsed.searchParams.get('key'), 'test-rawg-key');
+    if (parsed.pathname === '/api/games/elden-ring') {
+      return Response.json({
+        id: 326243,
+        slug: 'elden-ring',
+        name: 'Elden Ring',
+        released: '2022-02-25',
+        background_image: 'https://media.rawg.io/media/games/elden-ring.jpg',
+        rating: 4.4,
+        metacritic: 96,
+        genres: [{ name: 'Action' }, { name: 'RPG' }],
+        parent_platforms: [{ platform: { name: 'PC' } }, { platform: { name: 'PlayStation' } }],
+      });
+    }
+    return Response.json({}, { status: 404 });
+  };
+
+  const response = await games({ httpMethod: 'GET', queryStringParameters: { ids: 'elden-ring,missing-game' } });
+  assert.equal(response.statusCode, 200);
+  const body = JSON.parse(response.body);
+  assert.equal(body.length, 1);
+  assert.deepEqual(body[0], {
+    id: 326243,
+    slug: 'elden-ring',
+    requestedKey: 'elden-ring',
+    name: 'Elden Ring',
+    released: '2022-02-25',
+    background_image: 'https://media.rawg.io/media/games/elden-ring.jpg',
+    rating: 4.4,
+    metacritic: 96,
+    genres: ['Action', 'RPG'],
+    platforms: ['PC', 'PlayStation'],
+  });
 });

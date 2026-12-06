@@ -6,11 +6,13 @@ import { uploadImage } from '../src/utils/uploadImage.js';
 import { createEngagementHandler } from '../netlify/functions/engagement.js';
 import { webHandler } from '../netlify/functions/_shared/webHandler.js';
 import { handleEvent as movies } from '../netlify/functions/movies.js';
-import { parseMediaItems, parseMovieIds } from '../netlify/functions/_shared/upstream.js';
+import { handleEvent as games } from '../netlify/functions/games.js';
+import { parseGameIds, parseMediaItems, parseMovieIds } from '../netlify/functions/_shared/upstream.js';
 import { safeUrl } from '../src/utils/safeUrl.js';
 import { mergeProjectCatalog } from '../src/utils/projectCatalog.js';
 import { mergeCertificationCatalog } from '../src/utils/certificationCatalog.js';
 import { fetchMovieDetails } from '../src/utils/movieApi.js';
+import { extractRawgKey, fetchGameDetails } from '../src/utils/gameApi.js';
 import chatbot from '../netlify/functions/gemini.js';
 
 const event = body => ({ httpMethod: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer test-token' }, body: JSON.stringify(body) });
@@ -88,6 +90,10 @@ test('movie API rejects amplification and invalid IDs before making upstream cal
   assert.deepEqual(parseMediaItems('42,movie:42,tv:42,tv:1396').map(item => item.key), ['movie:42', 'tv:42', 'tv:1396']);
   for (const ids of ['1e10', '1/secret', '0', '-1', '1.2', 'anime:1', 'tv:0', Array(61).fill('1').join(',')]) assert.equal((await movies({ httpMethod: 'GET', queryStringParameters: { ids } })).statusCode, 400);
   assert.equal((await movies({ httpMethod: 'POST' })).statusCode, 405);
+  assert.deepEqual(parseGameIds('Elden-Ring,elden-ring,3498'), ['elden-ring', '3498']);
+  assert.equal(extractRawgKey('https://rawg.io/games/red-dead-redemption-2/'), 'red-dead-redemption-2');
+  for (const ids of ['../secret', 'elden_ring', '-bad', 'a/b', Array(41).fill('elden-ring').join(',')]) assert.equal((await games({ httpMethod: 'GET', queryStringParameters: { ids } })).statusCode, 400);
+  assert.equal((await games({ httpMethod: 'POST' })).statusCode, 405);
 });
 test('CMS content rejects executable and ambiguous URLs while preserving normal links', () => {
   for (const input of ['javascript:alert(1)', 'data:text/html,x', '//evil.test', '/\\evil.test', 'java\nscript:alert(1)', 'https://user:password@evil.test']) assert.equal(safeUrl(input), '');
@@ -126,6 +132,16 @@ test('large curated movie lists are split into bounded requests without losing o
   ]);
   assert.deepEqual(seenTokens, ['550', 'tv:550', 'tv:1396']);
   assert.deepEqual(mixed.map(item => `${item.media_type}:${item.id}`), ['movie:550', 'tv:550', 'tv:1396']);
+
+  const gameBatches = [];
+  globalThis.fetch = async url => {
+    const keys = new URL(url, 'https://portfolio.test').searchParams.get('ids').split(',');
+    gameBatches.push(keys.length);
+    return new Response(JSON.stringify(keys.map((slug, idx) => ({ id: idx + 1, slug, requestedKey: slug, name: slug }))));
+  };
+  const slugs = Array.from({ length: 45 }, (_, i) => `game-${i + 1}`);
+  assert.deepEqual((await fetchGameDetails(slugs.map((rawgSlug) => ({ rawgSlug })))).map(item => item.slug), slugs);
+  assert.deepEqual(gameBatches, [40, 5]);
 });
 
 test('chatbot rejects cross-site and oversized streams before invoking the paid API', async () => {
@@ -137,7 +153,7 @@ test('chatbot rejects cross-site and oversized streams before invoking the paid 
 });
 
 test('modern function routes enforce methods and return JSON security headers', async () => {
-  for (const name of ['projects', 'public-certifications', 'movies', 'github', 'spotify', 'spotify-top', 'engagement', 'certifications']) {
+  for (const name of ['projects', 'public-certifications', 'movies', 'games', 'github', 'spotify', 'spotify-top', 'engagement', 'certifications']) {
     const endpoint = await import(`../netlify/functions/${name}.js`);
     const method = ['engagement', 'certifications'].includes(name) ? 'GET' : 'POST';
     const response = await endpoint.default(new Request(`https://portfolio.test/api/${name}`, { method }));

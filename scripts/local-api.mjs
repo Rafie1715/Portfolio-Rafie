@@ -5,12 +5,13 @@ import * as certifications from '../netlify/functions/certifications.js';
 import * as engagement from '../netlify/functions/engagement.js';
 import * as github from '../netlify/functions/github.js';
 import * as movies from '../netlify/functions/movies.js';
+import * as games from '../netlify/functions/games.js';
 import * as spotify from '../netlify/functions/spotify.js';
 import * as spotifyTop from '../netlify/functions/spotify-top.js';
 import * as gemini from '../netlify/functions/gemini.js';
 
 const endpoints = { projects, 'public-certifications': publicCertifications, certifications,
-  engagement, github, movies, spotify, 'spotify-top': spotifyTop, gemini };
+  engagement, github, movies, games, spotify, 'spotify-top': spotifyTop, gemini };
 const json = (status, error) => new Response(JSON.stringify({ error }), {
   status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' },
 });

@@ -3,6 +3,7 @@ const legacyNames = {
   TMDB_API_KEY: 'VITE_TMDB_API_KEY',
   SPOTIFY_CLIENT_ID: 'VITE_SPOTIFY_CLIENT_ID',
   SPOTIFY_CLIENT_SECRET: 'VITE_SPOTIFY_CLIENT_SECRET',
+  RAWG_API_KEY: 'VITE_RAWG_API_KEY',
 };
 
 export function integrationEnv(name) {

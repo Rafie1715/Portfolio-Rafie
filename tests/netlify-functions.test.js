@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 test('Netlify endpoints cold-start without experimental require(esm) and expose only the modern entry point', () => {
   const output = execFileSync(process.execPath, ['--no-experimental-require-module', '--input-type=module', '-e', `
     import assert from 'node:assert/strict';
-    for (const name of ['projects', 'public-certifications', 'certifications', 'engagement', 'github', 'movies', 'spotify', 'spotify-top', 'gemini']) {
+    for (const name of ['projects', 'public-certifications', 'certifications', 'engagement', 'github', 'movies', 'games', 'spotify', 'spotify-top', 'gemini']) {
       const endpoint = await import('./netlify/functions/' + name + '.js');
       assert.equal(Object.hasOwn(endpoint, 'handler'), false, name + ' must not export the legacy handler');
       assert.equal(typeof endpoint.default, 'function', name);

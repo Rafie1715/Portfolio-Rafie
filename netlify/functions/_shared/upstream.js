@@ -29,3 +29,22 @@ export function parseMediaItems(raw = '') {
   }
   return items;
 }
+
+export function parseGameIds(raw = '') {
+  if (!raw) return [];
+  if (typeof raw !== 'string' || raw.length > 2048) throw new Error('Invalid game IDs.');
+  const parts = raw.split(',');
+  if (parts.length > 40) throw new Error('Use at most 40 valid game slugs or IDs.');
+  const seen = new Set();
+  const items = [];
+  for (const part of parts) {
+    const normalized = part.trim().toLowerCase();
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,118}[a-z0-9])?$/.test(normalized)) {
+      throw new Error('Use at most 40 valid game slugs or IDs.');
+    }
+    if (seen.has(normalized)) continue;
+    seen.add(normalized);
+    items.push(normalized);
+  }
+  return items;
+}

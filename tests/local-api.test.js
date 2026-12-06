@@ -15,7 +15,7 @@ async function serve(t, modules) {
 
 test('both URL styles use real function validation without a separate proxy server', async t => {
   const origin = await serve(t);
-  for (const name of ['projects', 'public-certifications', 'certifications', 'engagement', 'github', 'movies', 'spotify', 'spotify-top', 'gemini']) {
+  for (const name of ['projects', 'public-certifications', 'certifications', 'engagement', 'github', 'movies', 'games', 'spotify', 'spotify-top', 'gemini']) {
     const method = ['certifications', 'engagement', 'gemini'].includes(name) ? 'GET' : 'POST';
     for (const path of [`/api/${name === 'gemini' ? 'chat' : name}`, `/.netlify/functions/${name}`]) {
       const res = await fetch(origin + path, { method });
