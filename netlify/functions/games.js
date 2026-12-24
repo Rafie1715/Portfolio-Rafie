@@ -43,7 +43,7 @@ export const handleEvent = async (event) => {
   if (parsedIds.length === 0) {
     return {
       statusCode: 200,
-      headers: { 'X-Content-Type-Options': 'nosniff', 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60, s-maxage=300' },
+      headers: { 'X-Content-Type-Options': 'nosniff', 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400' },
       body: JSON.stringify([]),
     };
   }
@@ -69,7 +69,7 @@ export const handleEvent = async (event) => {
 
     return {
       statusCode: 200,
-      headers: { 'X-Content-Type-Options': 'nosniff', 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60, s-maxage=300' },
+      headers: { 'X-Content-Type-Options': 'nosniff', 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400' },
       body: JSON.stringify(orderedGames),
     };
   } catch {

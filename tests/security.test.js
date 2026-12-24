@@ -12,7 +12,7 @@ import { safeUrl } from '../src/utils/safeUrl.js';
 import { mergeProjectCatalog } from '../src/utils/projectCatalog.js';
 import { mergeCertificationCatalog } from '../src/utils/certificationCatalog.js';
 import { fetchMovieDetails } from '../src/utils/movieApi.js';
-import { extractRawgKey, fetchGameDetails } from '../src/utils/gameApi.js';
+import { extractRawgKey, fetchGameDetails, getOptimizedRawgImage } from '../src/utils/gameApi.js';
 import chatbot from '../netlify/functions/gemini.js';
 
 const event = body => ({ httpMethod: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer test-token' }, body: JSON.stringify(body) });
@@ -92,6 +92,14 @@ test('movie API rejects amplification and invalid IDs before making upstream cal
   assert.equal((await movies({ httpMethod: 'POST' })).statusCode, 405);
   assert.deepEqual(parseGameIds('Elden-Ring,elden-ring,3498'), ['elden-ring', '3498']);
   assert.equal(extractRawgKey('https://rawg.io/games/red-dead-redemption-2/'), 'red-dead-redemption-2');
+  assert.equal(
+    getOptimizedRawgImage('https://media.rawg.io/media/games/456/example.jpg'),
+    'https://media.rawg.io/media/crop/600/400/games/456/example.jpg'
+  );
+  assert.equal(
+    getOptimizedRawgImage('https://media.rawg.io/media/crop/600/400/games/456/example.jpg'),
+    'https://media.rawg.io/media/crop/600/400/games/456/example.jpg'
+  );
   for (const ids of ['../secret', 'elden_ring', '-bad', 'a/b', Array(41).fill('elden-ring').join(',')]) assert.equal((await games({ httpMethod: 'GET', queryStringParameters: { ids } })).statusCode, 400);
   assert.equal((await games({ httpMethod: 'POST' })).statusCode, 405);
 });

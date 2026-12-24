@@ -1,5 +1,5 @@
 import { fetchMovieDetails, getMediaKey, normalizeMediaType } from '../utils/movieApi';
-import { extractRawgKey, fetchGameDetails, normalizeGameStatus } from '../utils/gameApi';
+import { extractRawgKey, fetchGameDetails, getOptimizedRawgImage, normalizeGameStatus } from '../utils/gameApi';
 import { recordEngagement } from '../utils/engagementApi';
 import Icon from '../components/Icon';
 import { lazy, Suspense, useState, useEffect, useRef } from 'react';
@@ -15,6 +15,40 @@ const SpotifyTopTracks = lazy(() => import('../components/SpotifyTopTracks'));
 
 const AMBIENT_EQUALIZER_BARS = [42, 78, 58, 112, 72, 132, 88, 54, 104, 68, 122, 48];
 const AMBIENT_FILM_FRAMES = Array.from({ length: 9 });
+const INITIAL_VISIBLE_GAMES = 9;
+
+const GameCoverImage = ({ src, alt }) => {
+    const optimizedSrc = getOptimizedRawgImage(src, 600, 400);
+    const [currentSrc, setCurrentSrc] = useState(optimizedSrc || src || '');
+    const [loaded, setLoaded] = useState(false);
+
+    if (!currentSrc) return null;
+
+    return (
+        <>
+            {!loaded && (
+                <div className="absolute inset-0 animate-pulse bg-slate-200 dark:bg-slate-800" aria-hidden="true" />
+            )}
+            <img
+                src={currentSrc}
+                alt={alt}
+                width={600}
+                height={400}
+                loading="lazy"
+                decoding="async"
+                onLoad={() => setLoaded(true)}
+                onError={() => {
+                    if (src && currentSrc !== src) {
+                        setCurrentSrc(src);
+                    } else {
+                        setLoaded(true);
+                    }
+                }}
+                className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+            />
+        </>
+    );
+};
 
 const useNearViewport = (rootMargin = '480px 0px') => {
     const ref = useRef(null);
@@ -59,6 +93,7 @@ const AfkPage = () => {
     const [loadingGames, setLoadingGames] = useState(true);
     const [gamesError, setGamesError] = useState(false);
     const [gameFilter, setGameFilter] = useState('all');
+    const [showAllGames, setShowAllGames] = useState(false);
     const [discordData, setDiscordData] = useState(null);
     const [reactionPhase, setReactionPhase] = useState('idle');
     const [reactionMessage, setReactionMessage] = useState('');
@@ -83,9 +118,9 @@ const AfkPage = () => {
     const [isAfkHeaderVisible, setIsAfkHeaderVisible] = useState(true);
     const [musicSectionRef, shouldLoadMusic] = useNearViewport();
     const [cinemaSectionRef, shouldLoadCinema] = useNearViewport();
-    const [gamesSectionRef, shouldLoadGames] = useNearViewport('400px 0px');
-    const [reactionSectionRef, shouldLoadLeaderboard] = useNearViewport('320px 0px');
-    const [watchlistSectionRef, shouldLoadWatchlist] = useNearViewport('360px 0px');
+    const [gamesSectionRef, shouldLoadGames] = useNearViewport('950px 0px');
+    const [reactionSectionRef, shouldLoadLeaderboard] = useNearViewport('420px 0px');
+    const [watchlistSectionRef, shouldLoadWatchlist] = useNearViewport('700px 0px');
 
     useEffect(() => {
         const element = afkHeaderRef.current;
@@ -585,6 +620,7 @@ const AfkPage = () => {
     const filteredGames = gameFilter === 'all'
         ? games
         : games.filter((game) => game.status === gameFilter);
+    const visibleGames = showAllGames ? filteredGames : filteredGames.slice(0, INITIAL_VISIBLE_GAMES);
 
     const getGameScoreLabel = (game) => {
         if (Number.isFinite(game?.myRating)) return `${game.myRating.toFixed(1)}/10`;
@@ -919,7 +955,10 @@ const AfkPage = () => {
                                                     type="button"
                                                     role="tab"
                                                     aria-selected={active}
-                                                    onClick={() => setGameFilter(option.key)}
+                                                    onClick={() => {
+                                                        setGameFilter(option.key);
+                                                        setShowAllGames(false);
+                                                    }}
                                                     className={`relative rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
                                                         active
                                                             ? 'text-white dark:text-slate-950'
@@ -963,7 +1002,7 @@ const AfkPage = () => {
                             ) : (
                                 <>
                                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                                        {filteredGames.map((game) => {
+                                        {visibleGames.map((game) => {
                                             const releaseYear = game.released ? game.released.split('-')[0] : '';
                                             const platformText = game.customPlatform || (Array.isArray(game.platforms) ? game.platforms.slice(0, 2).join(', ') : '');
                                             const scoreLabel = getGameScoreLabel(game);
@@ -984,13 +1023,7 @@ const AfkPage = () => {
                                                 >
                                                     <div className="relative aspect-video w-full overflow-hidden bg-slate-200 dark:bg-slate-800">
                                                         {game.background_image && (
-                                                            <img
-                                                                src={game.background_image}
-                                                                alt={game.name}
-                                                                loading="lazy"
-                                                                decoding="async"
-                                                                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                                            />
+                                                            <GameCoverImage key={game.background_image} src={game.background_image} alt={game.name} />
                                                         )}
                                                         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
                                                         <span className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm ${statusStyle}`}>
@@ -1031,12 +1064,27 @@ const AfkPage = () => {
                                             );
                                         })}
                                     </div>
-                                    <p className="mt-4 text-right text-[11px] text-gray-400 dark:text-slate-500">
-                                        {t('afk.game_attribution')}{' '}
-                                        <a href="https://rawg.io" target="_blank" rel="noreferrer" className="underline hover:text-primary">
-                                            RAWG
-                                        </a>
-                                    </p>
+                                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                                        {filteredGames.length > INITIAL_VISIBLE_GAMES ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAllGames((current) => !current)}
+                                                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-600 px-4 py-2 text-xs font-bold text-dark dark:text-white hover:border-primary hover:text-primary transition-colors"
+                                                aria-expanded={showAllGames}
+                                            >
+                                                <Icon className={`fas ${showAllGames ? 'fa-chevron-up' : 'fa-chevron-down'}`} aria-hidden="true" />
+                                                {showAllGames
+                                                    ? t('afk.show_less_games')
+                                                    : t('afk.show_more_games', { count: filteredGames.length - INITIAL_VISIBLE_GAMES })}
+                                            </button>
+                                        ) : <span />}
+                                        <p className="text-[11px] text-gray-400 dark:text-slate-500">
+                                            {t('afk.game_attribution')}{' '}
+                                            <a href="https://rawg.io" target="_blank" rel="noreferrer" className="underline hover:text-primary">
+                                                RAWG
+                                            </a>
+                                        </p>
+                                    </div>
                                 </>
                             )}
                         </motion.section>
