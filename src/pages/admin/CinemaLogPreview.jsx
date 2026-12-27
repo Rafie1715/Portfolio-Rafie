@@ -6,7 +6,7 @@ import { ArrowLeft, Star } from 'lucide-react';
 import SEO from '../../components/SEO';
 import PageTransition from '../../components/PageTransition';
 import { useFirebaseInit } from '../../hooks/useFirebaseInit';
-import { fetchMovieDetails, getMediaKey, normalizeMediaType } from '../../utils/movieApi';
+import { fetchMovieDetails, getMediaKey, mergeCinemaMovies, normalizeMediaType } from '../../utils/movieApi';
 
 const CinemaLogPreview = () => {
   const { dbFirestore } = useFirebaseInit('dbFirestore');
@@ -34,6 +34,9 @@ const CinemaLogPreview = () => {
           .map((item) => ({
             movieId: Number.parseInt(String(item.movieId), 10),
             mediaType: normalizeMediaType(item.mediaType),
+            note: item.note || '',
+            isFavorite: Boolean(item.isFavorite),
+            myRating: item.myRating,
             order: Number.isFinite(Number(item.order)) ? Number(item.order) : Number.MAX_SAFE_INTEGER,
           }))
           .filter((item) => Number.isFinite(item.movieId) && item.movieId > 0)
@@ -45,11 +48,7 @@ const CinemaLogPreview = () => {
         }
 
         const adminMovies = await fetchMovieDetails(picks);
-        const adminKeys = new Set(adminMovies.map((item) => getMediaKey(item)));
-        setMovies([
-          ...adminMovies,
-          ...legacyMovies.filter((item) => !adminKeys.has(getMediaKey(item))),
-        ]);
+        setMovies(mergeCinemaMovies(picks, adminMovies, legacyMovies));
       } catch (error) {
         console.error('Error loading cinema log preview:', error);
       } finally {
@@ -160,7 +159,9 @@ const CinemaLogPreview = () => {
               <div className="space-y-10">
                 {moviesByYear.map(([year, yearMovies]) => {
                   const fav = yearMovies.find((movie) => movie.isFavorite);
-                  const others = yearMovies.filter((movie) => !movie.isFavorite);
+                  const others = fav
+                    ? yearMovies.filter((movie) => getMediaKey(movie) !== getMediaKey(fav))
+                    : yearMovies;
 
                   return (
                     <div key={year}>

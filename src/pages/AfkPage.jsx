@@ -1,4 +1,4 @@
-import { fetchMovieDetails, getMediaKey, normalizeMediaType } from '../utils/movieApi';
+import { fetchMovieDetails, getMediaKey, mergeCinemaMovies, normalizeMediaType } from '../utils/movieApi';
 import { extractRawgKey, fetchGameDetails, getOptimizedRawgImage, normalizeGameStatus } from '../utils/gameApi';
 import { recordEngagement } from '../utils/engagementApi';
 import Icon from '../components/Icon';
@@ -202,6 +202,9 @@ const AfkPage = () => {
                     .map((item) => ({
                         movieId: Number.parseInt(String(item.movieId), 10),
                         mediaType: normalizeMediaType(item.mediaType),
+                        note: item.note || '',
+                        isFavorite: Boolean(item.isFavorite),
+                        myRating: item.myRating,
                         order: Number.isFinite(Number(item.order)) ? Number(item.order) : Number.MAX_SAFE_INTEGER,
                     }))
                     .filter((item) => Number.isFinite(item.movieId) && item.movieId > 0)
@@ -213,20 +216,7 @@ const AfkPage = () => {
                 }
 
                 const detailData = await fetchMovieDetails(picks);
-                const adminMovies = Array.isArray(detailData) ? detailData : [];
-
-                if (adminMovies.length === 0) {
-                    setMovies(legacyMovies);
-                    return;
-                }
-
-                const adminKeys = new Set(adminMovies.map((movie) => getMediaKey(movie)));
-                const mergedMovies = [
-                    ...adminMovies,
-                    ...legacyMovies.filter((movie) => !adminKeys.has(getMediaKey(movie))),
-                ];
-
-                setMovies(mergedMovies);
+                setMovies(mergeCinemaMovies(picks, detailData, legacyMovies));
             } catch (error) {
                 setMoviesError(true);
                 console.error("Error fetching movies:", error);
@@ -814,7 +804,9 @@ const AfkPage = () => {
                                     <div className="space-y-10">
                                         {visibleMovieGroups.map(([year, yearMovies]) => {
                                             const favorite = yearMovies.find((movie) => movie.isFavorite);
-                                            const otherMovies = yearMovies.filter((movie) => !movie.isFavorite);
+                                            const otherMovies = favorite
+                                                ? yearMovies.filter((movie) => getMediaKey(movie) !== getMediaKey(favorite))
+                                                : yearMovies;
 
                                             return (
                                                 <div key={year}>

@@ -9,6 +9,7 @@ import {
   Plus,
   RefreshCw,
   Save,
+  Star,
   Trash2,
   Tv,
 } from "lucide-react";
@@ -21,13 +22,15 @@ import {
 } from "../../components/admin/AdminFormPrimitives";
 import { useFirebaseInit } from "../../hooks/useFirebaseInit";
 import { useToast } from "../../hooks/useToast";
-import { normalizeMediaType } from "../../utils/movieApi";
+import { normalizeMediaType, parsePersonalRating } from "../../utils/movieApi";
 
 const defaultFormState = {
   movieId: "",
   mediaType: "movie",
   note: "",
   order: "",
+  myRating: "",
+  isFavorite: false,
   isPublished: true,
 };
 
@@ -78,14 +81,19 @@ const ManageMoviePicks = () => {
             const right = b?.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
             return right - left;
           })
-          .map((item) => ({
-            ...item,
-            movieId: Number(item.movieId || 0),
-            mediaType: normalizeMediaType(item.mediaType),
-            note: item.note || "",
-            order: Number.isFinite(Number(item.order)) ? Number(item.order) : "",
-            isPublished: item.isPublished !== false,
-          }));
+          .map((item) => {
+            const ratingValue = parsePersonalRating(item.myRating);
+            return {
+              ...item,
+              movieId: Number(item.movieId || 0),
+              mediaType: normalizeMediaType(item.mediaType),
+              note: item.note || "",
+              order: Number.isFinite(Number(item.order)) ? Number(item.order) : "",
+              myRating: ratingValue !== null ? String(ratingValue) : "",
+              isFavorite: Boolean(item.isFavorite),
+              isPublished: item.isPublished !== false,
+            };
+          });
 
         setPicks(list);
         if (!silent) {
@@ -119,6 +127,11 @@ const ManageMoviePicks = () => {
     [picks]
   );
 
+  const favoriteCount = useMemo(
+    () => picks.filter((item) => Boolean(item.isFavorite)).length,
+    [picks]
+  );
+
   const movieCount = useMemo(
     () => picks.filter((item) => normalizeMediaType(item.mediaType) === "movie").length,
     [picks]
@@ -133,7 +146,9 @@ const ManageMoviePicks = () => {
     () =>
       listFilter === "all"
         ? picks
-        : picks.filter((item) => normalizeMediaType(item.mediaType) === listFilter),
+        : listFilter === "favorite"
+          ? picks.filter((item) => Boolean(item.isFavorite))
+          : picks.filter((item) => normalizeMediaType(item.mediaType) === listFilter),
     [listFilter, picks]
   );
 
@@ -170,6 +185,19 @@ const ManageMoviePicks = () => {
       return;
     }
 
+    let parsedRating = null;
+    if (!isWatchlist && form.myRating.trim() !== "") {
+      parsedRating = parsePersonalRating(form.myRating);
+      if (parsedRating === null) {
+        showToast({
+          type: "error",
+          title: "Rating tidak valid",
+          message: "Masukkan rating pribadi antara 0 sampai 10 (contoh: 9.2).",
+        });
+        return;
+      }
+    }
+
     const mediaType = normalizeMediaType(form.mediaType);
 
     try {
@@ -185,12 +213,23 @@ const ManageMoviePicks = () => {
         updatedAt: new Date(),
       };
 
+      if (!isWatchlist) {
+        payload.isFavorite = Boolean(form.isFavorite);
+        payload.myRating = parsedRating;
+      }
+
       const docRef = await addDoc(collection(dbFirestore, collectionName), payload);
 
       setPicks((prev) =>
-        [...prev, { ...payload, id: docRef.id }].sort(
-          (a, b) => normalizeOrder(a?.order) - normalizeOrder(b?.order)
-        )
+        [
+          ...prev,
+          {
+            ...payload,
+            id: docRef.id,
+            myRating: parsedRating !== null ? String(parsedRating) : "",
+            isFavorite: Boolean(payload.isFavorite),
+          },
+        ].sort((a, b) => normalizeOrder(a?.order) - normalizeOrder(b?.order))
       );
       resetForm();
       showToast({
@@ -241,16 +280,36 @@ const ManageMoviePicks = () => {
       return;
     }
 
+    let parsedRating = null;
+    if (!isWatchlist && String(pick.myRating || "").trim() !== "") {
+      parsedRating = parsePersonalRating(pick.myRating);
+      if (parsedRating === null) {
+        showToast({
+          type: "error",
+          title: "Rating tidak valid",
+          message: "Masukkan rating pribadi antara 0 sampai 10 (contoh: 9.2).",
+        });
+        return;
+      }
+    }
+
     try {
       setSavingId(pick.id);
-      await updateDoc(doc(dbFirestore, collectionName, pick.id), {
+      const updatePayload = {
         movieId,
         mediaType,
         note: String(pick.note || "").trim(),
         order: orderValue,
         isPublished: pick.isPublished !== false,
         updatedAt: new Date(),
-      });
+      };
+
+      if (!isWatchlist) {
+        updatePayload.isFavorite = Boolean(pick.isFavorite);
+        updatePayload.myRating = parsedRating;
+      }
+
+      await updateDoc(doc(dbFirestore, collectionName, pick.id), updatePayload);
 
       setPicks((prev) =>
         [...prev]
@@ -262,6 +321,8 @@ const ManageMoviePicks = () => {
                   mediaType,
                   note: String(pick.note || "").trim(),
                   order: orderValue,
+                  isFavorite: Boolean(pick.isFavorite),
+                  myRating: parsedRating !== null ? String(parsedRating) : "",
                 }
               : item
           )
@@ -279,6 +340,38 @@ const ManageMoviePicks = () => {
         type: "error",
         title: "Gagal menyimpan",
         message: `Tidak dapat memperbarui ${itemLabel}.`,
+      });
+    } finally {
+      setSavingId("");
+    }
+  };
+
+  const handleToggleFavorite = async (pick) => {
+    if (!dbFirestore || savingId || isWatchlist) return;
+
+    const nextState = !pick.isFavorite;
+    try {
+      setSavingId(pick.id);
+      await updateDoc(doc(dbFirestore, collectionName, pick.id), {
+        isFavorite: nextState,
+        updatedAt: new Date(),
+      });
+      setPicks((prev) =>
+        prev.map((item) => (item.id === pick.id ? { ...item, isFavorite: nextState } : item))
+      );
+      showToast({
+        type: "success",
+        title: nextState ? "Ditandai Best of the Year" : "Dilepas dari Best of the Year",
+        message: nextState
+          ? "Judul ini akan tampil sebagai kartu utama di tahun rilisnya pada halaman AFK."
+          : "Judul dikembalikan ke tampilan poster biasa.",
+      });
+    } catch (error) {
+      console.error("Error toggling Best of the Year state:", error);
+      showToast({
+        type: "error",
+        title: "Gagal memperbarui",
+        message: "Tidak dapat mengubah status Best of the Year.",
       });
     } finally {
       setSavingId("");
@@ -348,7 +441,7 @@ const ManageMoviePicks = () => {
 
   return (
     <div className="admin-page min-h-screen bg-light px-4 pb-16 pt-8 dark:bg-dark sm:pt-24 md:px-8">
-      <div className="mx-auto max-w-5xl space-y-6">
+      <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3.5">
             <Link
@@ -366,7 +459,7 @@ const ManageMoviePicks = () => {
                 Kelola Film & Series
               </h1>
               <p className="mt-1 text-sm text-stone-500 dark:text-slate-400">
-                Atur film maupun serial TV yang tampil di halaman AFK menggunakan TMDB ID, catatan pribadi, dan urutan tampil.
+                Atur film maupun serial TV yang tampil di halaman AFK, tandai Best of the Year, serta isi rating pribadi dan catatan.
               </p>
             </div>
           </div>
@@ -422,7 +515,7 @@ const ManageMoviePicks = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className={`grid grid-cols-2 gap-3 ${isWatchlist ? "sm:grid-cols-4" : "sm:grid-cols-5"}`}>
             <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-2.5 dark:border-white/10 dark:bg-darkLight">
               <p className="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-slate-400">
                 Total
@@ -447,6 +540,16 @@ const ManageMoviePicks = () => {
                 {seriesCount}
               </p>
             </div>
+            {!isWatchlist && (
+              <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-2.5 dark:border-white/10 dark:bg-darkLight">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-slate-400">
+                  Best / Year
+                </p>
+                <p className="mt-0.5 font-mono text-xl font-bold text-amber-600 dark:text-amber-400">
+                  {favoriteCount}
+                </p>
+              </div>
+            )}
             <div className="rounded-xl border border-stone-200/90 bg-white px-4 py-2.5 dark:border-white/10 dark:bg-darkLight">
               <p className="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-slate-400">
                 Tayang
@@ -504,15 +607,15 @@ const ManageMoviePicks = () => {
                 </div>
               </AdminField>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className={`grid grid-cols-1 gap-4 ${isWatchlist ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
                 <AdminField
                   id="movie-tmdb-id"
                   label={isFormSeries ? "TMDB TV / Series ID" : "TMDB Movie ID"}
                   required
                   helper={
                     isFormSeries
-                      ? "Buka themoviedb.org, pilih serial TV, lalu salin angka di URL. Contoh: themoviedb.org/tv/1396-breaking-bad -> isi 1396."
-                      : "Buka themoviedb.org, pilih film, lalu salin angka di URL. Contoh: themoviedb.org/movie/299534-avengers-endgame -> isi 299534."
+                      ? "Buka themoviedb.org, pilih serial TV, lalu salin angka di URL. Contoh: themoviedb.org/tv/1396 -> isi 1396."
+                      : "Buka themoviedb.org, pilih film, lalu salin angka di URL. Contoh: themoviedb.org/movie/299534 -> isi 299534."
                   }
                 >
                   <input
@@ -531,7 +634,7 @@ const ManageMoviePicks = () => {
                   id="movie-order"
                   label="Urutan Tampil"
                   optional
-                  helper={`Angka lebih kecil tampil lebih awal. Kosongkan agar otomatis ditempatkan di urutan #${picks.length + 1}.`}
+                  helper={`Angka lebih kecil tampil lebih awal. Kosongkan agar otomatis di urutan #${picks.length + 1}.`}
                 >
                   <input
                     id="movie-order"
@@ -543,6 +646,27 @@ const ManageMoviePicks = () => {
                     className={adminInputClass}
                   />
                 </AdminField>
+
+                {!isWatchlist && (
+                  <AdminField
+                    id="movie-rating"
+                    label="Rating Pribadi (0–10)"
+                    optional
+                    helper="Opsional. Kosongkan jika ingin memakai skor rata-rata otomatis dari TMDB."
+                  >
+                    <input
+                      id="movie-rating"
+                      type="number"
+                      min="0"
+                      max="10"
+                      step="0.1"
+                      value={form.myRating}
+                      onChange={(event) => setForm((prev) => ({ ...prev, myRating: event.target.value }))}
+                      placeholder="Contoh: 9.2"
+                      className={adminInputClass}
+                    />
+                  </AdminField>
+                )}
               </div>
 
               <AdminField
@@ -573,15 +697,29 @@ const ManageMoviePicks = () => {
                 />
               </AdminField>
 
-              <AdminToggleCard
-                id="movie-publish-now"
-                checked={form.isPublished}
-                onChange={(event) =>
-                  setForm((prev) => ({ ...prev, isPublished: event.target.checked }))
-                }
-                title="Langsung tampilkan di halaman AFK"
-                description="Hilangkan centang jika ingin menyimpan judul ini sebagai arsip tersembunyi terlebih dahulu."
-              />
+              <div className={`grid grid-cols-1 gap-3 ${!isWatchlist ? "md:grid-cols-2" : ""}`}>
+                {!isWatchlist && (
+                  <AdminToggleCard
+                    id="movie-best-of-year"
+                    checked={form.isFavorite}
+                    onChange={(event) =>
+                      setForm((prev) => ({ ...prev, isFavorite: event.target.checked }))
+                    }
+                    title="Jadikan Best of the Year"
+                    description="Menampilkan judul ini sebagai kartu utama berukuran besar di tahun rilisnya pada halaman AFK."
+                  />
+                )}
+
+                <AdminToggleCard
+                  id="movie-publish-now"
+                  checked={form.isPublished}
+                  onChange={(event) =>
+                    setForm((prev) => ({ ...prev, isPublished: event.target.checked }))
+                  }
+                  title="Langsung tampilkan di halaman AFK"
+                  description="Hilangkan centang jika ingin menyimpan judul ini sebagai arsip tersembunyi terlebih dahulu."
+                />
+              </div>
 
               <div className="flex justify-end">
                 <button
@@ -613,7 +751,11 @@ const ManageMoviePicks = () => {
         <AdminSection
           step="02"
           title={listTitle}
-          description="Ubah tipe, TMDB ID, urutan tampil, atau catatan langsung di baris tabel, lalu klik Simpan pada baris tersebut."
+          description={
+            isWatchlist
+              ? "Ubah tipe, TMDB ID, urutan tampil, atau catatan langsung di baris tabel, lalu klik Simpan pada baris tersebut."
+              : "Klik tombol bintang untuk langsung menandai Best of the Year. Perubahan tipe, TMDB ID, urutan, rating, atau catatan disimpan melalui tombol Simpan."
+          }
         >
           {picks.length > 0 && (
             <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -621,6 +763,7 @@ const ManageMoviePicks = () => {
                 { key: "all", label: `Semua (${picks.length})` },
                 { key: "movie", label: `Film (${movieCount})` },
                 { key: "tv", label: `Series (${seriesCount})` },
+                ...(!isWatchlist ? [{ key: "favorite", label: `Best of the Year (${favoriteCount})` }] : []),
               ].map((filter) => (
                 <button
                   key={filter.key}
@@ -661,9 +804,19 @@ const ManageMoviePicks = () => {
                     <th className="px-4 py-3 text-left font-mono text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
                       Urutan
                     </th>
+                    {!isWatchlist && (
+                      <th className="px-4 py-3 text-left font-mono text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
+                        Rating
+                      </th>
+                    )}
                     <th className="px-4 py-3 text-left font-mono text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
                       Catatan
                     </th>
+                    {!isWatchlist && (
+                      <th className="px-4 py-3 text-left font-mono text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
+                        Best / Year
+                      </th>
+                    )}
                     <th className="px-4 py-3 text-left font-mono text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-slate-400">
                       Status
                     </th>
@@ -721,7 +874,22 @@ const ManageMoviePicks = () => {
                             className={`${adminInputClass} w-20 font-mono`}
                           />
                         </td>
-                        <td data-label="Catatan" className="min-w-[240px] px-4 py-3.5 align-top">
+                        {!isWatchlist && (
+                          <td data-label="Rating" className="px-4 py-3.5 align-top">
+                            <input
+                              type="number"
+                              min="0"
+                              max="10"
+                              step="0.1"
+                              aria-label="Rating pribadi"
+                              placeholder="TMDB"
+                              value={pick.myRating || ""}
+                              onChange={(event) => updateDraft(pick.id, "myRating", event.target.value)}
+                              className={`${adminInputClass} w-20 font-mono`}
+                            />
+                          </td>
+                        )}
+                        <td data-label="Catatan" className="min-w-[210px] px-4 py-3.5 align-top">
                           <textarea
                             value={pick.note || ""}
                             rows={2}
@@ -731,6 +899,27 @@ const ManageMoviePicks = () => {
                             className={adminTextareaClass}
                           />
                         </td>
+                        {!isWatchlist && (
+                          <td data-label="Best / Year" className="px-4 py-3.5 align-top">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFavorite(pick)}
+                              disabled={savingId === pick.id}
+                              aria-pressed={Boolean(pick.isFavorite)}
+                              className={`inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition ${
+                                pick.isFavorite
+                                  ? "bg-amber-50 text-amber-700 ring-1 ring-amber-300 hover:bg-amber-100 dark:bg-amber-950/50 dark:text-amber-300 dark:ring-amber-700/70"
+                                  : "bg-stone-100 text-stone-600 ring-1 ring-stone-200 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700"
+                              }`}
+                            >
+                              <Star
+                                className={`size-3.5 ${pick.isFavorite ? "fill-current" : ""}`}
+                                aria-hidden="true"
+                              />
+                              <span>{pick.isFavorite ? "Best" : "Biasa"}</span>
+                            </button>
+                          </td>
+                        )}
                         <td data-label="Status" className="px-4 py-3.5 align-top">
                           <button
                             type="button"
