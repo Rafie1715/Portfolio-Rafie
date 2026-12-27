@@ -137,27 +137,27 @@ const ExperienceDocShowcase = ({
           setIsHovered(false);
         }
       }}
-      className="timeline-document group/stage flex flex-col overflow-hidden rounded-xl border border-gray-200/90 bg-gray-50 shadow-sm transition-colors hover:border-primary/60 dark:border-slate-700/90 dark:bg-slate-900"
+      className="timeline-document group/stage flex flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-recessed)] transition-colors hover:border-[var(--border-active)]"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#05070B]">
         <img
           src={currentSrc}
           alt=""
           aria-hidden="true"
           loading="lazy"
           decoding="async"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl transition-all duration-500 dark:opacity-40"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-xl transition-all duration-500"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/20 to-slate-950/50"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05070B]/70 via-[#05070B]/20 to-[#05070B]/55"
         />
 
         <button
           type="button"
           onClick={() => onOpenFullscreen(activeIndex)}
           aria-label={t("experience.open_docs", { title })}
-          className="relative z-10 flex h-full w-full cursor-zoom-in items-center justify-center p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary sm:p-2.5"
+          className="relative z-10 flex h-full w-full cursor-zoom-in items-center justify-center p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-neural)] sm:p-2.5"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.img
@@ -180,20 +180,20 @@ const ExperienceDocShowcase = ({
         </button>
 
         <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
-            <ImageIcon className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#05070B]/80 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md">
+            <ImageIcon className="h-3.5 w-3.5 text-[#22D3EE]" aria-hidden="true" />
             <span>
               {activeIndex + 1} / {total}
             </span>
           </span>
 
           {total > 1 && (
-            <span className="hidden items-center gap-1.5 rounded-full bg-slate-950/70 px-2.5 py-1 text-[11px] font-medium text-slate-200 backdrop-blur-md sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-[#05070B]/75 px-2.5 py-1 text-[11px] font-medium text-slate-200 backdrop-blur-md sm:inline-flex">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
                   isPlaying
-                    ? "animate-pulse bg-emerald-400"
-                    : "bg-amber-400"
+                    ? "bg-[#34D399]"
+                    : "bg-[#F59E0B]"
                 }`}
               />
               <span>
@@ -223,7 +223,7 @@ const ExperienceDocShowcase = ({
                   ? t("experience.play_slideshow")
                   : t("experience.pause_slideshow")
               }
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/75 text-white backdrop-blur-md transition hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-[#05070B]/80 text-white backdrop-blur-md transition hover:border-[#22D3EE] hover:text-[#22D3EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
             >
               {isManualPaused ? (
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
@@ -241,7 +241,7 @@ const ExperienceDocShowcase = ({
             }}
             aria-label={t("experience.open_docs", { title })}
             title={t("experience.expand_photo")}
-            className="flex h-8 items-center gap-1.5 rounded-full bg-slate-950/75 px-2.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="flex h-8 items-center gap-1.5 rounded-full border border-white/15 bg-[#05070B]/80 px-2.5 text-xs font-medium text-white backdrop-blur-md transition hover:border-[#22D3EE] hover:text-[#22D3EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
           >
             <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{t("experience.expand_photo")}</span>
@@ -254,7 +254,7 @@ const ExperienceDocShowcase = ({
               type="button"
               onClick={goPrev}
               aria-label={t("experience.previous_photo")}
-              className="absolute left-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-white opacity-85 backdrop-blur-md transition hover:bg-primary hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:opacity-0 sm:group-hover/stage:opacity-100"
+              className="absolute left-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#05070B]/75 text-white opacity-85 backdrop-blur-md transition hover:border-[#22D3EE] hover:text-[#22D3EE] hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] sm:opacity-0 sm:group-hover/stage:opacity-100"
             >
               <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -262,7 +262,7 @@ const ExperienceDocShowcase = ({
               type="button"
               onClick={goNext}
               aria-label={t("experience.next_photo")}
-              className="absolute right-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-slate-950/70 text-white opacity-85 backdrop-blur-md transition hover:bg-primary hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:opacity-0 sm:group-hover/stage:opacity-100"
+              className="absolute right-2.5 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#05070B]/75 text-white opacity-85 backdrop-blur-md transition hover:border-[#22D3EE] hover:text-[#22D3EE] hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] sm:opacity-0 sm:group-hover/stage:opacity-100"
             >
               <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -272,27 +272,27 @@ const ExperienceDocShowcase = ({
         {total > 1 && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1 bg-white/15"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1 bg-white/10"
           >
             {isPlaying ? (
               <motion.div
                 key={`progress-${activeIndex}`}
-                initial={{ width: "0%" }}
-                animate={{ width: "100%" }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
                 transition={{
                   duration: durationMs / 1000,
                   ease: "linear",
                 }}
-                className="h-full bg-primary"
+                className="h-full origin-left bg-[#22D3EE]"
               />
             ) : (
-              <div className="h-full w-1/3 bg-amber-400/70" />
+              <div className="h-full w-1/3 bg-[#F59E0B]/75" />
             )}
           </div>
         )}
       </div>
 
-      <div className="flex flex-col gap-2 border-t border-gray-200/80 bg-white/90 p-2.5 dark:border-slate-700/80 dark:bg-slate-900/90">
+      <div className="flex flex-col gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
         {total > 1 && (
           <div
             ref={stripRef}
@@ -316,9 +316,9 @@ const ExperienceDocShowcase = ({
                     total,
                   })}
                   onClick={() => setActiveIndex(docIdx)}
-                  className={`relative h-11 w-16 flex-none overflow-hidden rounded-md border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`relative h-11 w-16 flex-none overflow-hidden rounded-md border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-neural)] ${
                     isActive
-                      ? "border-primary opacity-100 shadow-sm"
+                      ? "border-[var(--accent-neural)] opacity-100"
                       : "border-transparent opacity-55 hover:opacity-90"
                   }`}
                 >
@@ -335,17 +335,17 @@ const ExperienceDocShowcase = ({
           </div>
         )}
 
-        <div className="flex items-center justify-between px-1 text-xs font-semibold text-gray-600 dark:text-gray-300">
+        <div className="flex items-center justify-between px-1 text-xs font-medium text-[var(--text-muted)]">
           <span className="flex items-center gap-1.5">
-            <ImageIcon className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <ImageIcon className="h-3.5 w-3.5 text-[var(--accent-neural)]" aria-hidden="true" />
             <span>{t("experience.docs")}</span>
-            <span className="text-gray-400 dark:text-slate-500">•</span>
+            <span aria-hidden="true">·</span>
             <span>{t("experience.photo_count", { count: total })}</span>
           </span>
           <button
             type="button"
             onClick={() => onOpenFullscreen(activeIndex)}
-            className="font-semibold text-primary hover:underline focus:outline-none focus-visible:underline"
+            className="font-semibold text-[var(--accent-neural)] hover:underline focus:outline-none focus-visible:underline"
           >
             {t("experience.view_docs")}
           </button>
@@ -417,11 +417,11 @@ const Timeline = () => {
     <div ref={timelineRef} data-experience-timeline className="relative mx-auto max-w-6xl px-4 sm:px-6">
       <div
         aria-hidden="true"
-        className="absolute bottom-8 left-[39px] top-8 w-0.5 overflow-hidden rounded-full bg-gray-200 dark:bg-slate-700/80 sm:left-[51px]"
+        className="absolute bottom-8 left-[39px] top-8 w-0.5 overflow-hidden rounded-full bg-[var(--border-subtle)] sm:left-[51px]"
       >
         <motion.div
           style={{ scaleY: reduceMotion ? 1 : lineScaleY }}
-          className="h-full w-full origin-top rounded-full bg-primary"
+          className="h-full w-full origin-top rounded-full bg-[var(--accent-neural)]"
         />
       </div>
 
@@ -438,8 +438,9 @@ const Timeline = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{
-                duration: reduceMotion ? 0 : 0.32,
+                duration: reduceMotion ? 0 : 0.35,
                 delay: reduceMotion ? 0 : Math.min(index * 0.04, 0.12),
+                ease: [0.16, 1, 0.3, 1],
               }}
               className="relative flex items-start gap-4 sm:gap-6"
             >
@@ -450,15 +451,15 @@ const Timeline = () => {
                     alt={`${experience.org} logo`}
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full rounded-md object-contain p-1.5"
+                    className="h-full w-full rounded-lg bg-white/95 object-contain p-1.5"
                   />
                 ) : (
-                  <Icon className="h-6 w-6 text-primary" aria-hidden="true" />
+                  <Icon className="h-6 w-6 text-[var(--accent-neural)]" aria-hidden="true" />
                 )}
               </JourneyMilestone>
 
-              <div className="min-w-0 flex-1 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-slate-700 dark:bg-slate-800/90 sm:p-6 lg:p-7">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
+              <div className="min-w-0 flex-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm transition-colors hover:border-[var(--border-active)] sm:p-6 lg:p-7">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
                   <div
                     className={
                       experience.docs?.length > 0
@@ -468,19 +469,19 @@ const Timeline = () => {
                   >
                     <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <h3 className="text-lg font-bold text-dark dark:text-white sm:text-xl">
+                        <h3 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
                           {localizedTitle}
                         </h3>
-                        <p className="mt-1 text-sm font-semibold text-gray-700 dark:text-gray-300">
+                        <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
                           {experience.org}
                         </p>
                         {experience.type && (
-                          <p className="mt-1 inline-block rounded-md bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                          <p className="mt-1.5 inline-block rounded-md border border-[var(--border-subtle)] bg-[var(--bg-recessed)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]">
                             {localize(experience.type)}
                           </p>
                         )}
                       </div>
-                      <time className="flex-none rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary dark:bg-primary/20">
+                      <time className="flex-none rounded-full border border-[var(--border-active)] bg-[var(--glow-neural)] px-3 py-1 text-xs font-semibold text-[var(--accent-neural)]">
                         {localize(experience.date)}
                       </time>
                     </div>
@@ -489,20 +490,20 @@ const Timeline = () => {
                       {descriptions.map((description) => (
                         <li
                           key={description}
-                          className="flex gap-3 text-sm leading-6 text-gray-600 dark:text-gray-300"
+                          className="flex gap-3 text-sm leading-6 text-[var(--text-secondary)]"
                         >
-                          <span className="mt-2.5 h-1.5 w-1.5 flex-none rounded-full bg-primary" />
+                          <span className="mt-2.5 h-1.5 w-1.5 flex-none rounded-full bg-[var(--accent-neural)]" />
                           <span>{description}</span>
                         </li>
                       ))}
                     </ul>
 
                     {experience.techStack?.length > 0 && (
-                      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4 dark:border-slate-700/80">
+                      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-4">
                         {experience.techStack.map((tech) => (
                           <span
                             key={tech}
-                            className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200"
+                            className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-recessed)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]"
                           >
                             <TechnologyLabel technology={tech} />
                           </span>
@@ -546,7 +547,7 @@ const Timeline = () => {
             animate={{ opacity: 1 }}
             exit={reduceMotion ? undefined : { opacity: 0 }}
             transition={{ duration: reduceMotion ? 0 : 0.18 }}
-            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-black/92 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#05070B]/92 p-4 backdrop-blur-md"
             onClick={() => setGallery(null)}
           >
             <div
@@ -561,7 +562,7 @@ const Timeline = () => {
                     current: gallery.index + 1,
                     total: gallery.docs.length,
                   })}
-                  className="max-h-[78vh] max-w-full rounded-lg object-contain shadow-2xl"
+                  className="max-h-[78vh] max-w-full rounded-lg border border-white/10 object-contain shadow-2xl"
                 />
 
                 {gallery.docs.length > 1 && (
@@ -570,7 +571,7 @@ const Timeline = () => {
                       type="button"
                       onClick={() => moveGallery(-1)}
                       aria-label={t("experience.previous_photo")}
-                      className="absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-2"
+                      className="absolute left-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:border-[#22D3EE] hover:text-[#22D3EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] sm:left-2"
                     >
                       <ChevronLeft className="h-6 w-6" aria-hidden="true" />
                     </button>
@@ -578,7 +579,7 @@ const Timeline = () => {
                       type="button"
                       onClick={() => moveGallery(1)}
                       aria-label={t("experience.next_photo")}
-                      className="absolute right-0 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-2"
+                      className="absolute right-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:border-[#22D3EE] hover:text-[#22D3EE] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] sm:right-2"
                     >
                       <ChevronRight className="h-6 w-6" aria-hidden="true" />
                     </button>
@@ -587,10 +588,10 @@ const Timeline = () => {
               </div>
 
               <div className="flex w-full max-w-3xl flex-col items-center gap-2.5">
-                <div className="flex items-center gap-3 rounded-full bg-white/10 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur-md">
+                <div className="flex items-center gap-3 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-md">
                   <span>{gallery.title}</span>
-                  <span className="text-white/40">•</span>
-                  <span>
+                  <span className="text-white/40">·</span>
+                  <span className="text-[#22D3EE]">
                     {gallery.index + 1} / {gallery.docs.length}
                   </span>
                 </div>
@@ -606,7 +607,7 @@ const Timeline = () => {
                         }
                         className={`h-12 w-18 flex-none overflow-hidden rounded-md border-2 transition ${
                           idx === gallery.index
-                            ? "border-primary opacity-100 scale-105"
+                            ? "scale-105 border-[#22D3EE] opacity-100"
                             : "border-transparent opacity-50 hover:opacity-85"
                         }`}
                       >
@@ -625,7 +626,7 @@ const Timeline = () => {
                 type="button"
                 onClick={() => setGallery(null)}
                 aria-label={t("experience.close_gallery")}
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:border-red-400 hover:bg-red-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

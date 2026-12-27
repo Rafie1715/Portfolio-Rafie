@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Laptop, Sparkles } from 'lucide-react';
+import { Laptop } from 'lucide-react';
 
 const WorkspaceDesk3D = lazy(() => import('./WorkspaceDesk3D'));
 
@@ -17,19 +17,12 @@ const supportsWebGL = () => {
 export default function WorkspaceDeskPreview() {
   const { t } = useTranslation();
   const ref = useRef(null);
-  const [canRender3D, setCanRender3D] = useState(false);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && supportsWebGL()) {
-      setCanRender3D(true);
-    }
-  }, []);
+  const [canRender3D] = useState(() => typeof window !== 'undefined' && supportsWebGL());
+  const [inView, setInView] = useState(() => typeof window === 'undefined' || !('IntersectionObserver' in window));
 
   useEffect(() => {
     const el = ref.current;
     if (!el || !('IntersectionObserver' in window)) {
-      setInView(true);
       return undefined;
     }
 
@@ -68,9 +61,8 @@ export default function WorkspaceDeskPreview() {
     <div ref={ref} className="w-full">
       <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
-            <Sparkles size={13} className="text-amber-500" aria-hidden="true" />
-            <span>{t('workspace.desk_3d.eyebrow')}</span>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            {t('workspace.desk_3d.eyebrow')}
           </p>
           <h2 className="mt-1 text-2xl font-black text-dark dark:text-white sm:text-3xl">
             {t('workspace.desk_3d.title')}

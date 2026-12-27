@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Laptop, Lightbulb, Monitor, RotateCcw, Smartphone, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
+import { Laptop, Lightbulb, Monitor, RotateCcw, Smartphone, ZoomIn, ZoomOut } from 'lucide-react';
 
-function createTerminalTexture(isDark) {
+function createTerminalTexture() {
   if (typeof document === 'undefined') return null;
 
   const canvas = document.createElement('canvas');
@@ -314,7 +314,7 @@ function LaptopDevice({ isDark, terminalTexture, onClick, isFocused }) {
   );
 }
 
-function VerticalMonitor({ isDark, editorTexture, onClick, isFocused }) {
+function VerticalMonitor({ editorTexture, onClick, isFocused }) {
   return (
     <group
       position={[1.1, 0.77, -0.1]}
@@ -751,7 +751,7 @@ export default function WorkspaceDesk3D({ labels = {} }) {
       <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
         <div className="rounded-xl border border-slate-700/60 bg-slate-900/80 px-3.5 py-1.5 backdrop-blur-md shadow-md">
           <p className="flex items-center gap-2 text-xs font-bold text-white">
-            <Sparkles size={14} className="text-amber-400" aria-hidden="true" />
+            <Monitor size={14} className="text-cyan-400" aria-hidden="true" />
             <span>{labels.title || 'Virtual Workstation Diorama'}</span>
           </p>
         </div>

@@ -18,148 +18,265 @@ export default function Navbar() {
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const scrollScaleX = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
+    stiffness: 260,
+    damping: 26,
+    mass: 0.8,
     restDelta: 0.001,
   });
   const lang = normalizeLanguage(i18n.resolvedLanguage || i18n.language);
+
   useEffect(() => {
-    const scroll = () => setScrolled(window.scrollY > 20);
-    scroll(); window.addEventListener('scroll', scroll, { passive: true });
+    const scroll = () => setScrolled(window.scrollY > 16);
+    scroll();
+    window.addEventListener('scroll', scroll, { passive: true });
     return () => window.removeEventListener('scroll', scroll);
   }, []);
+
   useEffect(() => {
     const queryLanguage = new URLSearchParams(location.search).get('lang');
     if (queryLanguage === 'en' || queryLanguage === 'id') i18n.changeLanguage(queryLanguage);
   }, [location.search, i18n]);
+
   useEffect(() => {
     if (!open) return undefined;
-    const close = event => {
-      if (event.type === 'keydown' && event.key === 'Escape') { setOpen(false); trigger.current?.focus(); }
-      if (event.type === 'pointerdown' && !nav.current?.contains(event.target)) setOpen(false);
+    const close = (event) => {
+      if (event.type === 'keydown' && event.key === 'Escape') {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+      if (event.type === 'pointerdown' && !nav.current?.contains(event.target)) {
+        setOpen(false);
+      }
     };
-    document.addEventListener('keydown', close); document.addEventListener('pointerdown', close);
-    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
+    document.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', close);
+    return () => {
+      document.removeEventListener('keydown', close);
+      document.removeEventListener('pointerdown', close);
+    };
   }, [open]);
+
   const toggleLanguage = () => {
     const next = lang === 'en' ? 'id' : 'en';
     i18n.changeLanguage(next);
-    const nextParams = new URLSearchParams(params); nextParams.set('lang', next); setParams(nextParams, { replace: true });
+    const nextParams = new URLSearchParams(params);
+    nextParams.set('lang', next);
+    setParams(nextParams, { replace: true });
   };
+
   const openCommandPalette = () => {
     window.dispatchEvent(new CustomEvent('open-command-palette'));
   };
 
   const links = ['home', 'about', 'projects', 'blog', 'contact'];
-  const to = key => key === 'home' ? '/' : '/' + key;
-  return <nav ref={nav} aria-label={t('common.nav')} className={'fixed inset-x-0 top-0 z-50 border-b transition-colors ' + (scrolled || open ? 'border-slate-200 bg-white/95 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-dark/95' : 'border-transparent bg-white/90 dark:bg-dark/90')}>
-    <div className="container mx-auto flex min-h-20 items-center justify-between gap-3 px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-      <Link to="/" onClick={() => setOpen(false)} className="justify-self-start text-2xl font-black tracking-wide">Rafie<span className="text-primary">.</span></Link>
-      <div className="hidden items-center justify-center gap-5 xl:gap-6 lg:flex">
-        {links.map((key) => {
-          const targetPath = to(key);
-          const isCurrent = targetPath === '/'
-            ? location.pathname === '/'
-            : location.pathname === targetPath || location.pathname.startsWith(`${targetPath}/`);
+  const to = (key) => (key === 'home' ? '/' : '/' + key);
 
-          return (
-            <NavLink
-              key={key}
-              to={targetPath}
-              className="relative rounded px-1.5 py-3 text-sm font-semibold transition-colors hover:text-primary"
-            >
-              <span className={isCurrent ? 'text-primary' : 'text-slate-600 dark:text-slate-300'}>
-                {t('navbar.' + key)}
-              </span>
-              {isCurrent && (
-                <motion.span
-                  layoutId={shouldReduceMotion ? undefined : 'navbar-active-indicator'}
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  aria-hidden="true"
-                  className="absolute inset-x-1.5 bottom-1.5 h-[2px] rounded-full bg-stone-950 dark:bg-white"
-                />
-              )}
-            </NavLink>
-          );
-        })}
-      </div>
-      <div className="flex items-center justify-self-end gap-1.5 sm:gap-3">
-        <button
-          type="button"
-          onClick={openCommandPalette}
-          aria-label="Open Command Palette (Ctrl+K)"
-          title="Command Palette (Ctrl+K)"
-          className="flex h-11 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 px-2.5 sm:px-3 text-xs font-semibold text-slate-600 transition-all active:scale-95 hover:border-primary hover:text-primary dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300"
+  return (
+    <nav
+      ref={nav}
+      aria-label={t('common.nav')}
+      className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-4"
+    >
+      <div
+        style={{
+          backgroundColor: 'var(--bg-glass)',
+          borderColor: scrolled || open ? 'var(--border-active)' : 'var(--border-subtle)',
+        }}
+        className="pointer-events-auto relative mx-auto flex max-w-[780px] items-center justify-between gap-2 overflow-hidden rounded-full border px-4 py-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-colors duration-200 dark:shadow-[0_10px_32px_rgba(0,0,0,0.32)] sm:px-5"
+      >
+        <Link
+          to="/"
+          onClick={() => setOpen(false)}
+          className="inline-flex min-h-10 items-center font-display text-lg font-bold tracking-tight text-[var(--text-primary)] transition-colors hover:text-[var(--accent-neural)]"
         >
-          <Search size={15} aria-hidden="true" />
-          <span className="hidden sm:inline font-mono text-[10px] rounded bg-slate-200 px-1.5 py-0.5 dark:bg-slate-700">Ctrl K</span>
-        </button>
-        <button type="button" onClick={toggleLanguage} aria-label={`${lang === 'en' ? 'ID' : 'EN'}: ${t('common.language')}`} className="min-h-11 min-w-11 rounded-lg border border-slate-200 px-3 text-xs font-bold transition-transform active:scale-95 dark:border-slate-700">{lang === 'en' ? 'ID' : 'EN'}</button>
-        <button type="button" onClick={toggleTheme} aria-label={t(theme === 'dark' ? 'common.theme_light' : 'common.theme_dark')} className="relative flex size-11 items-center justify-center overflow-hidden rounded-full bg-slate-100 transition-transform active:scale-95 dark:bg-slate-800">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={theme}
-              initial={shouldReduceMotion ? false : { rotate: -65, scale: 0.6, opacity: 0 }}
-              animate={{ rotate: 0, scale: 1, opacity: 1 }}
-              exit={shouldReduceMotion ? undefined : { rotate: 65, scale: 0.6, opacity: 0 }}
-              transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center justify-center"
-            >
-              {theme === 'dark' ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
-            </motion.span>
-          </AnimatePresence>
-        </button>
-        <button ref={trigger} type="button" onClick={() => setOpen(value => !value)} aria-label={t(open ? 'common.menu_close' : 'common.menu_open')} aria-expanded={open} aria-controls="mobile-navigation" className="flex size-11 items-center justify-center rounded-lg transition-transform active:scale-95 lg:hidden">{open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}</button>
-      </div>
-    </div>
-    {!shouldReduceMotion && (
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX: scrollScaleX }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-primary/85"
-      />
-    )}
-    <AnimatePresence initial={false}>
-      {open && (
-        <motion.div
-          id="mobile-navigation"
-          initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
-          transition={{ duration: shouldReduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="max-h-[calc(100dvh-5rem)] overflow-hidden overflow-y-auto overscroll-contain border-t border-slate-200 bg-white px-4 pb-5 dark:border-slate-800 dark:bg-dark lg:hidden"
-        >
+          Rafie<span className="text-[var(--accent-neural)]">.</span>
+        </Link>
+
+        <div className="hidden items-center gap-1 lg:flex">
+          {links.map((key) => {
+            const targetPath = to(key);
+            const isCurrent = targetPath === '/'
+              ? location.pathname === '/'
+              : location.pathname === targetPath || location.pathname.startsWith(`${targetPath}/`);
+
+            return (
+              <NavLink
+                key={key}
+                to={targetPath}
+                className="relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors"
+              >
+                {isCurrent && (
+                  <motion.span
+                    layoutId={shouldReduceMotion ? undefined : 'navbar-active-indicator'}
+                    transition={{ type: 'spring', stiffness: 280, damping: 28, mass: 0.8 }}
+                    aria-hidden="true"
+                    style={{
+                      backgroundColor: 'var(--glow-neural)',
+                    }}
+                    className="absolute inset-0 rounded-full"
+                  />
+                )}
+                <span
+                  className={`relative z-10 transition-colors ${
+                    isCurrent
+                      ? 'font-semibold text-[var(--accent-neural)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {t('navbar.' + key)}
+                </span>
+              </NavLink>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={() => { setOpen(false); openCommandPalette(); }}
-            className="my-3 flex w-full items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            onClick={openCommandPalette}
+            aria-label="Open Command Palette (Ctrl+K)"
+            title="Command Palette (Ctrl+K)"
+            style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-recessed)' }}
+            className="flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium text-[var(--text-secondary)] transition-colors active:scale-95 hover:border-[var(--border-active)] hover:text-[var(--text-primary)]"
           >
-            <span className="flex items-center gap-2">
-              <Search size={16} className="text-primary" />
-              <span>Command Palette</span>
-            </span>
-            <kbd className="rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-mono dark:bg-slate-700">Ctrl K</kbd>
+            <Search size={14} aria-hidden="true" />
+            <span className="hidden font-mono text-[10px] sm:inline">⌘K</span>
           </button>
-          {links.map(key => <NavLink key={key} to={to(key)} onClick={() => setOpen(false)} className={({ isActive }) => 'block rounded-lg px-4 py-3 font-semibold transition-colors ' + (isActive ? 'bg-primary/10 text-primary' : 'text-slate-700 dark:text-slate-300')}>{t('navbar.' + key)}</NavLink>)}
-          <div className="mt-3 border-t border-slate-200 pt-3 dark:border-slate-800">
-            <p className="px-4 pb-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              {t('navbar.explore_more')}
-            </p>
-            <div className="grid grid-cols-2 gap-2 px-1">
-              {['workspace', 'afk'].map(key => (
+
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            aria-label={`${lang === 'en' ? 'ID' : 'EN'}: ${t('common.language')}`}
+            style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-recessed)' }}
+            className="flex h-9 min-w-9 items-center justify-center rounded-full border px-2.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors active:scale-95 hover:border-[var(--border-active)] hover:text-[var(--text-primary)]"
+          >
+            {lang === 'en' ? 'ID' : 'EN'}
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={t(theme === 'dark' ? 'common.theme_light' : 'common.theme_dark')}
+            style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-recessed)' }}
+            className="relative flex size-9 items-center justify-center overflow-hidden rounded-full border text-[var(--text-secondary)] transition-colors active:scale-95 hover:border-[var(--border-active)] hover:text-[var(--text-primary)]"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={theme}
+                initial={shouldReduceMotion ? false : { rotate: -45, scale: 0.75, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                exit={shouldReduceMotion ? undefined : { rotate: 45, scale: 0.75, opacity: 0 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center justify-center"
+              >
+                {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+              </motion.span>
+            </AnimatePresence>
+          </button>
+
+          <button
+            ref={trigger}
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-label={t(open ? 'common.menu_close' : 'common.menu_open')}
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
+            style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-recessed)' }}
+            className="flex size-9 items-center justify-center rounded-full border text-[var(--text-primary)] transition-colors active:scale-95 hover:border-[var(--border-active)] lg:hidden"
+          >
+            {open ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
+          </button>
+        </div>
+
+        {!shouldReduceMotion && (
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleX: scrollScaleX, backgroundColor: 'var(--accent-neural)' }}
+            className="pointer-events-none absolute inset-x-4 bottom-0 h-[1.5px] origin-left opacity-70"
+          />
+        )}
+      </div>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id="mobile-navigation"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              backgroundColor: 'var(--bg-glass)',
+              borderColor: 'var(--border-subtle)',
+            }}
+            className="pointer-events-auto mx-auto mt-2 max-w-[780px] overflow-hidden rounded-2xl border p-3 shadow-lg backdrop-blur-xl lg:hidden"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                openCommandPalette();
+              }}
+              style={{
+                backgroundColor: 'var(--bg-recessed)',
+                borderColor: 'var(--border-subtle)',
+              }}
+              className="mb-2 flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)]"
+            >
+              <span className="flex items-center gap-2">
+                <Search size={15} className="text-[var(--accent-neural)]" aria-hidden="true" />
+                <span>Command Palette</span>
+              </span>
+              <kbd className="rounded border border-[var(--border-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                Ctrl K
+              </kbd>
+            </button>
+
+            <div className="space-y-1">
+              {links.map((key) => (
                 <NavLink
                   key={key}
                   to={to(key)}
                   onClick={() => setOpen(false)}
-                  className={({ isActive }) => 'rounded-lg border px-3 py-2.5 text-center text-sm font-semibold transition-colors ' + (isActive ? 'border-primary/30 bg-primary/10 text-primary' : 'border-slate-200 text-slate-700 dark:border-slate-700 dark:text-slate-300')}
+                  className={({ isActive }) =>
+                    `block rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[var(--glow-neural)] font-semibold text-[var(--accent-neural)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-recessed)] hover:text-[var(--text-primary)]'
+                    }`
+                  }
                 >
                   {t('navbar.' + key)}
                 </NavLink>
               ))}
             </div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  </nav>;
+
+            <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
+              <p className="px-2 pb-2 text-xs font-medium text-[var(--text-muted)]">
+                {t('navbar.explore_more')}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {['workspace', 'afk'].map((key) => (
+                  <NavLink
+                    key={key}
+                    to={to(key)}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      `rounded-xl border px-3 py-2 text-center text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'border-[var(--border-active)] bg-[var(--glow-neural)] text-[var(--accent-neural)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-recessed)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`
+                    }
+                  >
+                    {t('navbar.' + key)}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  );
 }

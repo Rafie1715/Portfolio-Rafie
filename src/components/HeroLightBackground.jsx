@@ -1,16 +1,6 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useSyncExternalStore } from 'react';
 
 const HeroWaveMesh3D = lazy(() => import('./HeroWaveMesh3D'));
-
-const supportsWebGL = () => {
-  try {
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    if (!context) return false;
-    context.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch { return false; }
-};
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
 const subscribeMotionPreference = (onChange) => {
@@ -30,13 +20,6 @@ export default function HeroLightBackground({ active = true, mode = 'wave' }) {
   const rootRef = useRef(null);
   const id = useId().replace(/:/g, '');
   const running = active && !reduceMotion;
-  const [canRender3D, setCanRender3D] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && supportsWebGL()) {
-      setCanRender3D(true);
-    }
-  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -65,13 +48,11 @@ export default function HeroLightBackground({ active = true, mode = 'wave' }) {
     };
   }, [running]);
 
-  const show3DWave = mode === 'wave' && canRender3D;
-
   return (
     <div ref={rootRef} data-hero-lights data-running={running} aria-hidden="true" className="hero-lights pointer-events-none absolute inset-0 overflow-hidden">
       <div className="hero-light-haze absolute inset-0" />
 
-      {show3DWave ? (
+      {mode === 'wave' ? (
         <Suspense fallback={null}>
           <HeroWaveMesh3D active={running} />
         </Suspense>
@@ -80,25 +61,29 @@ export default function HeroLightBackground({ active = true, mode = 'wave' }) {
           <svg viewBox="0 0 1440 900" preserveAspectRatio="none" focusable="false" className="hero-contour-canvas h-full w-full">
             <defs>
               <linearGradient id={`${id}-left`} x1="-100" y1="700" x2="470" y2="360" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#244bff" />
-                <stop offset=".55" stopColor="#2563eb" />
-                <stop offset="1" stopColor="#06b6d4" />
+                <stop stopColor="#0891B2" />
+                <stop offset=".55" stopColor="#22D3EE" />
+                <stop offset="1" stopColor="#34D399" />
               </linearGradient>
               <linearGradient id={`${id}-right`} x1="880" y1="0" x2="1450" y2="460" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#2563eb" />
-                <stop offset=".55" stopColor="#0891b2" />
-                <stop offset="1" stopColor="#22d3ee" />
+                <stop stopColor="#0891B2" />
+                <stop offset=".55" stopColor="#22D3EE" />
+                <stop offset="1" stopColor="#34D399" />
               </linearGradient>
             </defs>
             {contours.map((paths, side) => (
               <g key={side} className={`hero-contour-group hero-contour-${side ? 'right' : 'left'}`} fill="none" stroke={`url(#${id}-${side ? 'right' : 'left'})`} strokeLinecap="round">
                 {paths.map((path, index) => (
-                  <path key={path} d={path} className={`hero-contour-line ${index % 2 ? 'hero-contour-detail' : ''}`}
-                    strokeWidth={index === 4 || index === 8 ? 2.2 : 1.1}
-                    opacity={index === 4 || index === 8 ? 0.95 : 0.5}
-                    vectorEffect="non-scaling-stroke" />
+                  <path
+                    key={path}
+                    d={path}
+                    className={`hero-contour-line ${index % 2 ? 'hero-contour-detail' : ''}`}
+                    strokeWidth={index === 4 || index === 8 ? 2 : 1}
+                    opacity={index === 4 || index === 8 ? 0.85 : 0.42}
+                    vectorEffect="non-scaling-stroke"
+                  />
                 ))}
-                {!reduceMotion && <path className="hero-contour-signal" d={paths[4]} pathLength="1000" strokeWidth="3" strokeDasharray="75 925" vectorEffect="non-scaling-stroke" />}
+                {!reduceMotion && <path className="hero-contour-signal" d={paths[4]} pathLength="1000" strokeWidth="2.5" strokeDasharray="75 925" vectorEffect="non-scaling-stroke" />}
               </g>
             ))}
           </svg>

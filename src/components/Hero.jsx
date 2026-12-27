@@ -3,21 +3,11 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { FaGithub, FaLinkedin, FaInstagram } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
-import { BriefcaseBusiness, FileText } from 'lucide-react';
+import { ArrowRight, FileText, MapPin } from 'lucide-react';
 import { trackCTAClick, trackExternalLink } from '../utils/analytics';
 
 import HeroLightBackground from './HeroLightBackground';
 import TypewriterLine from './TypewriterLine';
-
-const supportsWebGL = () => {
-  try {
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('webgl2') || canvas.getContext('webgl');
-    if (!context) return false;
-    context.getExtension('WEBGL_lose_context')?.loseContext();
-    return true;
-  } catch { return false; }
-};
 
 const Hero = () => {
   const { t, i18n } = useTranslation();
@@ -30,11 +20,7 @@ const Hero = () => {
   const [isDocumentVisible, setIsDocumentVisible] = useState(
     () => typeof document === 'undefined' || document.visibilityState === 'visible',
   );
-  const [canUse3D] = useState(() => typeof window !== 'undefined' && supportsWebGL());
-  const [bgMode, setBgMode] = useState(() => {
-    if (typeof window === 'undefined' || !canUse3D) return 'contour';
-    return window.matchMedia('(min-width: 768px)').matches ? 'wave' : 'contour';
-  });
+  const [bgMode, setBgMode] = useState('wave');
 
   useEffect(() => {
     const element = heroRef.current;
@@ -56,13 +42,11 @@ const Hero = () => {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, []);
 
-
-
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.1, delayChildren: 0.08 },
+      transition: { staggerChildren: 0.08, delayChildren: 0.05 },
     },
   };
 
@@ -70,11 +54,11 @@ const Hero = () => {
     hidden: { opacity: 1 },
     visible: { opacity: 1 },
   } : {
-    hidden: { opacity: 0, y: 18 },
+    hidden: { opacity: 0, y: 14 },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.55, ease: 'easeOut' },
+      transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] },
     },
   };
 
@@ -82,19 +66,18 @@ const Hero = () => {
     hidden: { opacity: 1 },
     visible: { opacity: 1 },
   } : {
-    hidden: { opacity: 0, y: 24, filter: 'blur(6px)' },
+    hidden: { opacity: 0, y: 18 },
     visible: {
       opacity: 1,
       y: 0,
-      filter: 'blur(0px)',
-      transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+      transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] },
     },
   };
 
   const groupVariants = {
     hidden: {},
     visible: {
-      transition: { staggerChildren: 0.07 },
+      transition: { staggerChildren: 0.06 },
     },
   };
 
@@ -103,17 +86,32 @@ const Hero = () => {
       ref={heroRef}
       id="home"
       data-motion-active={isHeroVisible && isDocumentVisible && !shouldReduceMotion}
-      className="relative flex flex-col items-center justify-center bg-light dark:bg-dark text-dark dark:text-white px-4 sm:px-6 lg:px-8 pt-32 pb-8 sm:pt-40 sm:pb-10 overflow-hidden transition-colors duration-300"
+      style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
+      className="relative flex flex-col items-center justify-center overflow-hidden px-4 pb-10 pt-32 transition-colors duration-300 sm:px-6 sm:pb-12 sm:pt-40 lg:px-8"
     >
       <HeroLightBackground active={isHeroVisible && isDocumentVisible} mode={bgMode} />
 
       <motion.div
-        className="z-20 text-center max-w-6xl mx-auto flex flex-col items-center justify-center h-full w-full"
+        className="z-20 mx-auto flex h-full w-full max-w-6xl flex-col items-center justify-center text-center"
         variants={containerVariants}
         initial="hidden"
         animate="visible"
       >
-        <motion.div variants={itemVariants} className="mb-3 flex w-full justify-center">
+        <motion.div
+          variants={itemVariants}
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+          }}
+          className="mb-5 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
+        >
+          <MapPin size={13} className="text-[var(--accent-neural)]" aria-hidden="true" />
+          <span>{t('hero.quick_facts.location')}</span>
+          <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
+          <span className="font-semibold text-[var(--text-primary)]">IT Trainee at AdIns</span>
+        </motion.div>
+
+        <motion.div variants={itemVariants} className="mb-2 flex w-full justify-center">
           <TypewriterLine
             key={language}
             phrases={[t('hero.greeting')]}
@@ -123,8 +121,11 @@ const Hero = () => {
           />
         </motion.div>
 
-        <motion.h1 variants={groupVariants} aria-label="Rafie Rojagat Bachri"
-          className="hero-name mb-3 px-2 text-4xl sm:text-5xl md:text-6xl lg:text-[5rem] font-black tracking-tight">
+        <motion.h1
+          variants={groupVariants}
+          aria-label="Rafie Rojagat Bachri"
+          className="hero-name mb-4 px-2 font-display text-[40px] font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl md:text-6xl lg:text-[64px]"
+        >
           <span aria-hidden="true" className="block sm:inline">
             <motion.span variants={nameVariants} className="hero-name-word">Rafie</motion.span>
           </span>{' '}
@@ -134,7 +135,10 @@ const Hero = () => {
           </span>
         </motion.h1>
 
-        <motion.p variants={itemVariants} className="max-w-3xl px-2 text-base font-semibold leading-relaxed text-slate-700 dark:text-slate-200 sm:text-xl">{t('hero.role')}</motion.p>
+        <motion.p variants={itemVariants} className="max-w-3xl px-2 font-display text-base font-medium leading-relaxed text-[var(--text-secondary)] sm:text-xl">
+          {t('hero.role')}
+        </motion.p>
+
         <motion.div variants={itemVariants} className="mt-3 flex w-full justify-center">
           <TypewriterLine
             key={language}
@@ -145,24 +149,18 @@ const Hero = () => {
           />
         </motion.div>
 
-        <motion.p
-          variants={itemVariants}
-          className="mt-5 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-stone-500 dark:text-slate-400"
-        >
-          <span>{t('hero.quick_facts.location')}</span>
-          <span aria-hidden="true" className="text-stone-300 dark:text-slate-700">/</span>
-          <span>IT Trainee @ AdIns</span>
-        </motion.p>
-
-        <motion.div variants={groupVariants} className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-3.5 w-full px-4 sm:px-0">
+        <motion.div variants={groupVariants} className="mt-7 flex w-full flex-col items-center justify-center gap-3 px-4 sm:flex-row sm:gap-3.5 sm:px-0">
           <motion.div variants={itemVariants} className="w-full sm:w-auto">
             <Link
               to="/projects"
               onClick={() => trackCTAClick('view_projects')}
-              className="group w-full sm:w-auto px-7 py-3 sm:px-8 sm:py-3.5 bg-stone-950 text-white dark:bg-white dark:text-stone-950 rounded-xl font-bold text-sm sm:text-base transition-all duration-200 active:scale-[0.98] hover:bg-primary dark:hover:bg-primary dark:hover:text-white text-center min-h-[44px] flex items-center justify-center gap-2"
+              style={{
+                backgroundColor: 'var(--accent-neural)',
+              }}
+              className="group flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-7 py-3 text-center text-sm font-semibold text-white transition-all duration-200 active:scale-[0.98] hover:-translate-y-0.5 hover:opacity-95 dark:text-[#05070B] sm:w-auto sm:px-8"
             >
-              <BriefcaseBusiness size={17} aria-hidden="true" />
               <span>{t('hero.view_projects')}</span>
+              <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </motion.div>
 
@@ -170,68 +168,84 @@ const Hero = () => {
             <Link
               to="/contact?topic=cv"
               onClick={() => trackCTAClick('request_cv')}
-              className="w-full sm:w-auto px-7 py-3 sm:px-8 sm:py-3.5 border border-stone-300 dark:border-white/15 text-stone-900 dark:text-slate-100 rounded-xl font-bold text-sm sm:text-base hover:border-stone-950 dark:hover:border-white/40 hover:bg-stone-100/80 dark:hover:bg-white/5 transition-all duration-200 active:scale-[0.98] bg-white/80 dark:bg-darkLight/70 backdrop-blur-sm text-center min-h-[44px] flex items-center justify-center gap-2"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+              }}
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-7 py-3 text-center text-sm font-semibold text-[var(--text-primary)] transition-all duration-200 active:scale-[0.98] hover:border-[var(--border-active)] hover:text-[var(--accent-neural)] sm:w-auto sm:px-8"
             >
-              <FileText size={17} aria-hidden="true" />
+              <FileText size={16} aria-hidden="true" />
               <span>{t('hero.request_cv')}</span>
             </Link>
           </motion.div>
         </motion.div>
 
-
-
-        <motion.div variants={itemVariants} className="mt-5 flex gap-3 text-lg text-slate-500 dark:text-slate-400">
-          <a href="https://github.com/Rafie1715" target="_blank" rel="noreferrer" className="inline-flex size-11 items-center justify-center p-2 hover:text-dark dark:hover:text-white hover:-translate-y-1 transition-all rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800/50" aria-label="GitHub" onClick={event => trackExternalLink('github', event.currentTarget.href)}>
-            <FaGithub />
-          </a>
-          <a href="https://linkedin.com/in/rafie-rojagat" target="_blank" rel="noreferrer" className="inline-flex size-11 items-center justify-center p-2 hover:text-blue-600 hover:-translate-y-1 transition-all rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800/50" aria-label="LinkedIn" onClick={event => trackExternalLink('linkedin', event.currentTarget.href)}>
-            <FaLinkedin />
-          </a>
-          <a href="https://instagram.com/rafie_rb" target="_blank" rel="noreferrer" className="inline-flex size-11 items-center justify-center p-2 hover:text-pink-500 hover:-translate-y-1 transition-all rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800/50" aria-label="Instagram" onClick={event => trackExternalLink('instagram', event.currentTarget.href)}>
-            <FaInstagram />
-          </a>
+        <motion.div variants={itemVariants} className="mt-6 flex gap-2.5 text-lg text-[var(--text-muted)]">
+          {[
+            { href: 'https://github.com/Rafie1715', label: 'GitHub', key: 'github', icon: <FaGithub aria-hidden="true" /> },
+            { href: 'https://linkedin.com/in/rafie-rojagat', label: 'LinkedIn', key: 'linkedin', icon: <FaLinkedin aria-hidden="true" /> },
+            { href: 'https://instagram.com/rafie_rb', label: 'Instagram', key: 'instagram', icon: <FaInstagram aria-hidden="true" /> },
+          ].map(({ href, label, key, icon }) => (
+            <a
+              key={key}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}
+              className="inline-flex size-10 items-center justify-center rounded-xl border transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-active)] hover:text-[var(--accent-neural)]"
+              aria-label={label}
+              onClick={(event) => trackExternalLink(key, event.currentTarget.href)}
+            >
+              {icon}
+            </a>
+          ))}
         </motion.div>
 
-        {canUse3D && (
-          <motion.div variants={itemVariants} className="mt-6 flex flex-col items-center">
-            <div
-              role="group"
-              aria-label={t('hero.bg_toggle_label')}
-              className="inline-flex items-center rounded-full border border-slate-200/90 bg-slate-100/90 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80"
-            >
-              {[
-                { id: 'wave', label: t('hero.bg_wave') },
-                { id: 'contour', label: t('hero.bg_contour') },
-              ].map((option) => {
-                const isSelected = bgMode === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setBgMode(option.id)}
-                    aria-pressed={isSelected}
-                    className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                      isSelected
-                        ? 'text-primary dark:text-white'
-                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-                    }`}
-                  >
-                    {isSelected && (
-                      <motion.span
-                        layoutId={shouldReduceMotion ? undefined : 'hero-bg-pill'}
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        aria-hidden="true"
-                        className="absolute inset-0 rounded-full bg-white shadow-sm dark:bg-slate-800"
-                      />
-                    )}
-                    <span className="relative z-10">{option.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </motion.div>
-        )}
-
+        <motion.div variants={itemVariants} className="mt-6 flex flex-col items-center">
+          <div
+            role="group"
+            aria-label={t('hero.bg_toggle_label')}
+            style={{
+              backgroundColor: 'var(--bg-recessed)',
+              borderColor: 'var(--border-subtle)',
+            }}
+            className="inline-flex items-center rounded-full border p-1"
+          >
+            {[
+              { id: 'wave', label: language?.startsWith('id') ? 'Jaringan' : 'Network' },
+              { id: 'contour', label: t('hero.bg_contour') },
+            ].map((option) => {
+              const isSelected = bgMode === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setBgMode(option.id)}
+                  aria-pressed={isSelected}
+                  className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    isSelected
+                      ? 'text-[var(--text-primary)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={shouldReduceMotion ? undefined : 'hero-bg-pill'}
+                      transition={{ type: 'spring', stiffness: 280, damping: 28, mass: 0.8 }}
+                      aria-hidden="true"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-subtle)',
+                      }}
+                      className="absolute inset-0 rounded-full border shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </motion.div>
       </motion.div>
     </section>
   );

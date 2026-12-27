@@ -1,58 +1,90 @@
 import { useEffect, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Pause, Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-export default function TypewriterLine({ phrases, prefix = '', active = true, once = false, onComplete, summary = false, staticText }) {
+const HOLD_DURATION_MS = 3400;
+
+export default function TypewriterLine({
+  phrases,
+  prefix = '',
+  active = true,
+  once = false,
+  onComplete,
+  summary = false,
+  staticText,
+}) {
   const { t } = useTranslation();
   const reducedMotion = useReducedMotion();
   const [paused, setPaused] = useState(false);
-  const [frame, setFrame] = useState({ index: 0, length: 0, deleting: false });
-  const phrase = phrases[frame.index] || '';
-  const finished = once && frame.length === phrase.length;
-  const running = active && !paused && !reducedMotion && !finished;
+  const [index, setIndex] = useState(0);
+  const phrase = phrases[index] || '';
+  const running = active && !paused && !reducedMotion && !once && phrases.length > 1;
 
   useEffect(() => {
-    if (!once || !active || (!finished && !reducedMotion)) return undefined;
-    const timer = window.setTimeout(() => onComplete?.(), reducedMotion ? 0 : 450);
+    if (!once || !active) return undefined;
+    const timer = window.setTimeout(() => onComplete?.(), reducedMotion ? 0 : 220);
     return () => window.clearTimeout(timer);
-  }, [once, active, finished, reducedMotion, onComplete]);
+  }, [once, active, reducedMotion, onComplete]);
 
   useEffect(() => {
-    if (!running || !phrase) return undefined;
-    const complete = frame.length === phrase.length;
-    const delay = frame.deleting ? 25 : complete ? 3500 : once ? 95 : 55;
+    if (!running) return undefined;
     const timer = window.setTimeout(() => {
-      setFrame(current => {
-        if (current.deleting && current.length === 0) {
-          return { index: (current.index + 1) % phrases.length, length: 0, deleting: false };
-        }
-        if (!current.deleting && complete) return { ...current, deleting: true };
-        return { ...current, length: current.length + (current.deleting ? -1 : 1) };
-      });
-    }, delay);
+      setIndex((current) => (current + 1) % phrases.length);
+    }, HOLD_DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [frame, phrase, phrases.length, running, once]);
+  }, [running, index, phrases.length]);
+
+  const renderedText = reducedMotion ? (staticText || phrases[0] || '') : phrase;
 
   return (
-    <div data-typewriter={once ? 'greeting' : 'summary'} className={summary
-      ? `hero-typewriter grid min-h-12 w-full max-w-2xl items-center text-sm sm:text-base ${reducedMotion ? 'grid-cols-[0_minmax(0,1fr)_0]' : 'grid-cols-[44px_minmax(0,1fr)_44px] gap-2'}`
-      : 'hero-typewriter flex min-h-11 max-w-full items-center justify-center text-lg font-medium sm:text-xl'}>
+    <div
+      data-typewriter={once ? 'greeting' : 'summary'}
+      className={
+        summary
+          ? `hero-typewriter grid min-h-11 w-full max-w-2xl items-center text-sm sm:text-base ${
+              reducedMotion ? 'grid-cols-[0_minmax(0,1fr)_0]' : 'grid-cols-[40px_minmax(0,1fr)_40px] gap-2'
+            }`
+          : 'hero-typewriter flex min-h-8 max-w-full items-center justify-center text-sm font-medium text-[var(--text-secondary)] sm:text-base'
+      }
+    >
       <span className="sr-only">{staticText || `${prefix} ${phrases[0]}`}</span>
       <span aria-hidden="true" className={`grid min-w-0 text-center leading-6 ${summary ? 'col-start-2' : ''}`}>
-        {phrases.map(text => (
-          <span key={text} className="invisible col-start-1 row-start-1">{prefix} {text}<span className="inline-block w-2" /></span>
+        {phrases.map((text) => (
+          <span key={text} className="invisible col-start-1 row-start-1">
+            {prefix} {text}
+          </span>
         ))}
-        <span className={`col-start-1 row-start-1 ${summary ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>
-          {prefix}{prefix && ' '}<span data-typed-text>{reducedMotion ? (staticText || phrases[0]) : phrase.slice(0, frame.length)}</span>
-          <span className={`typing-caret ml-0.5 inline-block h-3.5 w-px translate-y-0.5 bg-blue-500 ${finished || reducedMotion || !active ? 'invisible' : ''}`} data-running={running} />
+        <span className="col-start-1 row-start-1 overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={renderedText}
+              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
+              transition={{ duration: reducedMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className={`inline-block ${
+                summary
+                  ? 'text-sm font-medium text-[var(--accent-neural)] sm:text-base'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              {prefix}
+              {prefix && ' '}
+              <span data-typed-text>{renderedText}</span>
+            </motion.span>
+          </AnimatePresence>
         </span>
       </span>
       {!once && !reducedMotion && (
-        <button type="button" onClick={() => setPaused(value => !value)}
-          className="col-start-3 flex size-11 shrink-0 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 dark:text-slate-400 dark:hover:bg-slate-800"
-          aria-label={t(paused ? 'common.motion_resume' : 'common.motion_pause')}>
-          {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+        <button
+          type="button"
+          onClick={() => setPaused((value) => !value)}
+          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-recessed)' }}
+          className="col-start-3 flex size-8 shrink-0 items-center justify-center rounded-full border text-[var(--text-muted)] transition-colors hover:border-[var(--border-active)] hover:text-[var(--text-primary)]"
+          aria-label={t(paused ? 'common.motion_resume' : 'common.motion_pause')}
+        >
+          {paused ? <Play size={11} aria-hidden="true" /> : <Pause size={11} aria-hidden="true" />}
         </button>
       )}
     </div>

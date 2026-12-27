@@ -1,5 +1,4 @@
 import Icon from './Icon';
-import PersonalMark from './PersonalMark';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -47,125 +46,133 @@ const Footer = () => {
   }, []);
 
   const socialLinks = [
-    { label: "GitHub", icon: "fab fa-github", url: "https://github.com/Rafie1715", color: "hover:text-gray-900 dark:hover:text-white", external: true },
-    { label: "LinkedIn", icon: "fab fa-linkedin", url: "https://linkedin.com/in/rafie-rojagat", color: "hover:text-[#0077b5]", external: true },
-    { label: "Instagram", icon: "fab fa-instagram", url: "https://instagram.com/rafie_rb", color: "hover:text-[#E4405F]", external: true },
-    { label: "Email", icon: "fas fa-envelope", url: "mailto:rojagatrafie@gmail.com", color: "hover:text-red-500", external: false },
+    { label: 'GitHub', icon: 'fab fa-github', url: 'https://github.com/Rafie1715', external: true },
+    { label: 'LinkedIn', icon: 'fab fa-linkedin', url: 'https://linkedin.com/in/rafie-rojagat', external: true },
+    { label: 'Instagram', icon: 'fab fa-instagram', url: 'https://instagram.com/rafie_rb', external: true },
+    { label: 'Email', icon: 'fas fa-envelope', url: 'mailto:rojagatrafie@gmail.com', external: false },
   ];
 
   const footerLinks = [
-    { name: t('navbar.home'), path: "/" },
-    { name: t('navbar.about'), path: "/about" },
-    { name: t('navbar.projects'), path: "/projects" },
-    { name: t('navbar.blog'), path: "/blog" },
-    { name: t('navbar.workspace'), path: "/workspace" },
-    { name: t('navbar.afk'), path: "/afk" },
-    { name: t('navbar.contact'), path: "/contact" },
+    { name: t('navbar.home'), path: '/' },
+    { name: t('navbar.about'), path: '/about' },
+    { name: t('navbar.projects'), path: '/projects' },
+    { name: t('navbar.blog'), path: '/blog' },
+    { name: t('navbar.workspace'), path: '/workspace' },
+    { name: t('navbar.afk'), path: '/afk' },
+    { name: t('navbar.contact'), path: '/contact' },
   ];
 
   const footerVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { 
-      opacity: 1, 
+    hidden: { opacity: 0, y: 16 },
+    visible: {
+      opacity: 1,
       y: 0,
-      transition: { 
-        duration: 0.6, 
-        ease: "easeOut",
-        staggerChildren: 0.15
-      }
-    }
+      transition: {
+        duration: 0.45,
+        ease: [0.16, 1, 0.3, 1],
+        staggerChildren: 0.1,
+      },
+    },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 }
+    hidden: { opacity: 0, y: 12 },
+    visible: { opacity: 1, y: 0 },
   };
 
   return (
-    <footer className="relative mt-20 border-t border-stone-200/90 dark:border-white/10 bg-light dark:bg-dark transition-colors duration-300">
-      <div className="container mx-auto px-4 py-12">
-        <motion.div 
-          className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12"
+    <footer
+      style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
+      className="relative mt-16 border-t transition-colors duration-300"
+    >
+      <div className="container mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:px-8">
+        <motion.div
+          className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-3"
           variants={footerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
+          viewport={{ once: true, margin: '-50px' }}
         >
-            
-            <motion.div variants={itemVariants} className="flex flex-col items-center md:items-start space-y-4">
-                <Link to="/" className="text-2xl font-bold text-dark dark:text-white tracking-tighter hover:text-primary transition-colors">
-                    Rafie<span className="text-primary">.</span>
-                </Link>
-                <p className="text-gray-500 dark:text-gray-400 text-sm text-center md:text-left leading-relaxed max-w-xs">
-                    {t('footer.description')}
-                </p>
-                <div ref={visitorSlotRef} className="pt-2 min-h-6">
-                    {showVisitorCounter && (
-                      <Suspense fallback={null}>
-                        <VisitorCounter />
-                      </Suspense>
-                    )}
-                </div>
-            </motion.div>
-
-            <motion.div variants={itemVariants} className="flex flex-col items-center md:items-start space-y-4">
-                <h3 className="font-bold text-dark dark:text-white">{t('footer.quick_links')}</h3>
-                <div className="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2">
-                    {footerLinks.map((link) => (
-                        <Link 
-                            key={link.path}
-                            to={link.path} 
-                            className="text-sm text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary transition-colors relative group"
-                        >
-                            {link.name}
-                            <span className="absolute -bottom-1 left-0 w-0 h-[2px] bg-primary transition-all group-hover:w-full"></span>
-                        </Link>
-                    ))}
-                </div>
-            </motion.div>
-
-            <motion.div variants={itemVariants} className="flex flex-col items-center md:items-end space-y-4">
-                <h3 className="font-bold text-dark dark:text-white">{t('footer.connect')}</h3>
-                <div className="flex gap-4">
-                    {socialLinks.map((social) => (
-                        <motion.a 
-                            key={social.label}
-                            href={social.url}
-                            target={social.external ? "_blank" : undefined}
-                            rel={social.external ? "noreferrer" : undefined}
-                            aria-label={social.label}
-                            title={social.label}
-                            whileHover={{ y: -3, scale: 1.1 }}
-                            className={`w-10 h-10 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center text-gray-500 dark:text-gray-400 transition-colors shadow-sm ${social.color}`}
-                        >
-                            <Icon className={`${social.icon} text-lg`} aria-hidden="true"></Icon>
-                        </motion.a>
-                    ))}
-                </div>
-                <Link
-                    to="/contact?topic=cv"
-                    className="text-xs font-bold px-4 py-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 hover:bg-primary hover:text-white transition-all flex items-center gap-2 shadow-sm hover:shadow-md hover:scale-105 active:scale-95"
-                >
-                    <FileText size={14} aria-hidden="true" /> {t('footer.request_cv')}
-                </Link>
-            </motion.div>
-        </motion.div>
-
-        <motion.div 
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="pt-8 border-t border-gray-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-400"
-        >
-            <p>© {currentYear} Rafie Rojagat. {t('footer.rights')}</p>
-            <p className="flex items-center gap-1.5">
-                <span>{t('footer.made_with')}</span>
-                <Heart size={13} className="text-stone-500 dark:text-slate-400" aria-hidden="true" />
-                <span>{t('footer.and')}</span>
-                <Coffee size={13} className="text-stone-500 dark:text-slate-400" aria-hidden="true" />
-                <span>{t('footer.in')} Jakarta</span>
+          <motion.div variants={itemVariants} className="flex flex-col items-center space-y-4 md:items-start">
+            <Link
+              to="/"
+              className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] transition-colors hover:text-[var(--accent-neural)]"
+            >
+              Rafie<span className="text-[var(--accent-neural)]">.</span>
+            </Link>
+            <p className="max-w-xs text-center text-sm leading-relaxed text-[var(--text-secondary)] md:text-left">
+              {t('footer.description')}
             </p>
+            <div ref={visitorSlotRef} className="min-h-6 pt-1">
+              {showVisitorCounter && (
+                <Suspense fallback={null}>
+                  <VisitorCounter />
+                </Suspense>
+              )}
+            </div>
+          </motion.div>
+
+          <motion.div variants={itemVariants} className="flex flex-col items-center space-y-4 md:items-start">
+            <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+              {t('footer.quick_links')}
+            </h3>
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2.5 md:justify-start">
+              {footerLinks.map((link) => (
+                <Link
+                  key={link.path}
+                  to={link.path}
+                  className="text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-neural)]"
+                >
+                  {link.name}
+                </Link>
+              ))}
+            </div>
+          </motion.div>
+
+          <motion.div variants={itemVariants} className="flex flex-col items-center space-y-4 md:items-end">
+            <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+              {t('footer.connect')}
+            </h3>
+            <div className="flex gap-2.5">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.label}
+                  href={social.url}
+                  target={social.external ? '_blank' : undefined}
+                  rel={social.external ? 'noreferrer' : undefined}
+                  aria-label={social.label}
+                  title={social.label}
+                  style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border text-[var(--text-secondary)] transition-all hover:-translate-y-0.5 hover:border-[var(--border-active)] hover:text-[var(--accent-neural)]"
+                >
+                  <Icon className={`${social.icon} text-base`} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+            <Link
+              to="/contact?topic=cv"
+              style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+              className="flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-active)] hover:text-[var(--accent-neural)]"
+            >
+              <FileText size={14} aria-hidden="true" />
+              <span>{t('footer.request_cv')}</span>
+            </Link>
+          </motion.div>
         </motion.div>
+
+        <div
+          style={{ borderColor: 'var(--border-subtle)' }}
+          className="flex flex-col items-center justify-between gap-4 border-t pt-8 text-xs text-[var(--text-muted)] md:flex-row"
+        >
+          <p>© {currentYear} Rafie Rojagat. {t('footer.rights')}</p>
+          <p className="flex items-center gap-1.5">
+            <span>{t('footer.made_with')}</span>
+            <Heart size={13} className="text-[var(--text-muted)]" aria-hidden="true" />
+            <span>{t('footer.and')}</span>
+            <Coffee size={13} className="text-[var(--text-muted)]" aria-hidden="true" />
+            <span>{t('footer.in')} Jakarta</span>
+          </p>
+        </div>
       </div>
     </footer>
   );

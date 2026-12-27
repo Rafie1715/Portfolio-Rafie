@@ -6,10 +6,10 @@ import {
   ArrowRight,
   Bot,
   BriefcaseBusiness,
+  Code2,
   Handshake,
   LoaderCircle,
   RefreshCw,
-  Rocket,
   RotateCcw,
   Send,
   ShieldCheck,
@@ -58,7 +58,8 @@ const ChatAction = ({ actionId, onNavigate, t }) => {
       <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
     </>
   );
-  const className = "inline-flex min-h-9 items-center gap-1.5 rounded-md border border-primary/25 bg-primary/5 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:border-primary/45 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:text-blue-300 dark:focus-visible:ring-offset-slate-900";
+  const className =
+    "inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border-active)] bg-[var(--glow-neural)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-neural)] transition-colors hover:bg-[var(--accent-neural)] hover:text-white dark:hover:text-[#05070B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-neural)]";
 
   if (action.href) {
     return (
@@ -78,6 +79,7 @@ const ChatAction = ({ actionId, onNavigate, t }) => {
 const Chatbot = () => {
   const { t, i18n } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
+  const isIndonesian = i18n.resolvedLanguage?.startsWith("id");
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState(() => [createWelcomeMessage()]);
   const [input, setInput] = useState("");
@@ -90,16 +92,20 @@ const Chatbot = () => {
 
   const suggestions = [
     {
-      id: "experience",
+      id: "restup",
       icon: BriefcaseBusiness,
-      label: t("chatbot.suggestions.experience.label"),
-      prompt: t("chatbot.suggestions.experience.prompt"),
+      label: isIndonesian ? "Tentang RestUP" : "About RestUP",
+      prompt: isIndonesian
+        ? "Ceritakan tentang proyek RestUP, arsitektur, dan hasilnya."
+        : "Tell me about RestUP, how it was built, and its evaluation results.",
     },
     {
-      id: "impact",
-      icon: Rocket,
-      label: t("chatbot.suggestions.impact.label"),
-      prompt: t("chatbot.suggestions.impact.prompt"),
+      id: "sentry",
+      icon: Code2,
+      label: isIndonesian ? "Tentang Sentry" : "About Sentry",
+      prompt: isIndonesian
+        ? "Bagaimana Sentry dibangun dengan React dan FastAPI?"
+        : "How was Sentry built with React and FastAPI?",
     },
     {
       id: "stack",
@@ -199,7 +205,7 @@ const Chatbot = () => {
         body: JSON.stringify({
           message: cleanMessage,
           history: historyForApi,
-          locale: i18n.resolvedLanguage?.startsWith("id") ? "id" : "en",
+          locale: isIndonesian ? "id" : "en",
         }),
         signal: controller.signal,
       });
@@ -220,24 +226,30 @@ const Chatbot = () => {
       }
 
       if (!mountedRef.current) return;
-      setMessages((current) => [...current, {
-        id: createMessageId(),
-        role: "model",
-        text: data.reply.trim(),
-        actions: Array.isArray(data.actions)
-          ? data.actions.filter((actionId) => actionCatalog[actionId]).slice(0, 2)
-          : [],
-      }]);
+      setMessages((current) => [
+        ...current,
+        {
+          id: createMessageId(),
+          role: "model",
+          text: data.reply.trim(),
+          actions: Array.isArray(data.actions)
+            ? data.actions.filter((actionId) => actionCatalog[actionId]).slice(0, 2)
+            : [],
+        },
+      ]);
     } catch (error) {
       if (!mountedRef.current || (error.name === "AbortError" && !didTimeout)) return;
 
-      setMessages((current) => [...current, {
-        id: createMessageId(),
-        role: "model",
-        type: "error",
-        translationKey: getErrorTranslationKey(didTimeout ? "timeout" : error.code),
-        retryText: cleanMessage,
-      }]);
+      setMessages((current) => [
+        ...current,
+        {
+          id: createMessageId(),
+          role: "model",
+          type: "error",
+          translationKey: getErrorTranslationKey(didTimeout ? "timeout" : error.code),
+          retryText: cleanMessage,
+        },
+      ]);
     } finally {
       window.clearTimeout(timeoutId);
       if (mountedRef.current) setIsLoading(false);
@@ -258,9 +270,9 @@ const Chatbot = () => {
   const panelMotion = shouldReduceMotion
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
     : {
-        initial: { opacity: 0, y: 18, scale: 0.98 },
+        initial: { opacity: 0, y: 16, scale: 0.98 },
         animate: { opacity: 1, y: 0, scale: 1 },
-        exit: { opacity: 0, y: 14, scale: 0.98 },
+        exit: { opacity: 0, y: 12, scale: 0.98 },
       };
 
   return (
@@ -273,14 +285,18 @@ const Chatbot = () => {
             aria-label={t("chatbot.open")}
             title={t("chatbot.open")}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-4 right-4 z-[70] flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:bottom-6 sm:right-6"
+            className="fixed bottom-4 right-4 z-[70] flex h-14 w-14 items-center justify-center rounded-full border border-[var(--accent-neural)]/40 bg-[var(--accent-neural)] text-white shadow-[0_12px_30px_rgba(8,145,178,0.28)] transition-transform hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-neural)] focus-visible:ring-offset-2 dark:text-[#05070B] dark:shadow-[0_12px_30px_rgba(34,211,238,0.24)] dark:focus-visible:ring-offset-[#05070B] sm:bottom-6 sm:right-6"
             initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            whileHover={shouldReduceMotion ? undefined : { scale: 1.04 }}
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.05 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
           >
             <Bot className="h-6 w-6" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="absolute right-0.5 top-0.5 flex h-3 w-3 rounded-full bg-[var(--accent-live)] ring-2 ring-[var(--bg-canvas)]"
+            />
           </motion.button>
         )}
       </AnimatePresence>
@@ -291,19 +307,19 @@ const Chatbot = () => {
             {...panelMotion}
             role="dialog"
             aria-labelledby="rafie-assistant-title"
-            className="fixed inset-x-3 bottom-3 z-[70] flex h-[min(640px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-darkLight sm:left-auto sm:right-5 sm:w-[390px]"
+            className="fixed inset-x-3 bottom-3 z-[70] flex h-[min(640px,calc(100dvh-1.5rem))] flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl sm:left-auto sm:right-5 sm:w-[395px]"
           >
-            <header className="flex shrink-0 items-center gap-2 sm:gap-3 bg-slate-950 px-4 py-3 text-white dark:bg-slate-900">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary">
+            <header className="flex shrink-0 items-center gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-recessed)] px-4 py-3 text-[var(--text-primary)]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-neural)] text-white dark:text-[#05070B]">
                 <Bot className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2 id="rafie-assistant-title" className="truncate text-sm font-bold">
+                <h2 id="rafie-assistant-title" className="truncate font-display text-sm font-semibold text-[var(--text-primary)]">
                   {t("chatbot.title")}
                 </h2>
-                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-300">
-                  <span className="size-2 rounded-full bg-emerald-400 ring-2 ring-emerald-400/25" aria-hidden="true" />
-                  {t("chatbot.status")}
+                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                  <span className="size-2 rounded-full bg-[var(--accent-live)]" aria-hidden="true" />
+                  <span className="truncate">{t("chatbot.status")}</span>
                 </p>
               </div>
               <button
@@ -312,7 +328,7 @@ const Chatbot = () => {
                 aria-label={t("chatbot.reset")}
                 title={t("chatbot.reset")}
                 disabled={messages.length === 1 && !isLoading}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-neural)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -321,14 +337,14 @@ const Chatbot = () => {
                 onClick={closePanel}
                 aria-label={t("chatbot.close")}
                 title={t("chatbot.close")}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-neural)]"
               >
-                <X className="h-5 w-5" aria-hidden="true" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </header>
 
             <div
-              className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-4 dark:bg-slate-950/55"
+              className="flex-1 space-y-3 overflow-y-auto bg-[var(--bg-canvas)]/70 p-4"
               role="log"
               aria-live="polite"
               aria-relevant="additions"
@@ -342,12 +358,12 @@ const Chatbot = () => {
                   <div key={message.id} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
                     <div className="max-w-[88%]">
                       <div
-                        className={`whitespace-pre-wrap rounded-lg px-3 py-2.5 text-sm leading-relaxed shadow-sm [overflow-wrap:anywhere] ${
+                        className={`whitespace-pre-wrap rounded-xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm [overflow-wrap:anywhere] ${
                           isUser
-                            ? "bg-primary text-white"
+                            ? "bg-[var(--accent-neural)] text-white dark:text-[#05070B]"
                             : isError
-                              ? "border border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-100"
-                              : "border border-slate-200 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                              ? "border border-[var(--accent-signal)]/45 bg-[var(--accent-signal)]/10 text-[var(--text-primary)]"
+                              : "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
                         }`}
                       >
                         {message.translationKey ? t(message.translationKey) : message.text}
@@ -358,7 +374,7 @@ const Chatbot = () => {
                           type="button"
                           onClick={() => retryMessage(message.id, message.retryText)}
                           disabled={isLoading}
-                          className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-md border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-50 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-100 dark:hover:bg-amber-950/40"
+                          className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--accent-signal)]/50 bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-signal)] transition-colors hover:bg-[var(--accent-signal)]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-signal)] disabled:opacity-50"
                         >
                           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                           {t("chatbot.retry")}
@@ -384,8 +400,8 @@ const Chatbot = () => {
 
               {isLoading && (
                 <div className="flex justify-start" role="status">
-                  <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-600 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                    <LoaderCircle className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+                  <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-secondary)] shadow-sm">
+                    <LoaderCircle className="h-4 w-4 animate-spin text-[var(--accent-neural)] motion-reduce:animate-none" aria-hidden="true" />
                     <span>{t("chatbot.loading")}</span>
                   </div>
                 </div>
@@ -393,11 +409,11 @@ const Chatbot = () => {
               <div ref={messagesEndRef} />
             </div>
 
-            <div className="chatbot-suggestions shrink-0 border-t border-slate-200 bg-white px-3 py-3 dark:border-slate-700 dark:bg-darkLight">
-              <p className="mb-2 text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+            <div className="chatbot-suggestions shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
                 {t("chatbot.quick_ask")}
               </p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5">
                 {suggestions.map((suggestion) => {
                   const SuggestionIcon = suggestion.icon;
                   return (
@@ -406,21 +422,21 @@ const Chatbot = () => {
                       type="button"
                       onClick={() => processMessage(suggestion.prompt)}
                       disabled={isLoading}
-                      className="flex min-h-10 items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 text-left text-xs font-semibold text-slate-700 transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:text-blue-300"
+                      className="flex min-h-9 items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-recessed)] px-2.5 py-1.5 text-left text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-active)] hover:text-[var(--accent-neural)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-neural)] disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <SuggestionIcon className="h-3.5 w-3.5 shrink-0 text-primary dark:text-blue-300" aria-hidden="true" />
-                      <span className="leading-tight">{suggestion.label}</span>
+                      <SuggestionIcon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-neural)]" aria-hidden="true" />
+                      <span className="truncate leading-tight">{suggestion.label}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <form onSubmit={handleSend} className="shrink-0 border-t border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-darkLight">
+            <form onSubmit={handleSend} className="shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3">
               <label htmlFor="rafie-assistant-input" className="sr-only">
                 {t("chatbot.input_label")}
               </label>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 <input
                   ref={inputRef}
                   id="rafie-assistant-input"
@@ -430,20 +446,20 @@ const Chatbot = () => {
                   autoComplete="off"
                   placeholder={t("chatbot.placeholder")}
                   onChange={(event) => setInput(event.target.value)}
-                  className="min-w-0 flex-1 rounded-md border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 outline-none transition-colors placeholder:text-slate-500 focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400"
+                  className="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-recessed)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent-neural)] focus:ring-2 focus:ring-[var(--accent-neural)]/20"
                 />
                 <button
                   type="submit"
                   disabled={isLoading || !input.trim()}
                   aria-label={t("chatbot.send")}
                   title={t("chatbot.send")}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-primary text-white transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 dark:focus-visible:ring-offset-slate-900"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-neural)] text-white transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-neural)] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#05070B]"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
-              <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400">
-                <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
+              <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-relaxed text-[var(--text-muted)]">
+                <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0 text-[var(--accent-live)]" aria-hidden="true" />
                 <span>{t("chatbot.privacy")}</span>
               </p>
             </form>

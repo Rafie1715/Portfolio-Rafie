@@ -92,7 +92,7 @@ function App() {
       <MotionConfig reducedMotion="user">
       <ToastProvider>
         <a href="#main-content" className="fixed left-4 top-3 z-[100] -translate-y-24 rounded-lg bg-primary px-5 py-3 font-bold text-white focus:translate-y-0">{t('common.skip')}</a>
-        <div className="bg-noise"></div>
+        <div className="bg-blueprint-grid" aria-hidden="true"></div>
         <Spotlight />
         <CommandPalette />
 

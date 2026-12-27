@@ -1,4 +1,6 @@
 try {
   const savedTheme = localStorage.getItem('theme');
-  if (savedTheme === 'dark' || (!savedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
-} catch { /* Theme falls back to the default when storage is unavailable. */ }
+  if (savedTheme !== 'light') document.documentElement.classList.add('dark');
+} catch {
+  document.documentElement.classList.add('dark');
+}

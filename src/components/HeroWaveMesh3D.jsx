@@ -1,247 +1,37 @@
-import * as THREE from 'three';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useRef, useState } from 'react';
 
-const vertexShader = `
-uniform float uTime;
-uniform vec2 uMouse;
-uniform float uMouseStrength;
-varying float vElevation;
-varying vec2 vUv;
-
-void main() {
-  vUv = uv;
-  vec3 pos = position;
-
-  // Multi-frequency undulating wave
-  float wave1 = sin(pos.x * 0.45 + uTime * 0.95) * cos(pos.y * 0.38 + uTime * 0.75) * 0.42;
-  float wave2 = sin((pos.x + pos.y) * 0.28 + uTime * 0.6) * 0.24;
-  float wave3 = sin(pos.x * 0.9 - uTime * 1.1) * 0.12;
-  
-  float elevation = wave1 + wave2 + wave3;
-
-  // Mouse disturbance wave / ripple
-  float dist = distance(pos.xy, uMouse);
-  float mouseEffect = smoothstep(3.8, 0.0, dist) * uMouseStrength * 0.58;
-  elevation += mouseEffect;
-
-  pos.z += elevation;
-  vElevation = elevation;
-
-  vec4 modelPosition = modelMatrix * vec4(pos, 1.0);
-  vec4 viewPosition = viewMatrix * modelPosition;
-  vec4 projectedPosition = projectionMatrix * viewPosition;
-
-  gl_Position = projectedPosition;
-  gl_PointSize = (15.0 / -viewPosition.z) * (1.0 + mouseEffect * 0.6);
-}
-`;
-
-const particleFragmentShader = `
-uniform vec3 uColor1; // Deep Indigo
-uniform vec3 uColor2; // Cyan
-uniform vec3 uColor3; // Emerald
-uniform float uOpacity;
-varying float vElevation;
-
-void main() {
-  // Circular soft particle disc
-  vec2 coord = gl_PointCoord - vec2(0.5);
-  float dist = length(coord);
-  if (dist > 0.5) discard;
-  float alpha = smoothstep(0.5, 0.15, dist) * uOpacity;
-
-  // Elevation gradient
-  float t = clamp((vElevation + 0.5) / 1.1, 0.0, 1.0);
-  vec3 color = mix(uColor1, uColor2, t);
-  color = mix(color, uColor3, smoothstep(0.6, 1.0, t));
-
-  gl_FragColor = vec4(color, alpha);
-}
-`;
-
-const wireframeFragmentShader = `
-uniform vec3 uColor1;
-uniform vec3 uColor2;
-uniform vec3 uColor3;
-uniform float uOpacity;
-varying float vElevation;
-
-void main() {
-  float t = clamp((vElevation + 0.5) / 1.1, 0.0, 1.0);
-  vec3 color = mix(uColor1, uColor2, t);
-  color = mix(color, uColor3, smoothstep(0.6, 1.0, t));
-
-  gl_FragColor = vec4(color, uOpacity);
-}
-`;
-
-function WaveMesh({ isDark, mousePos, mouseActive, reducedMotion }) {
-  const pointsRef = useRef(null);
-  const wireframeRef = useRef(null);
-  const timeRef = useRef(0);
-  const { camera } = useThree();
-
-  const uniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uMouse: { value: new THREE.Vector2(-100, -100) },
-      uMouseStrength: { value: 0 },
-      uColor1: { value: new THREE.Color(isDark ? '#2563eb' : '#3b82f6') },
-      uColor2: { value: new THREE.Color(isDark ? '#06b6d4' : '#0891b2') },
-      uColor3: { value: new THREE.Color(isDark ? '#10b981' : '#059669') },
-      uOpacity: { value: isDark ? 0.75 : 0.55 },
-    }),
-    []
-  );
-
-  const wireframeUniforms = useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uMouse: { value: new THREE.Vector2(-100, -100) },
-      uMouseStrength: { value: 0 },
-      uColor1: { value: new THREE.Color(isDark ? '#2563eb' : '#3b82f6') },
-      uColor2: { value: new THREE.Color(isDark ? '#06b6d4' : '#0891b2') },
-      uColor3: { value: new THREE.Color(isDark ? '#10b981' : '#059669') },
-      uOpacity: { value: isDark ? 0.16 : 0.11 },
-    }),
-    []
-  );
-
-  useEffect(() => {
-    const c1 = isDark ? '#2563eb' : '#3b82f6';
-    const c2 = isDark ? '#06b6d4' : '#0891b2';
-    const c3 = isDark ? '#10b981' : '#059669';
-    const pOp = isDark ? 0.75 : 0.55;
-    const wOp = isDark ? 0.16 : 0.11;
-
-    uniforms.uColor1.value.set(c1);
-    uniforms.uColor2.value.set(c2);
-    uniforms.uColor3.value.set(c3);
-    uniforms.uOpacity.value = pOp;
-
-    wireframeUniforms.uColor1.value.set(c1);
-    wireframeUniforms.uColor2.value.set(c2);
-    wireframeUniforms.uColor3.value.set(c3);
-    wireframeUniforms.uOpacity.value = wOp;
-
-    if (pointsRef.current?.material?.uniforms) {
-      pointsRef.current.material.uniforms.uColor1.value.set(c1);
-      pointsRef.current.material.uniforms.uColor2.value.set(c2);
-      pointsRef.current.material.uniforms.uColor3.value.set(c3);
-      pointsRef.current.material.uniforms.uOpacity.value = pOp;
-    }
-    if (wireframeRef.current?.material?.uniforms) {
-      wireframeRef.current.material.uniforms.uColor1.value.set(c1);
-      wireframeRef.current.material.uniforms.uColor2.value.set(c2);
-      wireframeRef.current.material.uniforms.uColor3.value.set(c3);
-      wireframeRef.current.material.uniforms.uOpacity.value = wOp;
-    }
-  }, [isDark, uniforms, wireframeUniforms]);
-
-  const planeGeo = useMemo(() => new THREE.PlaneGeometry(22, 14, 52, 36), []);
-
-  useEffect(() => {
-    return () => planeGeo.dispose();
-  }, [planeGeo]);
-
-  useFrame((_, delta) => {
-    if (!reducedMotion) {
-      timeRef.current += delta;
-    }
-
-    const currentT = reducedMotion ? 1.0 : timeRef.current;
-
-    uniforms.uTime.value = currentT;
-    wireframeUniforms.uTime.value = currentT;
-
-    if (pointsRef.current?.material?.uniforms?.uTime) {
-      pointsRef.current.material.uniforms.uTime.value = currentT;
-    }
-    if (wireframeRef.current?.material?.uniforms?.uTime) {
-      wireframeRef.current.material.uniforms.uTime.value = currentT;
-    }
-
-    if (mouseActive.current) {
-      const targetX = (mousePos.current.x - 0.5) * 16;
-      const targetY = -(mousePos.current.y - 0.5) * 10;
-      const mouseVec = new THREE.Vector2(targetX, targetY);
-
-      uniforms.uMouse.value.lerp(mouseVec, delta * 8);
-      wireframeUniforms.uMouse.value.copy(uniforms.uMouse.value);
-
-      if (pointsRef.current?.material?.uniforms?.uMouse) {
-        pointsRef.current.material.uniforms.uMouse.value.copy(uniforms.uMouse.value);
-      }
-      if (wireframeRef.current?.material?.uniforms?.uMouse) {
-        wireframeRef.current.material.uniforms.uMouse.value.copy(uniforms.uMouse.value);
-      }
-
-      uniforms.uMouseStrength.value = THREE.MathUtils.lerp(uniforms.uMouseStrength.value, 1.0, delta * 6);
-      wireframeUniforms.uMouseStrength.value = uniforms.uMouseStrength.value;
-
-      if (pointsRef.current?.material?.uniforms?.uMouseStrength) {
-        pointsRef.current.material.uniforms.uMouseStrength.value = uniforms.uMouseStrength.value;
-      }
-      if (wireframeRef.current?.material?.uniforms?.uMouseStrength) {
-        wireframeRef.current.material.uniforms.uMouseStrength.value = uniforms.uMouseStrength.value;
-      }
-
-      camera.position.x = THREE.MathUtils.lerp(camera.position.x, (mousePos.current.x - 0.5) * 0.6, delta * 3);
-      camera.position.y = THREE.MathUtils.lerp(camera.position.y, 3.4 - (mousePos.current.y - 0.5) * 0.4, delta * 3);
-    } else {
-      uniforms.uMouseStrength.value = THREE.MathUtils.lerp(uniforms.uMouseStrength.value, 0, delta * 3);
-      wireframeUniforms.uMouseStrength.value = uniforms.uMouseStrength.value;
-
-      if (pointsRef.current?.material?.uniforms?.uMouseStrength) {
-        pointsRef.current.material.uniforms.uMouseStrength.value = uniforms.uMouseStrength.value;
-      }
-      if (wireframeRef.current?.material?.uniforms?.uMouseStrength) {
-        wireframeRef.current.material.uniforms.uMouseStrength.value = uniforms.uMouseStrength.value;
-      }
-    }
+const createNodes = (count, width, height) =>
+  Array.from({ length: count }, (_, index) => {
+    const depth = 0.45 + ((index * 17) % 100) / 140;
+    const angle = ((index * 137.5) % 360) * (Math.PI / 180);
+    const speed = (0.14 + ((index * 29) % 10) * 0.022) * depth;
+    return {
+      x: ((index * 73.13) % 100) * 0.01 * width,
+      y: ((index * 41.77) % 100) * 0.01 * height,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      radius: 1.6 + depth * 1.6,
+      depth,
+      phase: index * 0.65,
+    };
   });
-
-  return (
-    <group position={[0, -0.6, -1.0]} rotation={[-Math.PI * 0.36, 0, 0]}>
-      <mesh ref={wireframeRef} geometry={planeGeo}>
-        <shaderMaterial
-          vertexShader={vertexShader}
-          fragmentShader={wireframeFragmentShader}
-          uniforms={wireframeUniforms}
-          wireframe
-          transparent
-          depthWrite={false}
-        />
-      </mesh>
-
-      <points ref={pointsRef} geometry={planeGeo}>
-        <shaderMaterial
-          vertexShader={vertexShader}
-          fragmentShader={particleFragmentShader}
-          uniforms={uniforms}
-          transparent
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-        />
-      </points>
-    </group>
-  );
-}
 
 export default function HeroWaveMesh3D({ active = true }) {
   const containerRef = useRef(null);
-  const mousePos = useRef({ x: 0.5, y: 0.5 });
-  const mouseActive = useRef(false);
-  const [isDark, setIsDark] = useState(() => (
-    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true
-  ));
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const canvasRef = useRef(null);
+  const pointerRef = useRef({ x: -9999, y: -9999, active: false });
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : true,
+  );
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false,
+  );
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReducedMotion(mq.matches);
-    const updateMotion = (e) => setReducedMotion(e.matches);
+    const updateMotion = (event) => setReducedMotion(event.matches);
     mq.addEventListener('change', updateMotion);
     return () => mq.removeEventListener('change', updateMotion);
   }, []);
@@ -250,7 +40,6 @@ export default function HeroWaveMesh3D({ active = true }) {
     const checkTheme = () => {
       setIsDark(document.documentElement.classList.contains('dark'));
     };
-    checkTheme();
     const observer = new MutationObserver(checkTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
@@ -260,15 +49,17 @@ export default function HeroWaveMesh3D({ active = true }) {
     const hero = containerRef.current?.parentElement;
     if (!hero) return undefined;
 
-    const handlePointerMove = (e) => {
+    const handlePointerMove = (event) => {
       const rect = hero.getBoundingClientRect();
-      mousePos.current.x = (e.clientX - rect.left) / rect.width;
-      mousePos.current.y = (e.clientY - rect.top) / rect.height;
-      mouseActive.current = true;
+      pointerRef.current.x = event.clientX - rect.left;
+      pointerRef.current.y = event.clientY - rect.top;
+      pointerRef.current.active = true;
     };
 
     const handlePointerLeave = () => {
-      mouseActive.current = false;
+      pointerRef.current.active = false;
+      pointerRef.current.x = -9999;
+      pointerRef.current.y = -9999;
     };
 
     hero.addEventListener('pointermove', handlePointerMove, { passive: true });
@@ -280,31 +71,194 @@ export default function HeroWaveMesh3D({ active = true }) {
     };
   }, []);
 
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return undefined;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    let width = container.clientWidth || window.innerWidth;
+    let height = container.clientHeight || 560;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    const isMobile = width < 768;
+    const nodeCount = isMobile ? 28 : 56;
+    const connectionRadius = isMobile ? 128 : 165;
+    const queryRadius = isMobile ? 150 : 220;
+
+    let nodes = createNodes(nodeCount, width, height);
+    let pulses = [];
+    let rafId = 0;
+    let tick = 0;
+
+    const resize = () => {
+      width = container.clientWidth || window.innerWidth;
+      height = container.clientHeight || 560;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      nodes = createNodes(width < 768 ? 28 : 56, width, height);
+      pulses = [];
+    };
+
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(container);
+
+    const neuralRgb = isDark ? '34, 211, 238' : '8, 145, 178';
+    const liveRgb = isDark ? '52, 211, 153' : '5, 150, 105';
+    const baseRgb = isDark ? '148, 163, 184' : '15, 23, 42';
+
+    const drawFrame = () => {
+      const motionDisabled = reducedMotion || document.documentElement.hasAttribute('data-motion-off');
+      ctx.clearRect(0, 0, width, height);
+      tick += 0.016;
+
+      const pointer = pointerRef.current;
+
+      if (!motionDisabled) {
+        for (const node of nodes) {
+          node.x += node.vx;
+          node.y += node.vy;
+          if (node.x < -20) node.x = width + 20;
+          if (node.x > width + 20) node.x = -20;
+          if (node.y < -20) node.y = height + 20;
+          if (node.y > height + 20) node.y = -20;
+        }
+      }
+
+      const activeEdges = [];
+
+      for (let i = 0; i < nodes.length; i += 1) {
+        const a = nodes[i];
+        const aPointerDist = pointer.active ? Math.hypot(a.x - pointer.x, a.y - pointer.y) : Infinity;
+        const aAttention = pointer.active ? Math.max(0, 1 - aPointerDist / queryRadius) : 0;
+
+        for (let j = i + 1; j < nodes.length; j += 1) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > connectionRadius) continue;
+
+          const bPointerDist = pointer.active ? Math.hypot(b.x - pointer.x, b.y - pointer.y) : Infinity;
+          const bAttention = pointer.active ? Math.max(0, 1 - bPointerDist / queryRadius) : 0;
+          const attention = Math.max(aAttention, bAttention);
+          const proximity = 1 - dist / connectionRadius;
+
+          if (attention > 0.15) {
+            ctx.strokeStyle = `rgba(${neuralRgb}, ${(proximity * (0.18 + attention * 0.45)).toFixed(3)})`;
+            ctx.lineWidth = 0.8 + attention * 0.85;
+            activeEdges.push([a, b, attention]);
+          } else {
+            ctx.strokeStyle = `rgba(${baseRgb}, ${(proximity * (isDark ? 0.15 : 0.12)).toFixed(3)})`;
+            ctx.lineWidth = 0.75;
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      if (!motionDisabled && pulses.length < 18) {
+        if (activeEdges.length > 0 && Math.random() < 0.22) {
+          const [from, to] = activeEdges[Math.floor(Math.random() * activeEdges.length)];
+          pulses.push({
+            from,
+            to,
+            progress: 0,
+            speed: 0.022 + Math.random() * 0.018,
+            emerald: Math.random() > 0.65,
+          });
+        } else if (nodes.length > 2 && Math.random() < 0.045) {
+          const from = nodes[Math.floor(Math.random() * nodes.length)];
+          const neighbor = nodes.find(
+            (candidate) => candidate !== from && Math.hypot(candidate.x - from.x, candidate.y - from.y) < connectionRadius,
+          );
+          if (neighbor) {
+            pulses.push({
+              from,
+              to: neighbor,
+              progress: 0,
+              speed: 0.014 + Math.random() * 0.012,
+              emerald: Math.random() > 0.55,
+            });
+          }
+        }
+      }
+
+      const nextPulses = [];
+      for (const pulse of pulses) {
+        if (!motionDisabled) pulse.progress += pulse.speed;
+        if (pulse.progress >= 1) continue;
+
+        const px = pulse.from.x + (pulse.to.x - pulse.from.x) * pulse.progress;
+        const py = pulse.from.y + (pulse.to.y - pulse.from.y) * pulse.progress;
+        const rgb = pulse.emerald ? liveRgb : neuralRgb;
+        const alpha = Math.sin(pulse.progress * Math.PI);
+
+        ctx.fillStyle = `rgba(${rgb}, ${(alpha * 0.9).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(${rgb}, ${(alpha * 0.22).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        nextPulses.push(pulse);
+      }
+      pulses = nextPulses;
+
+      for (const node of nodes) {
+        const pointerDist = pointer.active ? Math.hypot(node.x - pointer.x, node.y - pointer.y) : Infinity;
+        const attention = pointer.active ? Math.max(0, 1 - pointerDist / queryRadius) : 0;
+        const breathe = motionDisabled ? 0 : Math.sin(tick * 1.8 + node.phase) * 0.25;
+
+        if (attention > 0.1) {
+          ctx.fillStyle = `rgba(${neuralRgb}, ${(attention * 0.2).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius + 5 + attention * 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = attention > 0.1
+          ? `rgba(${neuralRgb}, ${(0.55 + attention * 0.45).toFixed(3)})`
+          : `rgba(${baseRgb}, ${(isDark ? 0.34 : 0.28) + breathe * 0.15})`;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, Math.max(1.2, node.radius + attention * 1.1 + breathe), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (active && !motionDisabled) {
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    };
+
+    drawFrame();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+    };
+  }, [active, isDark, reducedMotion]);
+
   return (
     <div
       ref={containerRef}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 select-none overflow-hidden"
       style={{
-        maskImage: 'radial-gradient(ellipse 68% 60% at 50% 46%, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0.3) 60%, transparent 100%)',
-        WebkitMaskImage: 'radial-gradient(ellipse 68% 60% at 50% 46%, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0.3) 60%, transparent 100%)',
+        maskImage: 'radial-gradient(ellipse 74% 66% at 50% 45%, rgba(0,0,0,0.92) 20%, rgba(0,0,0,0.35) 68%, transparent 100%)',
+        WebkitMaskImage: 'radial-gradient(ellipse 74% 66% at 50% 45%, rgba(0,0,0,0.92) 20%, rgba(0,0,0,0.35) 68%, transparent 100%)',
       }}
     >
-      {active && (
-        <Canvas
-          camera={{ position: [0, 3.4, 6.2], fov: 45, near: 0.1, far: 30 }}
-          dpr={[1, 1.25]}
-          gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
-          className="h-full w-full"
-        >
-          <WaveMesh
-            isDark={isDark}
-            mousePos={mousePos}
-            mouseActive={mouseActive}
-            reducedMotion={reducedMotion}
-          />
-        </Canvas>
-      )}
+      <canvas ref={canvasRef} className="h-full w-full" />
     </div>
   );
 }
