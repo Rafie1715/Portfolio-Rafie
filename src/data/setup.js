@@ -92,8 +92,8 @@ export const setupItems = [
       id: 'IDE Enterprise .NET',
     },
     desc: {
-      en: 'Currently used during the AdIns IT Trainee program to build, debug, and test C# and .NET enterprise services.',
-      id: 'Saat ini digunakan selama program IT Trainee di AdIns untuk membangun, melakukan debugging, dan menguji layanan enterprise C# serta .NET.',
+      en: 'Used during the AdIns IT Trainee program to build, debug, and test C# and .NET enterprise services.',
+      id: 'Digunakan selama program IT Trainee di AdIns untuk membangun, melakukan debugging, dan menguji layanan enterprise C# serta .NET.',
     },
     usage: {
       en: 'Supports backend service workflows alongside Angular & TypeScript front-end development.',

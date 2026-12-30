@@ -6,16 +6,16 @@ export const experiences = [
     title: { en: "IT Trainee", id: "IT Trainee" },
     org: "AdIns (PT Adicipta Inovasi Teknologi)",
     type: { en: "IT Trainee Program", id: "Program IT Trainee" },
-    date: { en: "November 2026 - Present", id: "November 2026 - Sekarang" },
-    techStack: [".NET", "C#", "Angular", "TypeScript", "PostgreSQL", "SQL", "Visual Studio", "Camunda"],
+    date: { en: "November 2026 - December 2026", id: "November 2026 - Desember 2026" },
+    techStack: [".NET", "C#", "Angular", "TypeScript", "PostgreSQL", "SQL", "Visual Studio", "Camunda", "RabbitMQ"],
     description: {
       en: [
-        "Undergoing intensive enterprise software engineering training focused on full-stack development with .NET, Angular, and PostgreSQL.",
-        "Building and practicing object-oriented backend services with C# and .NET alongside component-driven front-end interfaces in Angular.",
-        "Designing relational database schemas, SQL queries, and data integration workflows using PostgreSQL.",
+        "Completed intensive enterprise software engineering training focused on full-stack development with .NET, Angular, and PostgreSQL.",
+        "Built and practiced object-oriented backend services with C# and .NET alongside component-driven front-end interfaces in Angular.",
+        "Designed relational database schemas, SQL queries, and data integration workflows using PostgreSQL.",
       ],
       id: [
-        "Menjalani pelatihan intensif software engineering enterprise yang berfokus pada pengembangan full-stack menggunakan .NET, Angular, dan PostgreSQL.",
+        "Menyelesaikan pelatihan intensif software engineering enterprise yang berfokus pada pengembangan full-stack menggunakan .NET, Angular, dan PostgreSQL.",
         "Mempelajari dan mempraktikkan pengembangan layanan backend berorientasi objek dengan C# dan .NET serta antarmuka front-end berbasis komponen dengan Angular.",
         "Merancang skema database relasional, query SQL, serta alur integrasi data menggunakan PostgreSQL.",
       ],

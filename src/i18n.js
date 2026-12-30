@@ -54,7 +54,7 @@ const resources = {
                     close_player: "Close player",
                     location_label: "Based in",
                     location: "Jakarta, Indonesia",
-                    availability: "Currently IT Trainee at AdIns · Based in Jakarta",
+                    availability: "Open to work · Based in Jakarta",
                     contact: "Start a conversation"
                 },
                 about_snapshot: {
@@ -187,7 +187,7 @@ const resources = {
                             proof: [
                                 { label: "Education", value: "Informatics graduate, GPA 3.89/4.00" },
                                 { label: "Delivery", value: "Independent and 6-member team projects" },
-                                { label: "Current Role", value: "IT Trainee at AdIns (Nov 2026 – Present)" }
+                                { label: "Availability", value: "Open to work · Entry-level & Junior roles" }
                             ]
                         },
                         android: {
@@ -263,7 +263,7 @@ const resources = {
                 summary: "I am a recent Informatics graduate from UPN Veteran Jakarta with a 3.89/4.00 GPA, focused on Android, front-end, and AI-integrated development.",
                 summary_secondary: "My work combines Kotlin, React.js, machine learning, Clean Architecture, and MVVM to build products that are useful, maintainable, and grounded in real user needs.",
                 location: "North Jakarta, Indonesia",
-                availability: "Currently IT Trainee at AdIns · Open to networking & collaboration",
+                availability: "Open to work · Entry-level roles, internships & collaborations",
                 quick_nav: {
                     label: "Jump to section",
                     profile: "Profile",
@@ -342,7 +342,7 @@ const resources = {
                 },
                 quick_facts: {
                     location: "Jakarta, Indonesia",
-                    availability: "IT Trainee at AdIns · Open to connect",
+                    availability: "Open to work",
                     focus: "Mobile and Web",
                     stack: "React, Kotlin, Firebase"
                 }
@@ -410,14 +410,14 @@ const resources = {
                     sql: "Studied in university database coursework and applied to relational schema design and query filtering.",
                     java: "Studied in university Object-Oriented Programming (OOP) coursework and applied to build a Java Swing desktop lending system.",
                     cpp: "Studied during university coursework for fundamental programming, algorithms, and data structures.",
-                    csharp: "Studied in university coursework and applied to script 3D physics and interactive sorting mechanics in Unity, and currently deepened for enterprise backend development with .NET at AdIns.",
+                    csharp: "Studied in university coursework and applied to script 3D physics and interactive sorting mechanics in Unity, and further practiced for enterprise backend development with .NET during the AdIns IT Trainee program.",
                     unity: "Used in university AR/VR and simulation coursework to build 3D environments with ProBuilder and C#.",
-                    dotnet: "Currently being learned and practiced for enterprise backend services and object-oriented application development during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
-                    angular: "Currently being learned and practiced for component-driven enterprise front-end development during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
-                    typescript: "Currently being learned and practiced alongside the Angular framework for type-safe enterprise front-end development during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
-                    postgresql: "Currently being learned and practiced for relational database schema design, SQL queries, and data workflows during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
-                    visual_studio: "Currently being learned and used as the primary IDE for building and debugging C# and .NET enterprise applications during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
-                    camunda: "Currently being learned for BPMN workflow modeling and business process orchestration during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
+                    dotnet: "Practiced for enterprise backend services and object-oriented application development during the IT Trainee program at AdIns (Nov–Dec 2026) and currently being deepened.",
+                    angular: "Practiced for component-driven enterprise front-end development during the IT Trainee program at AdIns (Nov–Dec 2026) and currently being deepened.",
+                    typescript: "Practiced alongside the Angular framework for type-safe enterprise front-end development during the IT Trainee program at AdIns (Nov–Dec 2026) and currently being deepened.",
+                    postgresql: "Practiced for relational database schema design, SQL queries, and data workflows during the IT Trainee program at AdIns (Nov–Dec 2026) and currently being deepened.",
+                    visual_studio: "Used as the primary IDE for building and debugging C# and .NET enterprise applications during the IT Trainee program at AdIns (Nov–Dec 2026) and currently being deepened.",
+                    camunda: "Practiced for BPMN workflow modeling and business process orchestration during the IT Trainee program at AdIns (Nov–Dec 2026) and currently being deepened.",
                     jetpack_compose: "Currently deepening modern declarative Android UI development with Jetpack Compose, supported by initial exploration in RupiahVision.",
                     flutter: "Currently being learned through online courses (including Dicoding) to build cross-platform mobile interfaces.",
                     dart: "Currently being learned through online courses (including Dicoding) as the core programming language for Flutter development.",
@@ -676,7 +676,7 @@ const resources = {
                     eyebrow: "Let's Connect",
                     title_prefix: "Let's build",
                     title_highlight: "something useful.",
-                    subtitle: "Currently training as an IT Trainee at AdIns and always happy to connect on Android, web, AI projects, or collaborations."
+                    subtitle: "Open to work for entry-level roles, internships, and collaborations across Android, web, and AI-integrated products."
                 }
             },
             afk: {
@@ -855,7 +855,7 @@ const resources = {
                 title: "Get In Touch",
                 subtitle: "Have a project in mind? I'm open to discussing software roles, collaborations, and practical products.",
                 availability_label: "Current status",
-                availability: "Currently IT Trainee at AdIns — open to networking, collaborations, and relevant opportunities",
+                availability: "Open to work — available for entry-level roles, internships, collaborations, and remote or Jakarta-based opportunities",
                 info_title: "Get in touch directly",
                 location: "Location",
                 response_time_label: "Response time",
@@ -949,7 +949,7 @@ const resources = {
                     close_player: "Tutup pemutar",
                     location_label: "Berdomisili di",
                     location: "Jakarta, Indonesia",
-                    availability: "Saat ini IT Trainee di AdIns · Berdomisili di Jakarta",
+                    availability: "Open to work · Berdomisili di Jakarta",
                     contact: "Mulai percakapan"
                 },
                 about_snapshot: {
@@ -1082,7 +1082,7 @@ const resources = {
                             proof: [
                                 { label: "Pendidikan", value: "Lulusan Informatika, IPK 3,89/4,00" },
                                 { label: "Pengembangan", value: "Proyek mandiri dan tim beranggotakan 6 orang" },
-                                { label: "Peran Saat Ini", value: "IT Trainee di AdIns (Nov 2026 – Sekarang)" }
+                                { label: "Ketersediaan", value: "Open to work · Posisi Entry-level & Junior" }
                             ]
                         },
                         android: {
@@ -1158,7 +1158,7 @@ const resources = {
                 summary: "Saya lulusan baru Informatika UPN Veteran Jakarta dengan IPK 3,89/4,00 yang berfokus pada pengembangan Android, front-end, dan integrasi AI.",
                 summary_secondary: "Saya memadukan Kotlin, React.js, machine learning, Clean Architecture, dan MVVM untuk membangun produk yang berguna, mudah dirawat, dan sesuai kebutuhan pengguna.",
                 location: "Jakarta Utara, Indonesia",
-                availability: "Saat ini IT Trainee di AdIns · Terbuka untuk kolaborasi & networking",
+                availability: "Open to work · Posisi entry-level, magang & kolaborasi",
                 quick_nav: {
                     label: "Lompat ke bagian",
                     profile: "Profil",
@@ -1237,7 +1237,7 @@ const resources = {
                 },
                 quick_facts: {
                     location: "Jakarta, Indonesia",
-                    availability: "IT Trainee di AdIns · Terbuka terhubung",
+                    availability: "Open to work",
                     focus: "Mobile dan Web",
                     stack: "React, Kotlin, Firebase"
                 }
@@ -1305,14 +1305,14 @@ const resources = {
                     sql: "Dipelajari pada mata kuliah Basis Data saat kuliah dan diterapkan untuk perancangan skema relasional serta query pemfilteran.",
                     java: "Dipelajari pada mata kuliah Pemrograman Berorientasi Objek (PBO) saat kuliah dan diterapkan untuk membangun aplikasi desktop peminjaman buku berbasis Java Swing.",
                     cpp: "Dipelajari selama perkuliahan Informatika untuk dasar pemrograman, algoritma, dan struktur data.",
-                    csharp: "Dipelajari saat perkuliahan dan diterapkan untuk memprogram fisika 3D serta mekanika pemilahan interaktif di Unity, serta kini diperdalam untuk pengembangan backend enterprise dengan .NET di AdIns.",
+                    csharp: "Dipelajari saat perkuliahan dan diterapkan untuk memprogram fisika 3D serta mekanika pemilahan interaktif di Unity, lalu dipraktikkan untuk pengembangan backend enterprise dengan .NET selama program IT Trainee di AdIns.",
                     unity: "Digunakan pada mata kuliah AR/VR dan simulasi saat kuliah untuk membangun environment 3D dengan ProBuilder dan C#.",
-                    dotnet: "Sedang dipelajari dan dipraktikkan secara intensif untuk pengembangan layanan backend enterprise berorientasi objek dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
-                    angular: "Sedang dipelajari dan dipraktikkan secara intensif untuk pengembangan front-end web enterprise berbasis komponen dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
-                    typescript: "Sedang dipelajari dan dipraktikkan bersama framework Angular untuk pengembangan front-end enterprise yang type-safe dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
-                    postgresql: "Sedang dipelajari dan dipraktikkan secara intensif untuk perancangan skema database relasional, query SQL, dan alur data dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
-                    visual_studio: "Sedang dipelajari dan digunakan sebagai IDE utama untuk membangun serta men-debug aplikasi enterprise C# dan .NET dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
-                    camunda: "Sedang dipelajari untuk pemodelan alur kerja BPMN dan orkestrasi proses bisnis dalam program IT Trainee di AdIns (PT Adicipta Inovasi Teknologi).",
+                    dotnet: "Dipraktikkan secara intensif untuk pengembangan layanan backend enterprise berorientasi objek selama program IT Trainee di AdIns (Nov–Des 2026) dan terus diperdalam.",
+                    angular: "Dipraktikkan secara intensif untuk pengembangan front-end web enterprise berbasis komponen selama program IT Trainee di AdIns (Nov–Des 2026) dan terus diperdalam.",
+                    typescript: "Dipraktikkan bersama framework Angular untuk pengembangan front-end enterprise yang type-safe selama program IT Trainee di AdIns (Nov–Des 2026) dan terus diperdalam.",
+                    postgresql: "Dipraktikkan secara intensif untuk perancangan skema database relasional, query SQL, dan alur data selama program IT Trainee di AdIns (Nov–Des 2026) dan terus diperdalam.",
+                    visual_studio: "Digunakan sebagai IDE utama untuk membangun serta men-debug aplikasi enterprise C# dan .NET selama program IT Trainee di AdIns (Nov–Des 2026) dan terus diperdalam.",
+                    camunda: "Dipraktikkan untuk pemodelan alur kerja BPMN dan orkestrasi proses bisnis selama program IT Trainee di AdIns (Nov–Des 2026) dan terus diperdalam.",
                     jetpack_compose: "Sedang diperdalam untuk membangun antarmuka Android deklaratif modern dengan Jetpack Compose, didukung eksplorasi awal pada proyek RupiahVision.",
                     flutter: "Sedang dipelajari melalui kursus online (termasuk Dicoding) untuk membangun antarmuka aplikasi mobile lintas platform.",
                     dart: "Sedang dipelajari melalui kursus online (termasuk Dicoding) sebagai bahasa pemrograman inti untuk pengembangan Flutter.",
@@ -1571,7 +1571,7 @@ const resources = {
                     eyebrow: "Mari Terhubung",
                     title_prefix: "Mari membangun",
                     title_highlight: "sesuatu yang berguna.",
-                    subtitle: "Saat ini saya sedang menjalani program IT Trainee di AdIns dan selalu terbuka untuk berdiskusi soal Android, web, AI, maupun kolaborasi."
+                    subtitle: "Terbuka untuk peluang kerja entry-level, magang, maupun kolaborasi di pengembangan Android, web, dan integrasi AI."
                 }
             },
             afk: {
@@ -1750,7 +1750,7 @@ const resources = {
                 title: "Hubungi Saya",
                 subtitle: "Saya terbuka untuk mendiskusikan posisi software, kolaborasi, dan produk praktis.",
                 availability_label: "Status saat ini",
-                availability: "Saat ini IT Trainee di AdIns — terbuka untuk kolaborasi, diskusi teknis, dan peluang relevan",
+                availability: "Open to work — tersedia untuk posisi entry-level, magang, kolaborasi, serta peluang remote atau berbasis di Jakarta",
                 info_title: "Hubungi langsung",
                 location: "Lokasi",
                 response_time_label: "Waktu respons",

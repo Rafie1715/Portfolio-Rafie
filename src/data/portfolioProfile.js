@@ -31,7 +31,7 @@ export const portfolioProfile = {
     "VS Code is used for website development, including this portfolio.",
     "Google Colab is used to develop AI models.",
     "MongoDB, PostgreSQL, .NET, Angular, TypeScript, Visual Studio, Camunda, Jetpack Compose, Flutter, and Dart are currently being learned; do not present them as established project experience.",
-    ".NET, Angular, TypeScript, PostgreSQL, Visual Studio, and Camunda are currently being learned as part of the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi).",
+    ".NET, Angular, TypeScript, PostgreSQL, Visual Studio, and Camunda were practiced during the IT Trainee program at AdIns (PT Adicipta Inovasi Teknologi, November - December 2026) and continue to be deepened; do not present them as established production experience.",
     "Flutter and Dart are currently being learned through online courses (supported by Dicoding certificates), and Jetpack Compose is currently being deepened alongside initial exploration in RupiahVision.",
     "Prompt engineering and generative AI are used to assist development of this portfolio. This does not imply that Rafie trained a generative AI model.",
     "XML layouts are evidenced in Mandiri News; Jetpack Compose is evidenced in RupiahVision.",

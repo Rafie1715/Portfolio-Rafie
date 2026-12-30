@@ -105,10 +105,11 @@ const Hero = () => {
           }}
           className="mb-5 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
         >
+          <span className="size-2 rounded-full bg-[var(--accent-live)]" aria-hidden="true" />
+          <span className="font-semibold text-[var(--text-primary)]">{t('hero.quick_facts.availability')}</span>
+          <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
           <MapPin size={13} className="text-[var(--accent-neural)]" aria-hidden="true" />
           <span>{t('hero.quick_facts.location')}</span>
-          <span aria-hidden="true" className="text-[var(--text-muted)]">·</span>
-          <span className="font-semibold text-[var(--text-primary)]">IT Trainee at AdIns</span>
         </motion.div>
 
         <motion.div variants={itemVariants} className="mb-2 flex w-full justify-center">

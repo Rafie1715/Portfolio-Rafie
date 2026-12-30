@@ -159,11 +159,11 @@ export default function CommandPalette() {
       {
         id: 'cli-whoami',
         category: isIndonesian ? 'Perintah' : 'Command',
-        keywords: 'whoami profile bio identity status adins',
+        keywords: 'whoami profile bio identity status open to work adins',
         title: 'whoami',
         subtitle: isIndonesian
-          ? 'Lihat ringkasan profil, pendidikan, & peran saat ini'
-          : 'Show profile summary, education, & current role',
+          ? 'Lihat ringkasan profil, pendidikan, & ketersediaan saat ini'
+          : 'Show profile summary, education, & current availability',
         icon: Terminal,
         keepOpen: true,
         perform: () => {
@@ -171,7 +171,7 @@ export default function CommandPalette() {
             command: 'whoami',
             lines: [
               `${portfolioProfile.name} · ${portfolioProfile.education.degree} (GPA ${portfolioProfile.education.gpa})`,
-              `IT Trainee at AdIns · ${portfolioProfile.location}`,
+              `${isIndonesian ? 'Status: Open to work' : 'Status: Open to work'} · ${portfolioProfile.location}`,
               `${isIndonesian ? 'Fokus' : 'Focus'}: ${portfolioProfile.focus.join(' · ')}`,
               portfolioProfile.availability[lang] || portfolioProfile.availability.en,
             ],

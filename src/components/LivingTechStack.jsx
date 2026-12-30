@@ -762,8 +762,8 @@ const LivingTechStack = ({ mode = 'overview' }) => {
             </span>
             <p className="text-xs text-[var(--text-muted)]">
               {isId
-                ? 'Melalui program IT Trainee AdIns & pembelajaran mandiri'
-                : 'Via AdIns IT Trainee program & self-study'}
+                ? 'Dari program IT Trainee AdIns (Nov–Des 2026) & pembelajaran mandiri'
+                : 'From AdIns IT Trainee program (Nov–Dec 2026) & self-study'}
             </p>
           </div>
           <Link

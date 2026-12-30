@@ -70,7 +70,7 @@ const AboutPage = () => {
       <main className="min-h-screen overflow-hidden bg-light pt-20 text-dark transition-colors duration-300 dark:bg-dark dark:text-white">
         <SEO
           title="About Rafie Rojagat Bachri | Mobile, Front-End & AI Developer"
-          description="Meet Rafie Rojagat Bachri, an Informatics graduate and IT Trainee at AdIns focused on Android, front-end, and AI-integrated product development."
+          description="Meet Rafie Rojagat Bachri, an Informatics graduate open to work in Android, front-end, and AI-integrated product development."
           url="https://rafierb.me/about"
           keywords="Rafie Rojagat Bachri, Android Developer, Kotlin Developer, React Developer, Front-End Developer, AI Developer, Informatics Graduate"
           type="profile"

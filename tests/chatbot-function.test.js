@@ -30,12 +30,13 @@ test("suggested actions are selected from a fixed allowlist", () => {
   assert.deepEqual(getSuggestedActionIds("Please send the CV"), ["cv"]);
 });
 
-test("context includes current trainee activity, reviewed highlights, and their limits", () => {
+test("context reflects completed trainee program, open-to-work availability, reviewed highlights, and their limits", () => {
   const context = buildPortfolioSystemInstruction();
   const ongoing = context.split("ONGOING EXPERIENCE AS RECORDED IN THE PORTFOLIO:\n")[1].split("\nREVIEWED HOME HIGHLIGHTS")[0];
-  assert.match(ongoing, /IT Trainee at AdIns.*November 2026 - Present/);
-  assert.match(ongoing, /\.NET, Angular, and PostgreSQL/);
-  assert.doesNotMatch(ongoing, /Bank Mandiri|KSM Multimedia/);
+  assert.match(ongoing, /No ongoing experience is recorded\./);
+  assert.match(context, /Availability: Open to entry-level roles, internships, collaborations, and remote or Jakarta-based opportunities\./);
+  assert.match(context, /IT Trainee at AdIns \(PT Adicipta Inovasi Teknologi\) \(November 2026 - December 2026\)/);
+  assert.match(context, /\.NET, Angular, and PostgreSQL/);
   assert.match(context, /Do not infer salary, contract type, notice period, or an immediate start date/);
   const highlights = context.split("REVIEWED HOME HIGHLIGHTS (NOT A LIVE PUBLICATION CHECK):\n")[1].split("\nUse these")[0];
   assert.match(highlights, /RestUP/);
