@@ -22,6 +22,7 @@ export const skillUsage = {
   PostgreSQL: 'postgresql',
   'Visual Studio': 'visual_studio',
   Camunda: 'camunda',
+  RabbitMQ: 'rabbitmq',
   'Jetpack Compose': 'jetpack_compose',
   Flutter: 'flutter',
   Dart: 'dart',

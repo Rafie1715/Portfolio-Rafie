@@ -43,6 +43,7 @@ import {
   SiAngular,
   SiTypescript,
   SiCamunda,
+  SiRabbitmq,
 } from 'react-icons/si';
 import { DiVisualstudio } from 'react-icons/di';
 
@@ -173,6 +174,7 @@ export const skillIcons = {
   'Figma': extractIconInfo(SiFigma),
   'Visual Studio': extractIconInfo(DiVisualstudio),
   'Camunda': extractIconInfo(SiCamunda),
+  'RabbitMQ': extractIconInfo(SiRabbitmq),
 
   'Java': extractIconInfo(FaJava),
   'C++': extractIconInfo(SiCplusplus),

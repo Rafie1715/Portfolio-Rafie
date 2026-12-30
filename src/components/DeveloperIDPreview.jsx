@@ -28,10 +28,18 @@ export default function DeveloperIDPreview() {
     return () => observer.disconnect();
   }, []);
 
-  const placeholder = <div role="status" className="flex h-[440px] items-center justify-center rounded-lg border border-slate-200 bg-slate-100 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 md:h-[500px]">{t('common.developer_id_loading')}</div>;
+  const placeholder = (
+    <div
+      role="status"
+      style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+      className="flex h-[440px] items-center justify-center rounded-2xl border text-sm text-[var(--text-muted)] md:h-[500px]"
+    >
+      {t('common.developer_id_loading')}
+    </div>
+  );
   return (
     <div ref={ref} data-developer-id className="mx-auto w-full min-w-0 max-w-md text-center lg:max-w-none">
-      <h3 className="mb-4 text-xs font-bold uppercase tracking-wider text-primary">{t('about.profile_lab.title')}</h3>
+      <h3 className="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-neural)]">{t('about.profile_lab.title')}</h3>
       {mode === 'pending' ? placeholder : mode === 'static' ? <IDCard /> : (
         <Suspense fallback={placeholder}><ThreeIDCard /></Suspense>
       )}

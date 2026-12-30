@@ -138,25 +138,43 @@ const AboutPage = () => {
           </Suspense>
         </DeferredSection>
 
-        <section className="border-t border-stone-200/80 bg-light py-12 dark:border-slate-800 dark:bg-dark">
-          <div className="container mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 px-4 text-center sm:px-6 md:flex-row md:text-left">
+        <section
+          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-recessed)' }}
+          className="border-t py-14"
+        >
+          <div className="container mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 text-center sm:px-6 md:flex-row md:text-left">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-primary">
-                {t('about.setup_banner.eyebrow', 'Behind the Code')}
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-neural)]">
+                {t('about.setup_banner.eyebrow', 'Next Steps')}
               </p>
-              <h2 className="mt-1 text-xl font-bold text-dark dark:text-white sm:text-2xl">
-                {t('about.setup_banner.title', 'Curious about my workflow & testing devices?')}
+              <h2 className="mt-1.5 font-display text-2xl font-semibold text-[var(--text-primary)] sm:text-3xl">
+                {t('common.connect')}
               </h2>
-              <p className="mt-1 max-w-xl text-sm text-gray-600 dark:text-gray-400">
-                {t('about.setup_banner.desc', 'Explore the physical testing hardware, software stack, and daily development setup I use to build products.')}
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--text-secondary)]">
+                {t('about.setup_banner.desc', 'Explore the projects behind these skills, reach out for opportunities, or inspect my daily workspace setup.')}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex shrink-0 flex-wrap items-center justify-center gap-3 md:justify-end">
+              <Link
+                to="/projects"
+                style={{ backgroundColor: 'var(--accent-neural)' }}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 dark:text-[#05070B]"
+              >
+                <span>{t('about.view_projects')}</span>
+              </Link>
+              <Link
+                to="/contact"
+                style={{ borderColor: 'var(--border-active)', backgroundColor: 'var(--bg-surface)' }}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-neural)]"
+              >
+                <span>{t('about.contact')}</span>
+              </Link>
               <Link
                 to="/workspace"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-primary/30 bg-white px-5 py-2.5 text-sm font-bold text-primary shadow-sm hover:bg-primary/5 dark:bg-darkLight dark:text-blue-300 transition"
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-active)] hover:text-[var(--text-primary)]"
               >
-                <span>{t('about.setup_banner.cta_workspace', 'Explore Workspace & Gear →')}</span>
+                <span>{t('navbar.workspace')} →</span>
               </Link>
             </div>
           </div>

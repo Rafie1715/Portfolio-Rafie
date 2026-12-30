@@ -11,7 +11,9 @@ import {
   ExternalLink,
   Figma,
   FolderGit2,
+  GalleryHorizontalEnd,
   Github,
+  LayoutGrid,
   Play,
   Search,
   Star,
@@ -24,6 +26,7 @@ import ProjectCatalogStatus from './ProjectCatalogStatus';
 import { trackExternalLink, trackProjectView } from '../utils/analytics';
 import LazyImage from './LazyImage';
 import TechnologyLabel from './TechnologyLabel';
+import FeaturedProjectDeck from './FeaturedProjectDeck';
 
 const ARCHIVE_PREVIEW_COUNT = 6;
 
@@ -286,6 +289,7 @@ const Projects = () => {
     setParams(next, { replace: true });
   };
   const { projects: catalog, loading, error, retry } = useProjects();
+  const [featuredView, setFeaturedView] = useState('deck');
   const [showAllArchive, setShowAllArchive] = useState(false);
   const [repos, setRepos] = useState([]);
   const [githubState, setGithubState] = useState('idle');
@@ -412,31 +416,83 @@ const Projects = () => {
         <ProjectCatalogStatus loading={loading} error={error} retry={retry} />
         {!isBrowsing && (
           <section aria-labelledby="featured-projects-title" className="mb-16 md:mb-20">
-            <div className="mb-7 max-w-2xl">
-              <div className="mb-2.5 flex items-center gap-3">
-                <span aria-hidden="true" className="h-px w-6 bg-stone-400 dark:bg-slate-600" />
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.16em] text-stone-500 dark:text-slate-400">{t('projects.featured_eyebrow')}</p>
+            <div className="mb-7 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-2xl">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-neural)]">
+                  {t('projects.featured_eyebrow')}
+                </p>
+                <h2 id="featured-projects-title" className="mb-2.5 font-display text-2xl font-bold text-[var(--text-primary)] md:text-3xl">
+                  {t('projects.featured_title')}
+                </h2>
+                <p className="leading-relaxed text-[var(--text-secondary)]">
+                  {t('projects.featured_desc')}
+                </p>
               </div>
-              <h2 id="featured-projects-title" className="mb-3 text-2xl font-bold text-dark dark:text-white md:text-3xl">
-                {t('projects.featured_title')}
-              </h2>
-              <p className="leading-relaxed text-gray-600 dark:text-gray-300">
-                {t('projects.featured_desc')}
-              </p>
+
+              <div
+                role="group"
+                aria-label={currentLang.startsWith('id') ? 'Tampilan proyek unggulan' : 'Featured projects layout'}
+                style={{ backgroundColor: 'var(--bg-recessed)', borderColor: 'var(--border-subtle)' }}
+                className="inline-flex shrink-0 self-start rounded-full border p-1 md:self-auto"
+              >
+                {[
+                  { id: 'deck', label: 'Deck', icon: <GalleryHorizontalEnd size={14} aria-hidden="true" /> },
+                  { id: 'grid', label: 'Grid', icon: <LayoutGrid size={14} aria-hidden="true" /> },
+                ].map((option) => {
+                  const selected = featuredView === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setFeaturedView(option.id)}
+                      className={`relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        selected
+                          ? 'text-[var(--text-primary)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {selected && (
+                        <motion.span
+                          layoutId={shouldReduceMotion ? undefined : 'featured-projects-view-pill'}
+                          transition={{ type: 'spring', stiffness: 280, damping: 28, mass: 0.8 }}
+                          aria-hidden="true"
+                          style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                          className="absolute inset-0 rounded-full border shadow-sm"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        {option.icon}
+                        <span>{option.label}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              {featuredProjects.map((project, index) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  language={currentLang}
-                  t={t}
-                  featured
-                  lead={index === 0 && isRestUpProject(project)}
-                />
-              ))}
-            </div>
+            {featuredView === 'deck' && featuredProjects.length > 0 ? (
+              <FeaturedProjectDeck
+                projects={featuredProjects}
+                language={currentLang}
+                t={t}
+                getLocalized={getLocalized}
+                getProjectDomain={getProjectDomain}
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                {featuredProjects.map((project, index) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    language={currentLang}
+                    t={t}
+                    featured
+                    lead={index === 0 && isRestUpProject(project)}
+                  />
+                ))}
+              </div>
+            )}
           </section>
         )}
 

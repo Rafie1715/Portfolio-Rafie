@@ -2,7 +2,7 @@ import { createElement, useState, lazy, Suspense } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowUpRight, Github, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, ExternalLink, Mail } from 'lucide-react';
 import { useProjects } from '../hooks/useProjects';
 import { findProjectByRoute, projectPath, projectSlug } from '../utils/projectRoutes';
 import ProjectCatalogStatus from '../components/ProjectCatalogStatus';
@@ -28,6 +28,7 @@ export default function ProjectDetail() {
   const { projects, loading, error, retry } = useProjects();
   const [selectedImage, setSelectedImage] = useState(null);
   const [showLikes, setShowLikes] = useState(false);
+  const isIndonesian = i18n.resolvedLanguage?.startsWith('id');
   const project = findProjectByRoute(projects, id);
   if (loading) return <Loading />;
   if (error) return <main className="min-h-screen px-4 pt-28"><ProjectCatalogStatus error retry={retry} /></main>;
@@ -59,26 +60,50 @@ export default function ProjectDetail() {
   ].filter(([href]) => href);
   const result = text(impact.result) || text(project.impact);
   const metricContext = text(project.evidence?.metricContext);
-  const sectionTitle = 'mb-4 text-2xl font-bold text-dark dark:text-white';
-  const bodyText = 'leading-7 text-slate-600 dark:text-slate-300';
+  const currentIndex = projects.findIndex((item) => item.id === project.id);
+  const nextProject = projects.length > 1 && currentIndex >= 0
+    ? projects[(currentIndex + 1) % projects.length]
+    : null;
+  const sectionTitle = 'mb-4 font-display text-2xl font-bold text-[var(--text-primary)]';
+  const bodyText = 'leading-7 text-[var(--text-secondary)]';
 
   return <PageTransition>
-    <motion.main initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduceMotion ? 0 : 0.2 }} className="min-h-screen bg-white px-4 pb-20 pt-24 text-dark dark:bg-dark dark:text-white">
+    <motion.main
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0 : 0.2 }}
+      style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
+      className="min-h-screen px-4 pb-20 pt-24"
+    >
       <SEO title={`${title} | Rafie Rojagat Portfolio`} description={text(project.shortDesc)} url={`https://rafierb.me${projectPath(project)}`} image={project.image} type="article" published={project.createdAt} modified={project.updatedAt} />
       <div className="mx-auto max-w-4xl">
-        <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-          <Link to="/projects" className="inline-flex min-h-11 shrink-0 items-center gap-2 font-medium hover:text-primary"><ArrowLeft size={16} aria-hidden="true" />{t('navbar.projects')}</Link>
-          <span aria-hidden="true">/</span><span className="min-w-0 truncate" aria-current="page">{title}</span>
+        <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm text-[var(--text-muted)]">
+          <Link to="/projects" className="inline-flex min-h-11 shrink-0 items-center gap-2 font-medium transition-colors hover:text-[var(--accent-neural)]"><ArrowLeft size={16} aria-hidden="true" />{t('navbar.projects')}</Link>
+          <span aria-hidden="true">/</span><span className="min-w-0 truncate text-[var(--text-secondary)]" aria-current="page">{title}</span>
         </nav>
         <header className="mb-8">
-          <p className="mb-2 text-sm font-bold uppercase tracking-wide text-primary">{project.category} {t('projectDetail.category_label')}</p>
-          <h1 className="max-w-3xl text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">{title}</h1>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-neural)]">{project.category} {t('projectDetail.category_label')}</p>
+          <h1 className="max-w-3xl font-display text-3xl font-bold leading-tight text-[var(--text-primary)] sm:text-4xl md:text-5xl">{title}</h1>
           <p className={`mt-4 max-w-3xl text-lg ${bodyText}`}>{text(project.shortDesc)}</p>
-          <div className="mt-5 flex flex-wrap gap-3">{links.map(([href, label, icon]) => <a key={label} href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-blue-700 hover:border-primary dark:border-blue-900 dark:bg-blue-950/30 dark:text-blue-300">{createElement(icon, { size: 18, 'aria-hidden': true })}{label}</a>)}</div>
+          <div className="mt-5 flex flex-wrap gap-3">
+            {links.map(([href, label, icon]) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noreferrer"
+                style={{ borderColor: 'var(--border-active)', backgroundColor: 'var(--glow-neural)' }}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-[var(--accent-neural)] transition-colors hover:bg-[var(--accent-neural)] hover:text-white dark:hover:text-[#05070B]"
+              >
+                {createElement(icon, { size: 17, 'aria-hidden': true })}
+                {label}
+              </a>
+            ))}
+          </div>
         </header>
-        {facts.length > 0 && <section aria-label={t('projectDetail.impact.eyebrow')} className="mb-8 border-y border-slate-200 py-5 dark:border-slate-700">
-          <h2 className="mb-4 text-xs font-bold uppercase tracking-wide text-primary">{t('projectDetail.impact.eyebrow')}</h2>
-          <dl className="grid gap-5 sm:grid-cols-3">{facts.map(([label, value]) => <div key={label}><dt className="text-sm text-slate-500 dark:text-slate-400">{label}</dt><dd className="mt-1 font-semibold">{value}</dd></div>)}</dl>
+        {facts.length > 0 && <section aria-label={t('projectDetail.impact.eyebrow')} style={{ borderColor: 'var(--border-subtle)' }} className="mb-8 border-y py-5">
+          <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-neural)]">{t('projectDetail.impact.eyebrow')}</h2>
+          <dl className="grid gap-5 sm:grid-cols-3">{facts.map(([label, value]) => <div key={label}><dt className="text-sm text-[var(--text-muted)]">{label}</dt><dd className="mt-1 font-semibold text-[var(--text-primary)]">{value}</dd></div>)}</dl>
         </section>}
         <ProjectEvidence project={project} showResults={false} />
         <DeviceMockupPreview
@@ -92,21 +117,31 @@ export default function ProjectDetail() {
         </section>
         <ProjectArchitecture flows={project.architecture || caseStudyDetails[project.id]?.architecture} />
         <section className="mb-10">
-          <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t('projectDetail.tech_used')}</h2>
-          <ul className="flex flex-wrap gap-2">{(project.techStack || []).map((tech, index) => <li key={`${tech?.name || tech}-${index}`} className="flex max-w-full items-center rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700"><TechnologyLabel technology={tech} /></li>)}</ul>
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">{t('projectDetail.tech_used')}</h2>
+          <ul className="flex flex-wrap gap-2">
+            {(project.techStack || []).map((tech, index) => (
+              <li
+                key={`${tech?.name || tech}-${index}`}
+                style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                className="flex max-w-full items-center rounded-lg border px-3 py-2 text-sm text-[var(--text-secondary)]"
+              >
+                <TechnologyLabel technology={tech} />
+              </li>
+            ))}
+          </ul>
         </section>
         {Array.isArray(features) && features.length > 0 && <section className="mb-10">
           <h2 className={sectionTitle}>{t('projectDetail.features')}</h2>
-          <ul className="grid list-inside list-disc gap-3 text-slate-600 dark:text-slate-300 sm:grid-cols-2">{features.map(feature => <li key={feature} className="leading-7">{feature}</li>)}</ul>
+          <ul className="grid list-inside list-disc gap-3 text-[var(--text-secondary)] sm:grid-cols-2">{features.map(feature => <li key={feature} className="leading-7">{feature}</li>)}</ul>
         </section>}
         <DecisionReplay key={project.id} steps={steps} />
         {(result || metricContext) && <section className="mb-8">
           <h2 className={sectionTitle}>{t('common.project_results')}</h2>
-          {result && <p className="font-semibold text-primary">{result}</p>}
+          {result && <p className="font-semibold text-[var(--accent-live)]">{result}</p>}
           {metricContext && <p className={`mt-3 ${bodyText}`}>{metricContext}</p>}
         </section>}
         <ModelEvaluation evaluation={project.evaluation} />
-        {project.lessonLearned && <section className="my-10 border-l-2 border-primary pl-5">
+        {project.lessonLearned && <section style={{ borderColor: 'var(--accent-neural)' }} className="my-10 border-l-2 pl-5">
           <h2 className={sectionTitle}>{t('projectDetail.learned')}</h2>
           <p className={bodyText}>{text(project.lessonLearned)}</p>
         </section>}
@@ -114,16 +149,93 @@ export default function ProjectDetail() {
           <h2 className={sectionTitle}>{t('projectDetail.gallery')}</h2>
           <div className="grid gap-6 sm:grid-cols-2">{project.gallery.map((src, index) => {
             const caption = text(project.galleryCaptions?.[index]) || t('common.screenshot_caption', { title, number: index + 1 });
-            return <figure key={src} className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
-              <button type="button" onClick={() => setSelectedImage({ src, alt: caption })} aria-label={`${t('common.preview')}: ${caption}`} className="block w-full cursor-zoom-in bg-slate-50 p-2 dark:bg-slate-900"><img src={src} alt={caption} loading="lazy" className="h-64 w-full object-contain" /></button>
-              <figcaption className="p-4 text-sm leading-6 text-slate-600 dark:text-slate-400">{caption}</figcaption>
+            return <figure key={src} style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }} className="overflow-hidden rounded-2xl border">
+              <button type="button" onClick={() => setSelectedImage({ src, alt: caption })} aria-label={`${t('common.preview')}: ${caption}`} style={{ backgroundColor: 'var(--bg-recessed)' }} className="block w-full cursor-zoom-in p-2"><img src={src} alt={caption} loading="lazy" className="h-64 w-full object-contain" /></button>
+              <figcaption className="p-4 text-sm leading-6 text-[var(--text-secondary)]">{caption}</figcaption>
             </figure>;
           })}</div>
         </section>}
-        <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 dark:border-slate-700">
-          <Link to="/projects" className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary"><ArrowLeft size={18} aria-hidden="true" />{t('hero.view_projects')}</Link>
-          {showLikes ? <Suspense fallback={null}><LikeButton projectId={project.id} /></Suspense> : <button type="button" onClick={() => setShowLikes(true)} className="min-h-11 rounded-lg border border-slate-300 px-4 py-2 text-sm dark:border-slate-700">{t('common.show_reactions')}</button>}
-        </footer>
+
+        <section
+          aria-label={isIndonesian ? 'Langkah selanjutnya' : 'Continue exploring'}
+          style={{ borderColor: 'var(--border-subtle)' }}
+          className="mt-12 space-y-5 border-t pt-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Link to="/projects" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--accent-neural)] hover:opacity-80">
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>{t('hero.view_projects')}</span>
+            </Link>
+            {showLikes ? (
+              <Suspense fallback={null}><LikeButton projectId={project.id} /></Suspense>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowLikes(true)}
+                style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}
+                className="min-h-11 rounded-xl border px-4 py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-active)] hover:text-[var(--text-primary)]"
+              >
+                {t('common.show_reactions')}
+              </button>
+            )}
+          </div>
+
+          <div className={`grid gap-4 ${nextProject ? 'sm:grid-cols-2' : ''}`}>
+            {nextProject && (
+              <Link
+                to={projectPath(nextProject)}
+                style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+                className="group flex flex-col justify-between rounded-2xl border p-5 transition-colors hover:border-[var(--border-active)]"
+              >
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                    {isIndonesian ? 'Studi Kasus Berikutnya' : 'Next Case Study'}
+                  </p>
+                  <p className="mt-2 font-display text-lg font-semibold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-neural)]">
+                    {text(nextProject.title)}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-neural)]">
+                  <span>{t('projects.view_details')}</span>
+                  <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+              </Link>
+            )}
+
+            <div
+              style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+              className="flex flex-col justify-between rounded-2xl border p-5"
+            >
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--accent-neural)]">
+                  {isIndonesian ? 'Diskusi & Peluang' : 'Open to Work'}
+                </p>
+                <p className="mt-2 font-display text-lg font-semibold text-[var(--text-primary)]">
+                  {isIndonesian
+                    ? 'Tertarik dengan proyek atau peran serupa?'
+                    : 'Interested in similar work or a role?'}
+                </p>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <Link
+                  to="/contact"
+                  style={{ backgroundColor: 'var(--accent-neural)' }}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 dark:text-[#05070B]"
+                >
+                  <Mail size={14} aria-hidden="true" />
+                  <span>{t('about.contact')}</span>
+                </Link>
+                <Link
+                  to="/contact?topic=cv"
+                  style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-recessed)' }}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-active)] hover:text-[var(--accent-neural)]"
+                >
+                  <span>{t('hero.request_cv')}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
       <ImageDialog image={selectedImage} onClose={() => setSelectedImage(null)} />
     </motion.main>

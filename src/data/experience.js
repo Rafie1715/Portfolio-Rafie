@@ -20,6 +20,14 @@ export const experiences = [
         "Merancang skema database relasional, query SQL, serta alur integrasi data menggunakan PostgreSQL.",
       ],
     },
+    docs: [
+      "/images/adins-doc1.jpg",
+      "/images/adins-doc2.jpg",
+      "/images/adins-doc3.jpg",
+      "/images/adins-doc4.jpg",
+      "/images/adins-doc5.jpg",
+      "/images/adins-doc6.jpg",
+    ],
   },
   {
     id: 1,

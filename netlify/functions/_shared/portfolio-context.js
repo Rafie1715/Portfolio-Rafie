@@ -156,7 +156,7 @@ const actionRules = [
   },
   {
     id: "about",
-    pattern: /experience|pengalaman|background|latar belakang|education|pendidikan|certif|sertif|bangkit|rakamin|ksm|hmif|adins|adicipta|trainee|skill|keahlian|kemampuan|stack|technology|teknologi|kotlin|react|next\.?js|angular|typescript|\.net|dotnet|visual\s?studio|camunda|flutter|\bdart\b|compose|xml|prompt|generative|generatif|\bgit(?:hub)?\b|vs\s?code|postman|mongodb|postgres(?:ql)?|colab|pandas|numpy|matplotlib|data analytics|analisis data|data cleaning|data visualization|\beda\b|linux|java|intellij|c\+\+|c#|unity|\bsql\b|html5?|css3?/i,
+    pattern: /experience|pengalaman|background|latar belakang|education|pendidikan|certif|sertif|bangkit|rakamin|ksm|hmif|adins|adicipta|trainee|skill|keahlian|kemampuan|stack|technology|teknologi|kotlin|react|next\.?js|angular|typescript|\.net|dotnet|visual\s?studio|camunda|rabbitmq|flutter|\bdart\b|compose|xml|prompt|generative|generatif|\bgit(?:hub)?\b|vs\s?code|postman|mongodb|postgres(?:ql)?|colab|pandas|numpy|matplotlib|data analytics|analisis data|data cleaning|data visualization|\beda\b|linux|java|intellij|c\+\+|c#|unity|\bsql\b|html5?|css3?/i,
   },
   {
     id: "workspace",

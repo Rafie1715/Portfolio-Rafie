@@ -12,7 +12,6 @@ import { blogs } from '../data/blogs';
 import { FEATURED_PROJECT_IDS, projectHighlights } from '../data/projectHighlights';
 import BlogCard from '../components/BlogCard';
 import SpotlightCard from '../components/SpotlightCard';
-import ProjectBuildNote from '../components/ProjectBuildNote';
 import SEO from '../components/SEO';
 import { useTranslation } from 'react-i18next';
 import PageTransition from '../components/PageTransition';
@@ -58,10 +57,14 @@ const DeferredPersonalPanel = () => {
   }, [shouldRender, enabled]);
 
   return (
-    <div ref={targetRef} className="md:min-h-[520px]">
+    <div
+      ref={targetRef}
+      style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-recessed)' }}
+      className="border-y md:min-h-[520px]"
+    >
       <div
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
-        className="mx-4 mb-8 rounded-2xl border p-5 md:hidden"
+        className="mx-4 my-8 rounded-2xl border p-5 md:hidden"
       >
         <p className="font-semibold text-[var(--text-primary)]">{t('common.personal_more')}</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
@@ -152,7 +155,7 @@ const HomePage = () => {
           type="website"
         />
 
-        <Hero />
+        <Hero onOpenPitch={() => setShowPitchModal(true)} />
         <RecruiterPitchModal
           isOpen={showPitchModal}
           onClose={() => setShowPitchModal(false)}
@@ -166,7 +169,7 @@ const HomePage = () => {
         <section
           id="selected-work"
           tabIndex={-1}
-          className="container mx-auto max-w-[1240px] scroll-mt-24 px-4 pb-16 pt-12 focus:outline-none sm:px-6 sm:pb-20 sm:pt-16 lg:px-8"
+          className="container mx-auto max-w-[1240px] scroll-mt-24 px-4 pb-10 pt-10 focus:outline-none sm:px-6 sm:pb-14 sm:pt-14 lg:px-8"
           aria-live="polite"
         >
           <motion.div
@@ -203,7 +206,6 @@ const HomePage = () => {
               const shortDesc = getData(project.shortDesc);
               const highlight = projectHighlights[project.id];
               const result = getData(project.impactDetails?.result) || getData(highlight?.result);
-              const lessonLearned = getData(project.lessonLearned) || getData(highlight?.lessonLearned);
               const isLead = index === 0;
               const isWide = index === 2;
               const colSpanClass = isLead
@@ -264,8 +266,6 @@ const HomePage = () => {
                           </div>
                         )}
 
-                        <ProjectBuildNote project={{ ...project, lessonLearned }} />
-
                         <Link
                           to={projectPath(project)}
                           onClick={() => trackProjectView(project.id, title)}
@@ -294,18 +294,13 @@ const HomePage = () => {
           </div>
         </section>
 
-        <HomeAboutSnapshot onOpenPitch={() => setShowPitchModal(true)} />
-        <section className="container mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:px-8">
+        <section className="container mx-auto max-w-[1240px] px-4 pb-16 pt-2 sm:px-6 sm:pb-20 lg:px-8">
           <LivingTechStack mode="overview" />
         </section>
 
-        <section
-          style={{
-            backgroundColor: 'var(--bg-recessed)',
-            borderColor: 'var(--border-subtle)',
-          }}
-          className="border-y py-14 sm:py-20"
-        >
+        <HomeAboutSnapshot onOpenPitch={() => setShowPitchModal(true)} />
+
+        <section className="py-14 sm:py-20">
           <div className="container mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
             <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div className="max-w-2xl">
@@ -350,7 +345,7 @@ const HomePage = () => {
 
         <DeferredPersonalPanel />
 
-        <section className="container mx-auto max-w-[1240px] px-4 pb-16 pt-6 sm:px-6 sm:pb-24 lg:px-8">
+        <section className="container mx-auto max-w-[1240px] px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:px-8">
           <motion.div
             variants={revealVariants}
             initial={shouldReduceMotion ? false : 'hidden'}

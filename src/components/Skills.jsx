@@ -45,7 +45,7 @@ const categories = [
   { key: 'backend', Icon: Database, accent: '#f59e0b', columns: 'md:col-span-6', initial: 'Firebase',
     skills: ['Node.js', 'Express.js', 'REST API', 'SQL', 'MySQL', 'Firebase'], learning: ['.NET', 'PostgreSQL', 'MongoDB'] },
   { key: 'tools', Icon: Wrench, accent: '#a78bfa', columns: 'md:col-span-6', initial: 'Figma',
-    skills: ['Git', 'GitHub', 'Postman', 'VS Code', 'IntelliJ IDEA', 'Google Colab', 'Linux', 'Figma'], learning: ['Visual Studio', 'Camunda'] },
+    skills: ['Git', 'GitHub', 'Postman', 'VS Code', 'IntelliJ IDEA', 'Google Colab', 'Linux', 'Figma'], learning: ['Visual Studio', 'Camunda', 'RabbitMQ'] },
   { key: 'software', Icon: Code2, accent: '#6366f1', columns: 'md:col-span-12', initial: 'Java',
     skills: ['Java', 'C++', 'C#', 'Unity'] },
 ];

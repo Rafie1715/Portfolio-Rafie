@@ -29,6 +29,20 @@ const drawImageCover = (context, image, x, y, width, height) => {
   );
 };
 
+const drawRoundedRectPath = (context, x, y, width, height, radius) => {
+  context.beginPath();
+  context.moveTo(x + radius, y);
+  context.lineTo(x + width - radius, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + radius);
+  context.lineTo(x + width, y + height - radius);
+  context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  context.lineTo(x + radius, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - radius);
+  context.lineTo(x, y + radius);
+  context.quadraticCurveTo(x, y, x + radius, y);
+  context.closePath();
+};
+
 const createBadgeTexture = (profileImage) => {
   const canvas = document.createElement('canvas');
   canvas.width = TEXTURE_WIDTH;
@@ -39,99 +53,87 @@ const createBadgeTexture = (profileImage) => {
 
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = 'high';
-  const ink = '#18233c';
-  const paper = '#fff8eb';
-  const cobalt = '#294bff';
-  const lime = '#d9f568';
-  context.fillStyle = paper;
+
+  const ink = '#0F172A';
+  const slate = '#475569';
+  const muted = '#64748B';
+  const accent = '#0891B2';
+  const live = '#059669';
+  const border = '#E2E8F0';
+  const surface = '#FFFFFF';
+  const padX = 64;
+
+  context.fillStyle = surface;
   context.fillRect(0, 0, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
-  context.fillStyle = cobalt;
-  context.fillRect(0, 0, TEXTURE_WIDTH, 170);
-  context.textAlign = 'left';
-  context.fillStyle = paper;
-  context.font = '900 94px Arial';
-  context.fillText('r.', 52, 119);
-  context.font = '700 38px monospace';
-  context.fillText('DEVELOPER', 190, 82);
-  context.fillText('PERSONAL PASS', 190, 128);
-  context.fillStyle = lime;
-  context.fillRect(773, 49, 64, 72);
-  context.fillStyle = ink;
-  context.font = '700 40px monospace';
-  context.fillText('01', 780, 100);
+  context.fillStyle = accent;
+  context.fillRect(0, 0, TEXTURE_WIDTH, 14);
 
-  const photoX = 52;
-  const photoY = 218;
-  const photoWidth = 575;
-  const photoHeight = 590;
+  context.textAlign = 'left';
   context.fillStyle = ink;
-  context.fillRect(photoX + 12, photoY + 12, photoWidth, photoHeight);
+  context.font = '700 54px "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif';
+  context.fillText('Rafie', padX, 114);
+  const wordWidth = context.measureText('Rafie').width;
+  context.fillStyle = accent;
+  context.fillText('.', padX + wordWidth, 114);
+
+  context.textAlign = 'right';
+  context.fillStyle = muted;
+  context.font = '600 26px "Plus Jakarta Sans", system-ui, sans-serif';
+  context.fillText('JAKARTA, ID', TEXTURE_WIDTH - padX, 108);
+
+  context.fillStyle = border;
+  context.fillRect(padX, 152, TEXTURE_WIDTH - padX * 2, 2);
+
+  const photoX = padX;
+  const photoY = 196;
+  const photoWidth = TEXTURE_WIDTH - padX * 2;
+  const photoHeight = 668;
   context.save();
-  context.beginPath();
-  context.rect(photoX, photoY, photoWidth, photoHeight);
+  drawRoundedRectPath(context, photoX, photoY, photoWidth, photoHeight, 28);
   context.clip();
   if (profileImage) {
     drawImageCover(context, profileImage, photoX, photoY, photoWidth, photoHeight);
   } else {
-    context.fillStyle = '#d8d3c9';
+    context.fillStyle = '#EBF0F7';
     context.fillRect(photoX, photoY, photoWidth, photoHeight);
   }
   context.restore();
 
-  context.fillStyle = lime;
-  context.fillRect(675, 218, 173, 602);
-  context.save();
-  context.translate(761, 310);
-  context.strokeStyle = ink;
-  context.lineWidth = 16;
-  for (let spoke = 0; spoke < 6; spoke += 1) {
-    context.rotate(Math.PI / 3);
-    context.beginPath();
-    context.moveTo(0, 19);
-    context.lineTo(0, 55);
-    context.stroke();
-  }
-  context.restore();
-  context.save();
-  context.translate(747, 765);
-  context.rotate(-Math.PI / 2);
-  context.fillStyle = ink;
-  context.font = '700 40px monospace';
-  context.fillText('IDEAS INTO APPS', 0, 0);
-  context.restore();
-
-  context.save();
-  context.translate(550, 735);
-  context.rotate(-0.12);
-  context.fillStyle = '#ff876b';
-  context.fillRect(-118, -65, 236, 130);
-  context.fillStyle = ink;
-  context.textAlign = 'center';
-  context.font = '900 44px Arial';
-  context.fillText("LET'S", 0, -5);
-  context.fillText('BUILD!', 0, 45);
-  context.restore();
+  drawRoundedRectPath(context, photoX, photoY, photoWidth, photoHeight, 28);
+  context.strokeStyle = border;
+  context.lineWidth = 3;
+  context.stroke();
 
   context.textAlign = 'left';
-  context.fillStyle = cobalt;
-  context.font = '900 157px Arial';
-  context.fillText('RAFIE', 44, 1000);
   context.fillStyle = ink;
-  context.font = '700 68px Arial';
-  context.fillText('Rojagat Bachri', 52, 1083);
-  context.font = '500 43px Arial';
-  context.fillText('Android / Web / AI', 55, 1160);
+  context.font = '700 66px "Space Grotesk", "Plus Jakarta Sans", system-ui, sans-serif';
+  context.fillText('Rafie Rojagat Bachri', padX, 964);
 
+  context.fillStyle = slate;
+  context.font = '500 36px "Plus Jakarta Sans", system-ui, sans-serif';
+  context.fillText('Android · Web · AI Developer', padX, 1028);
+
+  context.fillStyle = border;
+  context.fillRect(padX, 1126, TEXTURE_WIDTH - padX * 2, 2);
+
+  context.textAlign = 'left';
   context.fillStyle = ink;
-  context.fillRect(0, 1210, TEXTURE_WIDTH, 110);
-  context.fillStyle = paper;
-  context.font = '700 42px monospace';
-  context.fillText('rafierb.me', 52, 1281);
-  [cobalt, lime, '#ff876b'].forEach((color, index) => {
-    context.fillStyle = color;
-    context.fillRect(683 + index * 55, 1247, 42, 38);
-  });
+  context.font = '600 32px "JetBrains Mono", monospace';
+  context.fillText('rafierb.me', padX, 1218);
+
+  const statusText = 'Open to work';
+  context.font = '600 30px "Plus Jakarta Sans", system-ui, sans-serif';
+  const statusWidth = context.measureText(statusText).width;
+  const dotX = TEXTURE_WIDTH - padX - statusWidth - 26;
+  context.beginPath();
+  context.arc(dotX, 1208, 9, 0, Math.PI * 2);
+  context.fillStyle = live;
+  context.fill();
+
+  context.textAlign = 'right';
+  context.fillStyle = live;
+  context.fillText(statusText, TEXTURE_WIDTH - padX, 1218);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -281,6 +283,7 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
         canvas.releasePointerCapture(pointerId);
       }
     } catch {
+      void 0;
     }
 
     if (event?.type === 'pointerup' && velocity && !reducedMotion && performance.now() - lastTime < 120) {
@@ -535,6 +538,7 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
         gl.domElement.setPointerCapture(pointerId);
       }
     } catch {
+      void 0;
     }
 
     setDragging(true);
@@ -547,7 +551,7 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
     <group>
       {straps.map((strap, index) => (
         <mesh key={index} geometry={strap} frustumCulled={false} onPointerDown={startDrag}>
-          <meshBasicMaterial color={index ? '#d9f568' : '#294bff'} side={THREE.DoubleSide} />
+          <meshBasicMaterial color={index ? '#22D3EE' : '#1E293B'} side={THREE.DoubleSide} />
         </mesh>
       ))}
       <mesh ref={anchorRef} position={[0, reducedMotion ? LANYARD_ANCHOR.y : LANYARD_ANCHOR.y + DROP_START_Y, 0]}>
@@ -577,7 +581,7 @@ const BadgeModel = ({ active, hasEnteredView, reducedMotion, resetSignal, onDrag
             <boxGeometry args={[3.2, 4.4, 0.8]} />
           </mesh>
           <mesh geometry={geometry}>
-            <meshPhysicalMaterial color="#fff8eb" clearcoat={0.45} clearcoatRoughness={0.35} metalness={0.08} roughness={0.48} />
+            <meshPhysicalMaterial color="#F8FAFC" clearcoat={0.35} clearcoatRoughness={0.4} metalness={0.05} roughness={0.5} />
           </mesh>
           <mesh position={[0, 0, 0.091]}>
             <planeGeometry args={[2.25, 3.35]} />
@@ -663,8 +667,9 @@ export default function ThreeIDCard() {
     <div
       ref={containerRef}
       data-card-dragging={dragging}
-      className={`relative w-full max-w-[520px] select-none overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-xl shadow-slate-900/10 transition-shadow duration-300 dark:border-slate-700 dark:bg-slate-900 ${
-        dragging ? 'ring-2 ring-primary/40 shadow-2xl' : ''
+      style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-subtle)' }}
+      className={`relative w-full max-w-[520px] select-none overflow-hidden rounded-2xl border shadow-sm transition-shadow duration-300 ${
+        dragging ? 'ring-2 ring-[var(--accent-neural)]/40 shadow-lg' : ''
       }`}
     >
       <div className="h-[440px] w-full md:h-[500px]" role="img" aria-label={t('common.developer_id_preview')}>
@@ -677,16 +682,36 @@ export default function ThreeIDCard() {
         >
           <ambientLight intensity={1.9} />
           <directionalLight position={[4, 6, 8]} intensity={2.4} color="#ffffff" />
-          <directionalLight position={[-4, 1, 5]} intensity={1.1} color="#c7d2fe" />
+          <directionalLight position={[-4, 1, 5]} intensity={1.1} color="#e2e8f0" />
           <BadgeModel active={active} hasEnteredView={hasEnteredView} reducedMotion={reducedMotion} resetSignal={resetSignal} onDragChange={handleDragChange} touchInteraction={touchInteraction} />
           <AnimationDriver active={active && (!reducedMotion || dragging)} />
         </Canvas>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-4 py-2 dark:border-slate-700">
-        <p className="flex-1 text-left text-xs leading-5 text-slate-600 dark:text-slate-300 [@media(any-pointer:coarse)]:hidden">{t('common.developer_id_drag')}</p>
-        <p className="hidden w-full text-left text-xs leading-5 text-slate-600 dark:text-slate-300 [@media(any-pointer:coarse)]:block">{t(touchInteraction ? 'common.developer_id_touch_active' : 'common.developer_id_scroll')}</p>
-        <button type="button" data-card-touch-toggle aria-pressed={touchInteraction} onClick={() => { setTouchInteraction(value => !value); setResetSignal(value => value + 1); }} className="hidden min-h-11 items-center rounded-lg border border-blue-300 px-3 text-sm font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary dark:border-blue-700 [@media(any-pointer:coarse)]:inline-flex">{t(touchInteraction ? 'common.developer_id_done' : 'common.developer_id_play')}</button>
-        <button type="button" onClick={() => setResetSignal(value => value + 1)} aria-label={t('common.developer_id_reset')} title={t('common.developer_id_reset')} className="flex size-11 shrink-0 items-center justify-center rounded-lg text-primary hover:bg-blue-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><RotateCcw size={17} aria-hidden="true" /></button>
+      <div
+        style={{ borderColor: 'var(--border-subtle)' }}
+        className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2"
+      >
+        <p className="flex-1 text-left text-xs leading-5 text-[var(--text-muted)] [@media(any-pointer:coarse)]:hidden">{t('common.developer_id_drag')}</p>
+        <p className="hidden w-full text-left text-xs leading-5 text-[var(--text-muted)] [@media(any-pointer:coarse)]:block">{t(touchInteraction ? 'common.developer_id_touch_active' : 'common.developer_id_scroll')}</p>
+        <button
+          type="button"
+          data-card-touch-toggle
+          aria-pressed={touchInteraction}
+          onClick={() => { setTouchInteraction(value => !value); setResetSignal(value => value + 1); }}
+          style={{ borderColor: 'var(--border-active)' }}
+          className="hidden min-h-11 items-center rounded-xl border px-3 text-sm font-semibold text-[var(--accent-neural)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-neural)] [@media(any-pointer:coarse)]:inline-flex"
+        >
+          {t(touchInteraction ? 'common.developer_id_done' : 'common.developer_id_play')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setResetSignal(value => value + 1)}
+          aria-label={t('common.developer_id_reset')}
+          title={t('common.developer_id_reset')}
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-recessed)] hover:text-[var(--accent-neural)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent-neural)]"
+        >
+          <RotateCcw size={17} aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

@@ -3,18 +3,19 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { FaGithub, FaLinkedin, FaInstagram } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, FileText, MapPin } from 'lucide-react';
+import { ArrowRight, FileText, Mail, MapPin } from 'lucide-react';
 import { trackCTAClick, trackExternalLink } from '../utils/analytics';
 
 import HeroLightBackground from './HeroLightBackground';
 import TypewriterLine from './TypewriterLine';
 
-const Hero = () => {
+const Hero = ({ onOpenPitch }) => {
   const { t, i18n } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
   const heroRef = useRef(null);
   const [completedGreetingLanguage, setCompletedGreetingLanguage] = useState(null);
   const language = i18n.resolvedLanguage;
+  const isIndonesian = language?.startsWith('id');
   const handleGreetingComplete = useCallback(() => setCompletedGreetingLanguage(language), [language]);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
   const [isDocumentVisible, setIsDocumentVisible] = useState(
@@ -81,13 +82,25 @@ const Hero = () => {
     },
   };
 
+  const quickCredentials = isIndonesian
+    ? [
+        'S1 Informatika · IPK 3,89/4,00',
+        'Alumni IT Trainee AdIns & Bangkit',
+        'Android, React & ML Terapan',
+      ]
+    : [
+        'Informatics Graduate · GPA 3.89/4.00',
+        'Ex-IT Trainee AdIns & Bangkit Cohort',
+        'Android, React & Applied ML',
+      ];
+
   return (
     <section
       ref={heroRef}
       id="home"
       data-motion-active={isHeroVisible && isDocumentVisible && !shouldReduceMotion}
       style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--text-primary)' }}
-      className="relative flex flex-col items-center justify-center overflow-hidden px-4 pb-10 pt-32 transition-colors duration-300 sm:px-6 sm:pb-12 sm:pt-40 lg:px-8"
+      className="relative flex flex-col items-center justify-center overflow-hidden px-4 pb-12 pt-32 transition-colors duration-300 sm:px-6 sm:pb-16 sm:pt-40 lg:px-8"
     >
       <HeroLightBackground active={isHeroVisible && isDocumentVisible} mode={bgMode} />
 
@@ -140,7 +153,7 @@ const Hero = () => {
           {t('hero.role')}
         </motion.p>
 
-        <motion.div variants={itemVariants} className="mt-3 flex w-full justify-center">
+        <motion.div variants={itemVariants} className="mt-2.5 flex w-full justify-center">
           <TypewriterLine
             key={language}
             phrases={t('hero.build_phrases', { returnObjects: true })}
@@ -150,7 +163,26 @@ const Hero = () => {
           />
         </motion.div>
 
-        <motion.div variants={groupVariants} className="mt-7 flex w-full flex-col items-center justify-center gap-3 px-4 sm:flex-row sm:gap-3.5 sm:px-0">
+        <motion.ul
+          variants={itemVariants}
+          aria-label={isIndonesian ? 'Ringkasan kredensial' : 'Quick credentials'}
+          className="mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-2 px-2"
+        >
+          {quickCredentials.map((fact) => (
+            <li
+              key={fact}
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+              }}
+              className="rounded-full border px-3 py-1 text-xs font-medium text-[var(--text-secondary)]"
+            >
+              {fact}
+            </li>
+          ))}
+        </motion.ul>
+
+        <motion.div variants={groupVariants} className="mt-7 flex w-full flex-col items-center justify-center gap-3 px-4 sm:flex-row sm:flex-wrap sm:gap-3 sm:px-0">
           <motion.div variants={itemVariants} className="w-full sm:w-auto">
             <Link
               to="/projects"
@@ -158,24 +190,45 @@ const Hero = () => {
               style={{
                 backgroundColor: 'var(--accent-neural)',
               }}
-              className="group flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-7 py-3 text-center text-sm font-semibold text-white transition-all duration-200 active:scale-[0.98] hover:-translate-y-0.5 hover:opacity-95 dark:text-[#05070B] sm:w-auto sm:px-8"
+              className="group flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl px-7 py-3 text-center text-sm font-semibold text-white transition-all duration-200 active:scale-[0.98] hover:-translate-y-0.5 hover:opacity-95 dark:text-[#05070B] sm:w-auto sm:px-7"
             >
               <span>{t('hero.view_projects')}</span>
               <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </motion.div>
 
+          {onOpenPitch && (
+            <motion.div variants={itemVariants} className="w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  trackCTAClick('recruiter_summary_hero');
+                  onOpenPitch();
+                }}
+                aria-haspopup="dialog"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-active)',
+                }}
+                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-6 py-3 text-center text-sm font-semibold text-[var(--text-primary)] transition-all duration-200 active:scale-[0.98] hover:-translate-y-0.5 hover:text-[var(--accent-neural)] sm:w-auto"
+              >
+                <FileText size={16} className="text-[var(--accent-neural)]" aria-hidden="true" />
+                <span>{t('home.recruiter_pitch.trigger_button')}</span>
+              </button>
+            </motion.div>
+          )}
+
           <motion.div variants={itemVariants} className="w-full sm:w-auto">
             <Link
               to="/contact?topic=cv"
               onClick={() => trackCTAClick('request_cv')}
               style={{
-                backgroundColor: 'var(--bg-surface)',
+                backgroundColor: 'var(--bg-recessed)',
                 borderColor: 'var(--border-subtle)',
               }}
-              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-7 py-3 text-center text-sm font-semibold text-[var(--text-primary)] transition-all duration-200 active:scale-[0.98] hover:border-[var(--border-active)] hover:text-[var(--accent-neural)] sm:w-auto sm:px-8"
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border px-6 py-3 text-center text-sm font-semibold text-[var(--text-secondary)] transition-all duration-200 active:scale-[0.98] hover:border-[var(--border-active)] hover:text-[var(--text-primary)] sm:w-auto"
             >
-              <FileText size={16} aria-hidden="true" />
+              <Mail size={15} aria-hidden="true" />
               <span>{t('hero.request_cv')}</span>
             </Link>
           </motion.div>
@@ -201,53 +254,53 @@ const Hero = () => {
             </a>
           ))}
         </motion.div>
-
-        <motion.div variants={itemVariants} className="mt-6 flex flex-col items-center">
-          <div
-            role="group"
-            aria-label={t('hero.bg_toggle_label')}
-            style={{
-              backgroundColor: 'var(--bg-recessed)',
-              borderColor: 'var(--border-subtle)',
-            }}
-            className="inline-flex items-center rounded-full border p-1"
-          >
-            {[
-              { id: 'wave', label: language?.startsWith('id') ? 'Jaringan' : 'Network' },
-              { id: 'contour', label: t('hero.bg_contour') },
-            ].map((option) => {
-              const isSelected = bgMode === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setBgMode(option.id)}
-                  aria-pressed={isSelected}
-                  className={`relative rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    isSelected
-                      ? 'text-[var(--text-primary)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId={shouldReduceMotion ? undefined : 'hero-bg-pill'}
-                      transition={{ type: 'spring', stiffness: 280, damping: 28, mass: 0.8 }}
-                      aria-hidden="true"
-                      style={{
-                        backgroundColor: 'var(--bg-surface)',
-                        borderColor: 'var(--border-subtle)',
-                      }}
-                      className="absolute inset-0 rounded-full border shadow-sm"
-                    />
-                  )}
-                  <span className="relative z-10">{option.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </motion.div>
       </motion.div>
+
+      <div className="z-20 mt-6 flex w-full max-w-6xl justify-end sm:pointer-events-none sm:absolute sm:bottom-4 sm:right-6 sm:mt-0 sm:w-auto">
+        <div
+          role="group"
+          aria-label={t('hero.bg_toggle_label')}
+          style={{
+            backgroundColor: 'var(--bg-glass)',
+            borderColor: 'var(--border-subtle)',
+          }}
+          className="pointer-events-auto inline-flex items-center rounded-full border p-0.5 opacity-80 backdrop-blur-md transition-opacity hover:opacity-100"
+        >
+          {[
+            { id: 'wave', label: isIndonesian ? 'Jaringan' : 'Network' },
+            { id: 'contour', label: t('hero.bg_contour') },
+          ].map((option) => {
+            const isSelected = bgMode === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setBgMode(option.id)}
+                aria-pressed={isSelected}
+                className={`relative rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  isSelected
+                    ? 'text-[var(--text-primary)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {isSelected && (
+                  <motion.span
+                    layoutId={shouldReduceMotion ? undefined : 'hero-bg-pill'}
+                    transition={{ type: 'spring', stiffness: 280, damping: 28, mass: 0.8 }}
+                    aria-hidden="true"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                    className="absolute inset-0 rounded-full border shadow-sm"
+                  />
+                )}
+                <span className="relative z-10">{option.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </section>
   );
 };
