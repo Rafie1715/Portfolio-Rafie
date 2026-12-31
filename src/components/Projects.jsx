@@ -188,15 +188,21 @@ const ProjectCard = ({
       <Link
         to={projectPath(project)}
         onClick={() => trackProjectView(project.id, title)}
-        className={`relative block aspect-video overflow-hidden bg-gray-100 dark:bg-slate-800 ${lead ? 'lg:h-full lg:aspect-auto' : ''}`}
+        className={`relative block aspect-video overflow-hidden ${
+          project.imageFit === 'contain'
+            ? 'bg-slate-900/95 p-2.5 sm:p-3'
+            : 'bg-gray-100 dark:bg-slate-800'
+        } ${lead ? 'lg:h-full lg:aspect-auto' : ''}`}
         aria-label={`${t('projects.case_study')}: ${title}`}
       >
         <LazyImage
           src={project.image}
           style={{ objectFit: project.imageFit || 'cover' }}
           alt={title}
-          className="project-card-image h-full w-full object-cover"
-          wrapperClassName="absolute inset-0 h-full w-full"
+          className={`project-card-image h-full w-full ${
+            project.imageFit === 'contain' ? 'object-contain' : 'object-cover'
+          }`}
+          wrapperClassName={project.imageFit === 'contain' ? 'h-full w-full' : 'absolute inset-0 h-full w-full'}
           placeholderClassName="rounded-none"
           loading="lazy"
           decoding="async"

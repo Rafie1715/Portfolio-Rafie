@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
@@ -26,6 +27,7 @@ const normalizeTracks = (items) => items
 
 const HomePersonalPanel = () => {
   const { t } = useTranslation();
+  const shouldReduceMotion = useReducedMotion();
   const sectionRef = useRef(null);
   const hasRequestedTracks = useRef(false);
   const [tracks, setTracks] = useState(currentRotationFallback);
@@ -273,6 +275,18 @@ const HomePersonalPanel = () => {
             height="800"
             className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.025]"
           />
+
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[46%] top-[41%] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+          >
+            {!shouldReduceMotion && (
+              <span className="absolute h-8 w-8 animate-ping rounded-full bg-emerald-400/35 [animation-duration:2.6s]" />
+            )}
+            <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 ring-1 ring-emerald-500/45 backdrop-blur-[1px]">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 shadow-sm ring-2 ring-white dark:bg-emerald-400 dark:ring-[#0C111B]" />
+            </span>
+          </span>
 
           <span
             style={{ backgroundColor: 'var(--bg-glass)', borderColor: 'var(--border-subtle)' }}

@@ -208,6 +208,12 @@ const HomePage = () => {
               const result = getData(project.impactDetails?.result) || getData(highlight?.result);
               const isLead = index === 0;
               const isWide = index === 2;
+              const isContained = project.imageFit === 'contain';
+              const wideTags = project.id === 'planetku'
+                ? ['Kotlin', 'Firebase', 'Google Maps', 'TensorFlow Lite']
+                : Array.isArray(project.techStack)
+                  ? project.techStack.slice(0, 4).map((tech) => tech?.name || String(tech))
+                  : [];
               const colSpanClass = isLead
                 ? 'lg:col-span-7'
                 : isWide
@@ -228,10 +234,18 @@ const HomePage = () => {
                   className={`h-full ${colSpanClass}`}
                 >
                   <SpotlightCard featured={isLead} className="group h-full p-0">
-                    <div className={`flex h-full flex-col ${isWide ? 'lg:grid lg:grid-cols-[1.08fr_1fr]' : ''}`}>
+                    <div className={`flex h-full flex-col ${isWide ? 'lg:grid lg:grid-cols-[1.02fr_1fr]' : ''}`}>
                       <div
-                        style={{ backgroundColor: 'var(--bg-recessed)' }}
-                        className={`relative overflow-hidden ${isWide ? 'h-56 lg:h-full lg:min-h-[300px]' : isLead ? 'h-56 sm:h-64' : 'h-52 sm:h-64'}`}
+                        style={isContained ? undefined : { backgroundColor: 'var(--bg-recessed)' }}
+                        className={`relative overflow-hidden ${
+                          isContained ? 'bg-slate-900/95 p-3 sm:p-4' : ''
+                        } ${
+                          isWide
+                            ? 'h-52 sm:h-60 lg:h-full lg:min-h-[248px] lg:max-h-[290px]'
+                            : isLead
+                              ? 'h-56 sm:h-64'
+                              : 'h-52 sm:h-64'
+                        }`}
                       >
                         <img
                           src={project.image}
@@ -239,23 +253,44 @@ const HomePage = () => {
                           alt={title}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          className={`h-full w-full transition-transform duration-500 ${
+                            isContained
+                              ? 'object-contain group-hover:scale-[1.02]'
+                              : 'object-cover group-hover:scale-[1.03]'
+                          }`}
                         />
                       </div>
 
-                      <div className="flex flex-grow flex-col p-6">
+                      <div className={`flex flex-grow flex-col ${isWide ? 'justify-center p-5 sm:p-6' : 'p-6'}`}>
                         <h3 className="mb-2 font-display text-xl font-semibold text-[var(--text-primary)] sm:text-[22px]">
                           {title}
                         </h3>
 
-                        <p className="mb-4 flex-grow text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-3">
+                        <p className={`${isWide ? 'mb-3.5' : 'mb-4 flex-grow'} text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-3`}>
                           {shortDesc}
                         </p>
+
+                        {isWide && wideTags.length > 0 && (
+                          <ul
+                            aria-label={t('projectDetail.tech_used')}
+                            className="mb-4 flex flex-wrap gap-2"
+                          >
+                            {wideTags.map((tag) => (
+                              <li
+                                key={tag}
+                                style={{ backgroundColor: 'var(--bg-recessed)', borderColor: 'var(--border-subtle)' }}
+                                className="rounded-lg border px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]"
+                              >
+                                {tag}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
 
                         {result && (
                           <div
                             style={{ borderColor: 'var(--accent-live)', backgroundColor: 'var(--bg-recessed)' }}
-                            className="mb-5 rounded-r-lg border-l-2 px-3 py-2"
+                            className={`${isWide ? 'mb-4' : 'mb-5'} rounded-r-lg border-l-2 px-3 py-2`}
                           >
                             <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--accent-live)]">
                               {t('home.recruiter_lens.project_proof')}
@@ -270,7 +305,7 @@ const HomePage = () => {
                           to={projectPath(project)}
                           onClick={() => trackProjectView(project.id, title)}
                           aria-label={`${title}: ${t('projects.view_details')}`}
-                          className="mt-auto inline-flex w-fit items-center gap-2 text-sm font-semibold text-[var(--accent-neural)] transition-colors hover:opacity-80"
+                          className={`${isWide ? 'mt-0.5' : 'mt-auto'} inline-flex w-fit items-center gap-2 text-sm font-semibold text-[var(--accent-neural)] transition-colors hover:opacity-80`}
                         >
                           <span>{t('projects.view_details')}</span>
                           <Icon className="fas fa-arrow-right text-xs transition-transform duration-200 group-hover:translate-x-1" />

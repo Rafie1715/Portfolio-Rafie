@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { FaGithub, FaLinkedin, FaInstagram } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, FileText, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, FileText, Mail, MapPin, Pause, Play } from 'lucide-react';
 import { trackCTAClick, trackExternalLink } from '../utils/analytics';
 
 import HeroLightBackground from './HeroLightBackground';
@@ -22,6 +22,7 @@ const Hero = ({ onOpenPitch }) => {
     () => typeof document === 'undefined' || document.visibilityState === 'visible',
   );
   const [bgMode, setBgMode] = useState('wave');
+  const [typingPaused, setTypingPaused] = useState(false);
 
   useEffect(() => {
     const element = heroRef.current;
@@ -159,6 +160,7 @@ const Hero = ({ onOpenPitch }) => {
             phrases={t('hero.build_phrases', { returnObjects: true })}
             staticText={t('hero.build_summary')}
             active={isHeroVisible && isDocumentVisible && completedGreetingLanguage === language}
+            paused={typingPaused}
             summary
           />
         </motion.div>
@@ -299,6 +301,25 @@ const Hero = ({ onOpenPitch }) => {
               </button>
             );
           })}
+          {!shouldReduceMotion && (
+            <>
+              <span
+                aria-hidden="true"
+                style={{ backgroundColor: 'var(--border-subtle)' }}
+                className="mx-1 h-3.5 w-px"
+              />
+              <button
+                type="button"
+                onClick={() => setTypingPaused((value) => !value)}
+                aria-pressed={typingPaused}
+                aria-label={t(typingPaused ? 'common.motion_resume' : 'common.motion_pause')}
+                title={t(typingPaused ? 'common.motion_resume' : 'common.motion_pause')}
+                className="inline-flex size-6 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+              >
+                {typingPaused ? <Play size={10} aria-hidden="true" /> : <Pause size={10} aria-hidden="true" />}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </section>

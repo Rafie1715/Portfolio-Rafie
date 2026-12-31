@@ -348,7 +348,7 @@ const resources = {
                 }
             },
             footer: {
-                description: "Building digital experiences with code and creativity. Let's create something amazing together.",
+                description: "Building practical Android, web, and ML-integrated software in Jakarta.",
                 quick_links: "Quick Links",
                 connect: "Connect",
                 request_cv: "Request CV",
@@ -1244,7 +1244,7 @@ const resources = {
                 }
             },
             footer: {
-                description: "Membangun pengalaman digital dengan kode dan kreativitas. Mari ciptakan sesuatu yang luar biasa bersama.",
+                description: "Membangun aplikasi Android, web, dan integrasi ML yang praktis dari Jakarta.",
                 quick_links: "Tautan Cepat",
                 connect: "Terhubung",
                 request_cv: "Minta CV",

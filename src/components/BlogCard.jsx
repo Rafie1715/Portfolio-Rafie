@@ -8,6 +8,11 @@ import {
   getLocalizedBlogValue,
 } from '../utils/blog';
 
+const CONTAINED_BLOG_SLUGS = new Set([
+  'restup-random-forest-android',
+  'mandiri-news-paging-android',
+]);
+
 const BlogCard = ({ blog, animateLayout = false, compact = false }) => {
   const { t, i18n } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
@@ -15,6 +20,7 @@ const BlogCard = ({ blog, animateLayout = false, compact = false }) => {
   const title = getLocalizedBlogValue(blog.title, language);
   const excerpt = getLocalizedBlogValue(blog.excerpt, language);
   const readingMinutes = getBlogReadingMinutes(blog, language);
+  const isContained = blog.imageFit === 'contain' || CONTAINED_BLOG_SLUGS.has(blog.slug);
   const formattedDate = new Date(blog.publishedAt).toLocaleDateString(
     language === 'id' ? 'id-ID' : 'en-US',
     { year: 'numeric', month: 'short', day: 'numeric' },
@@ -50,15 +56,22 @@ const BlogCard = ({ blog, animateLayout = false, compact = false }) => {
         className="group flex h-full flex-col overflow-hidden rounded-2xl border shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-active)]"
       >
         <div
-          style={{ backgroundColor: 'var(--bg-recessed)' }}
-          className={compact ? 'hidden aspect-[16/9] overflow-hidden md:block' : 'aspect-[16/9] overflow-hidden'}
+          style={isContained ? undefined : { backgroundColor: 'var(--bg-recessed)' }}
+          className={`${compact ? 'hidden aspect-[16/9] overflow-hidden md:block' : 'aspect-[16/9] overflow-hidden'} ${
+            isContained ? 'bg-slate-900/95 p-2.5 sm:p-3' : ''
+          }`}
         >
           <img
             src={blog.image}
+            style={{ objectFit: isContained ? 'contain' : 'cover' }}
             alt={title}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.025]"
+            className={`h-full w-full transition-transform duration-500 ${
+              isContained
+                ? 'object-contain motion-safe:group-hover:scale-[1.02]'
+                : 'object-cover motion-safe:group-hover:scale-[1.025]'
+            }`}
           />
         </div>
 

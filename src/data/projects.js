@@ -19,6 +19,7 @@ export const projects = [
     },
     category: "mobile",
     image: "/images/project-restup.jpg",
+    imageFit: "contain",
     featuredOrder: 1,
     year: "2026",
     period: {"en":"October 2025 – June 2026","id":"Oktober 2025 – Juni 2026"},

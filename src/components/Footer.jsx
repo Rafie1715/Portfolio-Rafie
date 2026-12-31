@@ -85,7 +85,7 @@ const Footer = () => {
       style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
       className="relative mt-16 border-t transition-colors duration-300"
     >
-      <div className="container mx-auto max-w-[1240px] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="container mx-auto max-w-[1240px] px-4 pb-24 pt-12 sm:px-6 sm:pb-20 lg:px-8">
         <motion.div
           className="mb-12 grid grid-cols-1 gap-10 md:grid-cols-3"
           variants={footerVariants}
@@ -162,7 +162,7 @@ const Footer = () => {
 
         <div
           style={{ borderColor: 'var(--border-subtle)' }}
-          className="flex flex-col items-center justify-between gap-4 border-t pt-8 text-xs text-[var(--text-muted)] md:flex-row"
+          className="flex flex-col items-center justify-between gap-4 border-t pt-8 text-xs text-[var(--text-muted)] md:flex-row md:pr-20"
         >
           <p>© {currentYear} Rafie Rojagat. {t('footer.rights')}</p>
           <p className="flex items-center gap-1.5">

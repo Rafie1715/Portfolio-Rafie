@@ -405,12 +405,13 @@ const LivingTechStack = ({ mode = 'overview' }) => {
             Data &amp; ML
           </text>
 
-          {architectureEdges.map((edge) => {
+          {architectureEdges.map((edge, edgeIndex) => {
             const fromNode = nodeMap[edge.from];
             const toNode = nodeMap[edge.to];
             const d = getEdgePath(fromNode, toNode);
             const isHighlighted = connectedEdgeIds.has(edge.id);
             const strokeColor = edge.color === 'live' ? 'var(--accent-live)' : 'var(--accent-neural)';
+            const packetBegin = `${((edgeIndex * 0.45) % 2.7).toFixed(2)}s`;
 
             return (
               <g key={edge.id}>
@@ -419,13 +420,26 @@ const LivingTechStack = ({ mode = 'overview' }) => {
                   d={d}
                   fill="none"
                   stroke={isHighlighted ? strokeColor : 'var(--border-subtle)'}
-                  strokeWidth={isHighlighted ? 1.8 : 1.1}
-                  strokeOpacity={isHighlighted ? 0.85 : 0.7}
+                  strokeWidth={isHighlighted ? 1.8 : 1.15}
+                  strokeOpacity={isHighlighted ? 0.9 : 0.7}
                 />
-                {!shouldReduceMotion && isInView && isHighlighted && (
-                  <circle r="2.75" fill={strokeColor} opacity="0.9">
-                    <animateMotion dur={edge.duration} repeatCount="indefinite" path={d} />
-                  </circle>
+                {!shouldReduceMotion && isInView && (
+                  <>
+                    <circle
+                      r={isHighlighted ? 5.5 : 4}
+                      fill={strokeColor}
+                      opacity={isHighlighted ? 0.24 : 0.14}
+                    >
+                      <animateMotion dur={edge.duration} begin={packetBegin} repeatCount="indefinite" path={d} />
+                    </circle>
+                    <circle
+                      r={isHighlighted ? 2.9 : 2.1}
+                      fill={strokeColor}
+                      opacity={isHighlighted ? 0.98 : 0.65}
+                    >
+                      <animateMotion dur={edge.duration} begin={packetBegin} repeatCount="indefinite" path={d} />
+                    </circle>
+                  </>
                 )}
               </g>
             );

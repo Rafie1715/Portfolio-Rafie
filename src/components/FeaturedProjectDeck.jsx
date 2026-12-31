@@ -127,15 +127,21 @@ const DeckPosterCard = ({
 
       <div className="p-3.5 pb-2">
         <div
-          style={{ backgroundColor: 'var(--bg-recessed)', borderColor: 'var(--border-subtle)' }}
-          className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border"
+          style={project.imageFit === 'contain' ? undefined : { backgroundColor: 'var(--bg-recessed)' }}
+          className={`relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] ${
+            project.imageFit === 'contain' ? 'bg-slate-900/95 p-2' : ''
+          }`}
         >
           <LazyImage
             src={project.image}
             style={{ objectFit: project.imageFit || 'cover' }}
             alt={title}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover/poster:scale-[1.04]"
-            wrapperClassName="absolute inset-0 h-full w-full"
+            className={`h-full w-full transition-transform duration-500 ${
+              project.imageFit === 'contain'
+                ? 'object-contain group-hover/poster:scale-[1.02]'
+                : 'object-cover group-hover/poster:scale-[1.04]'
+            }`}
+            wrapperClassName={project.imageFit === 'contain' ? 'h-full w-full' : 'absolute inset-0 h-full w-full'}
             placeholderClassName="rounded-none"
             loading="lazy"
             decoding="async"

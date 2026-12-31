@@ -54,14 +54,52 @@
   z-index: 0;
   background-image: radial-gradient(var(--dot-matrix) 1px, transparent 1px);
   background-size: 32px 32px;
-  opacity: 0.55;
-  mask-image: radial-gradient(ellipse 72% 68% at 50% 25%, #000 28%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 50% 25%, #000 28%, transparent 100%);
+  opacity: 0.72;
+  mask-image: radial-gradient(ellipse 76% 70% at 50% 28%, #000 32%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 76% 70% at 50% 28%, #000 32%, transparent 100%);
+}
+
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.laser-border-beam {
+  position: relative;
+}
+
+.laser-border-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 265deg,
+    var(--accent-neural) 320deg,
+    var(--accent-live) 345deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 20;
+  animation: laser-beam-sweep 6s linear infinite;
+}
+
+@keyframes laser-beam-sweep {
+  from { --beam-angle: 0deg; }
+  to { --beam-angle: 360deg; }
 }
 
 .hud-spotlight-layer {
   background: radial-gradient(
-    260px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    280px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
     var(--glow-neural),
     transparent 70%
   );
@@ -140,6 +178,9 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .laser-border-beam::before {
+    animation: none;
   }
 }
 

@@ -113,12 +113,24 @@ const BlogPage = () => {
                 className="group grid lg:grid-cols-[1.2fr_0.8fr]"
                 aria-label={`${t('pages.blog.read_article')}: ${featuredTitle}`}
               >
-                <div className="min-h-64 overflow-hidden bg-gray-100 lg:min-h-[420px] dark:bg-slate-800">
+                <div
+                  className={
+                    featuredBlog.slug === 'restup-random-forest-android' ||
+                    featuredBlog.slug === 'mandiri-news-paging-android'
+                      ? 'min-h-64 overflow-hidden bg-slate-900/95 p-3 sm:p-4 lg:min-h-[420px]'
+                      : 'min-h-64 overflow-hidden bg-gray-100 lg:min-h-[420px] dark:bg-slate-800'
+                  }
+                >
                   <img
                     src={featuredBlog.image}
                     alt={featuredTitle}
                     decoding="async"
-                    className="h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.02]"
+                    className={
+                      featuredBlog.slug === 'restup-random-forest-android' ||
+                      featuredBlog.slug === 'mandiri-news-paging-android'
+                        ? 'h-full w-full object-contain transition-transform duration-700 motion-safe:group-hover:scale-[1.02]'
+                        : 'h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.02]'
+                    }
                   />
                 </div>
 
